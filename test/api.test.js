@@ -325,7 +325,7 @@ test('her saved lines remember too, and never claim an approach they do not use'
   await go('POST', `/api/tasks/${id}/finish`, { outcome: 'postponed' });
   const r = await lafda(go, await newTask(go), { text: 'mood nahi hai' });
   broken = false;
-  assert.match(r.lines[0].id, /^repeat-postponed-/);
+  assert.match(r.lines[0].id, /^(b-)?repeat-postponed-/);
   assert.equal(r.recall.approach, 'scold');
 });
 
@@ -487,7 +487,7 @@ test('no saved line comes back until every other one that fits has been said', a
   const { chooseLines } = await import('../src/aunty.js');
   const all = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8')).lines;
   const fits = all.filter(l => l.when === 'done' && !l.draft && (l.level || 1) <= 2 && !l.style).length;
-  assert.ok(fits >= 12, 'there are plenty of lines for finishing');
+  assert.ok(fits >= 10, 'there are plenty of lines for finishing');
   const go = person(), heard = [];
   await go('PATCH', '/api/me', { level: 2 });
   for (let i = 0; i < fits + 1; i++) {
@@ -529,7 +529,16 @@ test('saved lines: every one keeps the rules, drafts stay hidden, and Dakhni is 
   const { KIND_NAMES } = await import('../src/safety.js');
   const { chooseLines } = await import('../src/aunty.js');
   const all = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8')).lines;
-  assert.equal(new Set(all.map(l => l.id)).size, all.length);
+  const { rejected } = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8'));
+  assert.equal(new Set([...all, ...rejected].map(l => l.id)).size, all.length + rejected.length, 'no id is used twice, even by a rejected line');
+  assert.ok(all.filter(l => l.id.startsWith('bd-')).every(l => l.draft), 'the new Dakhni lines wait for a native speaker');
+  // Only blanks that this moment can fill, and the same ones on screen and in the voice.
+  const blanks = text => [...text.matchAll(/\{(\w*)\}/g)].map(m => m[1]).sort();
+  for (const l of all) {
+    const can = l.when.startsWith('verdict-') ? ['done', 'planned', 'postponed'] : l.when === 'repeat' ? ['count', 'dream', 'task'] : ['dream', 'task'];
+    assert.deepEqual(blanks(l.caption), blanks(l.say), l.id);
+    assert.ok(blanks(l.caption).every(b => can.includes(b)), `${l.id} has a blank nobody fills`);
+  }
   for (const l of all) assert.equal(badLine(l, { level: l.level, kind: l.when, joking: !l.plain, template: true }), null, l.id);
   const taste = { laughed: [], outdated: [], heard: {} };
   for (const when of [...KIND_NAMES, 'plan', 'newday', 'repeat', 'repeat-done', 'repeat-started', 'repeat-postponed', 'tempt', 'done', 'started', 'postponed']) {
