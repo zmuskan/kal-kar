@@ -10,10 +10,10 @@ export class Fail extends Error {
   constructor(status, code) { super(code); this.status = status; this.code = code; }
 }
 
-// No voice has been approved yet, so Bulbul stays off: with VOICE unset, nothing here can
+// muskan chose Shalini, but has not yet approved spending on speech. With VOICE unset, nothing here can
 // spend a credit on speech. See docs/VOICE.md before turning it on.
 export const voiceOn = !!KEY && env.VOICE === 'on';
-const MAIN = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_enhi_companion' };
+const MAIN = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_hi_companion' };
 const WIDE = { model: 'bulbul:v3', speaker: env.TTS_SPEAKER_WIDE || 'simran' };
 // How she speaks at each level: 75 but sharp, never slow or frail. Not yet heard by anyone.
 export const DELIVERY = {

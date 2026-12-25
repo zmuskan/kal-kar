@@ -1,12 +1,10 @@
 # Aunty's voice
 
-**Status: paused by muskan on 25 December 2026.** muskan will supply recordings of the voice they want. Until they do, and explicitly approve the next step:
+**Status, 25 December 2026: muskan chose Shalini, `shalini_hi_companion`, an existing Sarvam voice. New speech is still paused.** The next step is three short test lines, one for each level, and it needs muskan's yes.
 
-- no new voice samples, no voice cloning, no voice training and no credits spent on voice
-- no existing sample counts as approved
-- existing samples are kept for comparison
+Nobody's voice is being cloned.
 
-The app enforces this. With `VOICE` unset or `off`, `src/sarvam.js` refuses every speech call. People see captions and hear their phone's own Hindi voice, if it has one.
+The app enforces the pause. With `VOICE` unset or `off`, `src/sarvam.js` refuses every speech call. People see captions and hear their phone's own Hindi voice, if it has one.
 
 ## The voice we want
 
@@ -28,7 +26,7 @@ Starting settings for each are in `DELIVERY` in `src/sarvam.js`. Nobody has list
 
 ## Samples so far
 
-None approved. All are Bulbul v4 Flash.
+muskan picked the Shalini reading of the Hindi line. All are Bulbul v4 Flash.
 
 | Sample | Voice | Note |
 | --- | --- | --- |
@@ -37,7 +35,9 @@ None approved. All are Bulbul v4 Flash.
 
 Pitch is only a measurement. It does not say whether a voice sounds right. Sarvam's catalogue labels voices by use, and we found none labelled elderly.
 
-## Would cloning work?
+## Cloning: not planned
+
+Kept for reference, in case the chosen voice does not work out.
 
 Yes, on paper. Sarvam's [Instant Voice Cloning](https://docs.sarvam.ai/api/api-guides-tutorials/voice-cloning/overview) is in beta, supports Hindi and mixed Hindi and English, and uses the same API key. We have not tried it.
 
@@ -70,8 +70,8 @@ Three takes of the same length, one for each level, with natural pauses:
 - **Taana:** "Tere kal ka toh alag hi fan club hai. Har baar usi ka naam. Aaj ka din kis khushi mein barbaad ho raha hai? Chal, das minute kaam kar."
 - **Besharam:** "Wah! Jung jeetni thi, aur bistar se hi samjhauta kar liya? Uth, joote pehen aur nikal. Mahaan aatma, aalas ki dukaan band kar!"
 
-## Next steps, each needing muskan's yes
+## Next steps
 
-1. muskan shares the recordings and confirms consent.
-2. One saved voice and one test line for each level.
-3. muskan listens, then approves or rejects. Only then does `VOICE=on` go anywhere.
+1. With muskan's yes: three short test lines, one for each level.
+2. muskan listens, then approves or asks for changes.
+3. Only then does `VOICE=on` go anywhere. The app must say "AI voice" once it is on.

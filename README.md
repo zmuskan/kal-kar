@@ -8,7 +8,7 @@ Built for the Sarvam AI Year-End Hackathon.
 
 ## Project documents
 
-The shared source of truth is in [`docs/`](docs): [product spec](docs/PRODUCT_SPEC.md), [Aunty's persona](docs/AUNTY_PERSONA.md), [Dakhni style guide](docs/DAKHNI_STYLE_GUIDE.md), [safety rules](docs/SAFETY_RULES.md), [voice](docs/VOICE.md), [AI prompt](docs/AI_PROMPT.md) [decisions](docs/DECISIONS.md) and [work report](docs/WORK_REPORT.md). They say what is built and what is only planned.
+The shared source of truth is in [`docs/`](docs): [product spec](docs/PRODUCT_SPEC.md), [Aunty's persona](docs/AUNTY_PERSONA.md), [Dakhni style guide](docs/DAKHNI_STYLE_GUIDE.md), [safety rules](docs/SAFETY_RULES.md), [voice](docs/VOICE.md), [AI prompt](docs/AI_PROMPT.md), [design system](docs/DESIGN_SYSTEM.md), [screens and motion](docs/FRONTEND_EXPERIENCE.md), [behavioural science](docs/BEHAVIOURAL_SCIENCE.md), [decisions](docs/DECISIONS.md) and [work report](docs/WORK_REPORT.md). They say what is built and what is only planned.
 
 ## How it uses Sarvam
 
@@ -16,7 +16,7 @@ The shared source of truth is in [`docs/`](docs): [product spec](docs/PRODUCT_SP
 | --- | --- |
 | Saaras v4 | Turns a spoken dream or excuse, in a mix of languages, into text |
 | Sarvam 105B | Writes the roadmap, the daily task and Aunty's replies |
-| Bulbul v4 Flash | Aunty's voice. Built and tested, and switched off until a voice is chosen: see [docs/VOICE.md](docs/VOICE.md) |
+| Bulbul v4 Flash | Aunty's voice. Shalini is chosen. Built, and switched off until muskan approves its first test lines: see [docs/VOICE.md](docs/VOICE.md) |
 
 ## Run it
 
