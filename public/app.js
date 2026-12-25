@@ -10,7 +10,8 @@ let me, clockGap = 0, view, task, last = {}, tempts = [], ticker, heard = '';
 const PROBLEMS = {
   daily_limit: 'Aunty has talked enough for today. Her voice is back tomorrow; your tasks still work.',
   visitor_limit: 'You have used today\'s share of Aunty\'s voice. Your tasks still work.',
-  task_closed: 'That task is already closed.', too_many_dreams: 'Twelve dreams is the most for now. Remove one first.',
+  task_closed: 'That task is already closed.', too_many_dreams: 'Twelve dreams is the most for now. Remove one first.', too_many_tasks: 'That is enough for one day. Finish or remove something first.',
+  level3_off: 'Besharam Aunty isn\'t open yet.', adults_only: 'Besharam Aunty is only for people who are 18 or older.',
   no_audio: 'I couldn\'t hear anything. Try again, a little closer to the phone.',
 };
 async function api(method, url, body) {
@@ -22,7 +23,9 @@ async function api(method, url, body) {
   if (!r.ok) throw new Error(PROBLEMS[out.error] || 'That didn\'t work. Please try again.');
   return out;
 }
-const reload = async () => { me = await api('GET', '/api/me'); clockGap = me.now - Date.now(); };
+const reload = async () => { me = await api('GET', '/api/me'); clockGap = me.now - Date.now(); $('#tone').textContent = me.paused ? 'Aunty is paused' : me.jokes_off ? 'Serious mode' : LEVELS[me.level][0]; };
+const LEVELS = { 1: ['Sanskaari Aunty', 'Mild, sweet and passive-aggressive.'], 2: ['Taana Specialist', 'Sharp taunts and family drama. No swearing.'], 3: ['Besharam Aunty', 'Rowdy slang, mild swearing and TV bleeps. 18 and over.'] };
+const joking = () => !me.jokes_off && !me.paused;
 
 // --- Aunty ------------------------------------------------------------------
 function mood(m) {
@@ -37,26 +40,46 @@ try { muted = localStorage.kkMuted === '1'; } catch {}
 addEventListener('pointerdown', () => { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; player.play().catch(() => {}); }, { once: true });
 const hush = () => { turn++; player.pause(); globalThis.speechSynthesis?.cancel(); room.classList.remove('talk'); };
 
+// A bleep is a black bar to read and a TV beep to hear.
+const captionHtml = text => esc(text).replace(/&#91;beep&#93;|\[beep\]/gi, '<span class="bleep" role="img" aria-label="bleep"></span>');
+let sound;
+function beep(done) {
+  try {
+    sound ||= new AudioContext(); sound.resume();
+    const o = sound.createOscillator(), g = sound.createGain();
+    o.frequency.value = 1000; g.gain.value = .08;
+    o.connect(g).connect(sound.destination); o.onended = done; o.start(); o.stop(sound.currentTime + .45);
+  } catch { done(); }
+}
 function say(line, m) {
   hush();
   if (m) mood(m);
-  caption.textContent = line?.caption || '';
+  caption.innerHTML = captionHtml(line?.caption || '');
   if (!line || muted) return;
   const mine = turn, stop = () => mine === turn && room.classList.remove('talk'), start = () => mine === turn && room.classList.add('talk');
-  if (line.voice) {
-    player.src = line.voice;
-    player.onplaying = start;
-    player.onended = player.onerror = stop;
-    player.play().catch(stop);
-  } else if (globalThis.speechSynthesis) {
+  if (line.voice?.length) {
+    const next = n => {
+      if (mine !== turn) return;
+      const part = line.voice[n];
+      if (!part) return stop();
+      if (part === 'beep') return beep(() => next(n + 1));
+      player.src = part;
+      player.onplaying = start;
+      player.onended = () => next(n + 1);
+      player.onerror = stop;
+      player.play().catch(stop);
+    };
+    next(0);
+  } else if (!me?.live && globalThis.speechSynthesis) {
     const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-') === 'hi-IN');
     if (!v) return;
-    const u = new SpeechSynthesisUtterance(line.say || line.caption);
+    const u = new SpeechSynthesisUtterance((line.say || line.caption).replace(/\[beep\]/gi, ' '));
     Object.assign(u, { voice: v, lang: 'hi-IN', pitch: 1.2, onstart: start, onend: stop, onerror: stop });
     speechSynthesis.speak(u);
   }
 }
-const think = () => { hush(); caption.textContent = 'Ruko beta, soch rahi hoon…'; };
+const WAITING = ['Ruko beta, soch rahi hoon…', 'One moment…'];
+const think = () => { hush(); caption.textContent = me?.paused ? '' : WAITING[joking() ? 0 : 1]; };
 $('#mute').onclick = () => { muted = !muted; try { localStorage.kkMuted = muted ? '1' : ''; } catch {} if (muted) hush(); showMute(); };
 const showMute = () => { $('#mute').textContent = muted ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', muted); };
 
@@ -80,11 +103,14 @@ setInterval(() => view !== 'challenge' && drawClock(), 20_000);
 // --- views --------------------------------------------------------------------
 const micButton = '<button type="button" class="mic" data-do="mic">Speak it</button>';
 const dreamOf = t => me.dreams.find(d => d.id === t.dream_id);
-const nav = on => me.dreams.length || me.tasks.length ? `<nav aria-label="Main">${[['today', 'Today'], ['dreams', 'My dreams'], ['verdict', 'Verdict']]
+const nav = on => me.dreams.length || me.tasks.length ? `<nav aria-label="Main">${[['today', 'Today'], ['dreams', 'My dreams'], ['cases', 'Case Files'], ['verdict', 'Verdict']]
   .map(([v, n]) => `<button type="button" data-do="nav" data-to="${v}" ${v === on ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>` : '';
 const noVoice = () => me.live ? '' : '<p class="note">Aunty is using her saved lines and your phone\'s own voice. Her real voice starts once a Sarvam key is added.</p>';
 const backupNote = r => r?.backup && me.live ? `<p class="note">${esc(PROBLEMS[r.reason] || 'Aunty\'s line to Sarvam dropped, so this is one of her saved lines.')}</p>` : '';
 const jokes = r => r?.mode === 'aunty' && r.lines[0] ? `<div class="row"><button type="button" class="text" data-do="laughed">That made me laugh</button><button type="button" class="text" data-do="outdated">Aunty, that joke is outdated</button></div>` : '';
+
+const remember = () => last.ask_to_remember ? `<div class="note" id="remember"><p>Should Aunty remember this pattern? She keeps only a short label and a count, never what you wrote.</p>
+  <div class="row"><button type="button" data-do="remember">Yes, remember it</button><button type="button" class="text" data-do="forget">No, forget it</button></div></div>` : '';
 
 const views = {
   welcome: () => `
@@ -93,17 +119,17 @@ const views = {
     <form data-do="dream"><div><label for="text">Your dream</label>
       <textarea id="text" maxlength="300" required placeholder="I want to become an AI engineer in six months"></textarea></div>
       <div class="row"><button class="go">Tell Aunty</button>${micButton}</div><p class="note" id="problem"></p></form>
-    ${noVoice()}${nav()}`,
+    ${noVoice()}<p class="small">Aunty is an AI character with an AI voice. What you type or say is processed by Sarvam AI. She is not a counselling service.</p>${nav()}`,
 
   today() {
     const open = me.tasks.filter(t => t.status === 'planned'), closed = me.tasks.filter(t => t.status !== 'planned');
     const active = me.dreams.filter(d => d.status === 'active');
-    const label = { done: 'Finished. Aunty is not okay.', postponed: 'Postponed. Aunty is proud.', rested: 'You rested. That counts as looking after yourself.' };
+    const label = { done: joking() ? 'Finished. Aunty is not okay.' : 'Finished.', postponed: joking() ? 'Postponed. Aunty is proud.' : 'Moved to tomorrow.', rested: 'You rested. That counts as looking after yourself.' };
     return `
     <h1 tabindex="-1">${open.length ? 'Just this, today' : closed.length ? 'Nothing left for today' : 'Pick something small'}</h1>
     ${backupNote(last)}
     <ul class="tasks">${open.map(t => `<li><div><b>${esc(t.title)}</b><br><small>${esc([dreamOf(t)?.short, t.times_moved && `postponed ${t.times_moved} ${t.times_moved > 1 ? 'times' : 'time'}`].filter(Boolean).join(', '))}</small></div>
-      <div class="row"><button type="button" class="go" data-do="excuse" data-id="${t.id}">I don't feel like it</button><button type="button" data-do="start" data-id="${t.id}">Start 10 minutes</button></div>
+      <div class="row"><button type="button" class="go" data-do="lafda" data-id="${t.id}">Something's in the way</button><button type="button" data-do="start" data-id="${t.id}">Start 10 minutes</button></div>
       <div class="row"><button type="button" class="text" data-do="done" data-id="${t.id}">Already done</button><button type="button" class="text" data-do="edit" data-id="${t.id}">Change it</button><button type="button" class="text" data-do="drop" data-id="${t.id}">Remove</button></div></li>`).join('')}
       ${closed.map(t => `<li class="closed"><div><b>${esc(t.title)}</b><br><small>${label[t.status]}</small></div></li>`).join('')}</ul>
     ${me.tomorrow.length ? `<div class="stack"><h2>Waiting for kal</h2><ul class="tasks">${me.tomorrow.map(t => `<li class="closed"><b>${esc(t.title)}</b><button type="button" data-do="pull" data-id="${t.id}">Do it today instead</button></li>`).join('')}</ul></div>` : ''}
@@ -116,31 +142,43 @@ const views = {
   edit: () => `<h1 tabindex="-1">Change this task</h1><form data-do="rename"><div><label for="text">Task</label><input id="text" maxlength="140" required value="${esc(task.title)}" autocomplete="off"></div>
     <div class="row"><button class="go">Save</button><button type="button" data-do="nav" data-to="today">Cancel</button></div><p class="note" id="problem"></p></form>`,
 
-  excuse: () => `
-    <h1 tabindex="-1">What's the excuse, beta?</h1><p class="lead">${esc(task.title)}</p>
-    <form data-do="tell"><div class="quick">${['I\'m tired', 'One more reel', 'I\'ll do it tomorrow', 'Mood nahi hai', 'I\'m hungry', 'It\'s too hard'].map(x => `<button type="button" data-do="quick">${esc(x)}</button>`).join('')}</div>
+  lafda: () => `
+    <h1 tabindex="-1">${joking() ? 'Kya lafda hai, beta?' : 'What is getting in the way?'}</h1><p class="lead">${esc(task.title)}</p>
+    <form data-do="tell"><div class="quick">${['I\'m tired', 'I\'ll do it tomorrow', 'Mood nahi hai', 'It\'s too hard'].map(x => `<button type="button" data-do="quick">${esc(x)}</button>`).join('')}
+      ${me.lafde.filter(l => l.kind !== 'avoidance').map(l => `<button type="button" data-do="category" data-kind="${l.kind}">${esc(l.name)}</button>`).join('')}</div>
       <div><label for="text">Or say it your way</label><textarea id="text" maxlength="300" required placeholder="Ghar pe guests aaye hain"></textarea></div>
       <div class="row"><button class="go">Tell Aunty</button>${micButton}</div><p class="note" id="problem"></p></form>
     <button type="button" class="text" data-do="nav" data-to="today">Back</button>`,
 
-  beg: () => last.mode === 'serious' ? `
-    <h1 tabindex="-1">Aunty has stopped joking</h1><p class="lead">${esc(task.title)}</p>${backupNote(last)}
-    <div class="stack"><button type="button" class="go" data-do="rest" data-id="${task.id}">I need to rest today</button><button type="button" data-do="start" data-id="${task.id}">I'm okay to do it now</button></div>` : `
+  ask: () => `
+    <h1 tabindex="-1">${joking() ? esc(last.ask.question) : 'Which is closest?'}</h1><p class="lead">Tap the closest one. She won't joke if it's hurting you.</p>
+    <div class="stack">${last.ask.answers.map(a => `<button type="button" data-do="answer" data-id="${a.id}">${esc(a.text)}</button>`).join('')}</div>
+    <button type="button" class="text" data-do="nav" data-to="today">Back</button>`,
+
+  beg() {
+    const action = last.action ? `<p class="action"><b>One small thing:</b> ${esc(last.action)}</p>` : '';
+    const start = text => `<button type="button" class="go" data-do="start" data-id="${task.id}">${text}</button>`;
+    if (last.mode !== 'aunty') return `
+    <h1 tabindex="-1">${last.mode === 'paused' ? 'Aunty is paused' : last.stop || !me.jokes_off ? 'Aunty has stopped joking' : 'Your choice, no jokes'}</h1><p class="lead">${esc(task.title)}</p>${action}
+    <div class="stack">${last.action ? start('Start 10 minutes') : ''}<button type="button" class="${last.action ? '' : 'go'}" data-do="rest" data-id="${task.id}">I need to rest today</button>
+    ${last.action ? `<button type="button" data-do="giveup" data-id="${task.id}">Move it to tomorrow</button>` : `<button type="button" data-do="start" data-id="${task.id}">I'm okay to do it now</button>`}</div>${remember()}`;
+    return `
     <h1 tabindex="-1">She is begging you</h1><p class="lead">${esc(task.title)}</p>
-    ${last.count > 1 ? `<p>You have given her this kind of excuse ${last.count} times in the last week.</p>` : ''}${backupNote(last)}
-    <div class="stack"><button type="button" class="go" data-do="start" data-id="${task.id}">Nahi aunty, I'm doing it</button>
+    ${last.count > 1 ? `<p>You have given her this kind of excuse ${last.count} times in the last week.</p>` : ''}${backupNote(last)}${action}
+    <div class="stack">${start("Nahi aunty, I'm doing it")}
     <button type="button" data-do="giveup" data-id="${task.id}">Theek hai aunty, kal</button></div>
-    ${jokes(last)}<button type="button" class="text" data-do="rest" data-id="${task.id}">I really do need rest today</button>`,
+    ${remember()}${jokes(last)}<button type="button" class="text" data-do="rest" data-id="${task.id}">I really do need rest today</button>`;
+  },
 
   challenge: () => `
     <h1 tabindex="-1">${esc(task.title)}</h1><p class="time" id="time" role="timer"></p>
-    <p class="lead" id="cheer">${FAST ? 'Demo speed: 40 seconds in place of 10 minutes.' : 'Only until the clock runs out. Aunty will try to stop you.'}</p>
+    <p class="lead" id="cheer">${FAST ? 'Demo speed: 40 seconds in place of 10 minutes.' : joking() && !tempts.calm ? 'Only until the clock runs out. Aunty will try to stop you.' : 'Only until the clock runs out. Stop whenever you need to.'}</p>
     <div class="stack"><button type="button" class="go" data-do="done" data-id="${task.id}">It's done</button>
     <button type="button" data-do="worked" data-id="${task.id}" id="worked" hidden>I started, but there's more to do</button>
-    <button type="button" class="text" data-do="giveup" data-id="${task.id}">Aunty wins, I'm stopping</button></div>`,
+    <button type="button" class="text" data-do="giveup" data-id="${task.id}">${joking() ? 'Aunty wins, I\'m stopping' : 'Stop for today'}</button></div>`,
 
   result: () => `
-    <h1 tabindex="-1">${{ done: 'You broke her heart', started: 'She didn\'t expect that', postponed: 'Aunty is so proud', rested: 'Rest well' }[last.outcome]}</h1>
+    <h1 tabindex="-1">${(last.mode === 'aunty' ? { done: 'You broke her heart', started: 'She didn\'t expect that', postponed: 'Aunty is so proud', rested: 'Rest well' } : { done: 'You finished it', started: 'You made a start', postponed: 'Tomorrow, then', rested: 'Rest well' })[last.outcome]}</h1>
     <p class="lead">${{ done: 'Finished:', started: 'You gave it real time today:', postponed: 'Moved to tomorrow:', rested: 'It will be here tomorrow:' }[last.outcome]} ${esc(task.title)}</p>${backupNote(last)}
     <div class="stack">${last.outcome === 'started' ? `<button type="button" class="go" data-do="start" data-id="${task.id}">10 more minutes</button>` : `<button type="button" class="go" data-do="nav" data-to="verdict">See today's verdict</button>`}
     <button type="button" data-do="nav" data-to="today">Back to today</button></div>${jokes(last)}`,
@@ -149,10 +187,10 @@ const views = {
     const c = last.counts;
     if (!c?.planned) return `<h1 tabindex="-1">Aaj ka hisaab</h1><p class="lead">No tasks today yet, so there is nothing to judge.</p>${nav('verdict')}`;
     return `<h1 tabindex="-1">Aaj ka hisaab</h1>
-    <div class="score"><div><strong>${c.postponed}</strong>postponed.<br>Aunty is proud.</div><div><strong>${c.done}</strong>finished.<br>Aunty is ashamed.</div></div>
+    <div class="score"><div><strong>${c.postponed}</strong>postponed.${last.mode === 'aunty' ? '<br>Aunty is proud.' : ''}</div><div><strong>${c.done}</strong>finished.${last.mode === 'aunty' ? '<br>Aunty is ashamed.' : ''}</div></div>
     ${c.open || c.rested ? `<p>${[c.open && `${c.open} still open today`, c.rested && `${c.rested} set aside so you could rest`].filter(Boolean).join(', ')}.</p>` : ''}
     ${c.begged ? `<p>She has begged you to drop <b>${c.begged}</b> ${c.begged > 1 ? 'tasks' : 'task'} so far. You started <b>${c.defied}</b> anyway.</p>` : ''}
-    ${backupNote(last)}<div class="row"><button type="button" class="go" data-do="share">Share her verdict</button></div><p class="note" id="problem"></p>${jokes(last)}${nav('verdict')}`;
+    ${backupNote(last)}${last.mode === 'aunty' ? '<div class="row"><button type="button" class="go" data-do="share">Share her verdict</button></div>' : ''}<p class="note" id="problem"></p>${jokes(last)}${nav('verdict')}`;
   },
 
   dreams: () => `
@@ -167,15 +205,39 @@ const views = {
         ${d.status !== 'achieved' ? `<button type="button" class="text" data-do="status" data-id="${d.id}" data-to="achieved">I achieved it</button>` : ''}
         <button type="button" class="text" data-do="sure" data-what="dropDream" data-id="${d.id}">Remove</button></div>`}</section>`).join('')}
     <div class="row"><button type="button" class="${last.fresh ? '' : 'go'}" data-do="nav" data-to="welcome">Add another dream</button>${last.fresh ? '<button type="button" class="go" data-do="nav" data-to="today">See today\'s task</button>' : ''}</div>
-    <div><label for="language">Aunty speaks</label><select id="language" data-do="language" style="background:var(--deep)">${me.languages.map(l => `<option value="${l.id}" ${l.id === me.language ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
-    <button type="button" class="text" data-do="sure" data-what="wipe">Delete everything I've told Aunty</button>${nav('dreams')}`,
+    ${nav('dreams')}`,
+
+  cases: () => `
+    <h1 tabindex="-1">Aunty's Case Files</h1><p class="lead">This is everything she remembers about what gets in your way.</p>
+    ${me.memory_on ? '' : '<p class="note">Memory is off. She is not adding to these or bringing them up.</p>'}
+    ${me.cases.length ? `<ul class="tasks">${me.cases.map(c => { const name = me.lafde.find(l => l.kind === c.category)?.name || c.category; return `<li><div><b>${esc(name)}</b><br><small>${esc([c.pattern !== name && c.pattern, `${c.times} ${c.times > 1 ? 'times' : 'time'}, last on ${new Date(c.last_day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`, c.status === 'muted' && 'muted'].filter(Boolean).join('. '))}</small></div>
+      <div class="row"><button type="button" class="text" data-do="muteCase" data-id="${c.id}" data-to="${c.status === 'muted' ? 'active' : 'muted'}">${c.status === 'muted' ? 'Unmute' : 'Mute'}</button><button type="button" class="text" data-do="sure" data-what="dropCase" data-id="${c.id}">Forget this</button></div></li>`; }).join('')}</ul>` : '<p>Nothing yet. She opens a file when you tell her what is in the way.</p>'}
+    <p class="small">For everyday excuses she also keeps your words, so she can bring them up. For relationships and money she keeps only a label and a count, and only if you say yes. Illness and distress are never kept.</p>
+    <button type="button" data-do="set" data-key="memory_on" data-to="${!me.memory_on}">${me.memory_on ? 'Turn memory off' : 'Turn memory on'}</button>
+    <button type="button" class="text" data-do="sure" data-what="wipe">Delete everything I've told Aunty</button>${nav('cases')}`,
+
+  tone: () => `
+    <h1 tabindex="-1">How should Aunty behave?</h1>
+    ${me.jokes_off ? '<p class="note">The jokes are off. Choose a level to turn them back on.</p>' : ''}
+    <div class="stack">${Object.entries(LEVELS).map(([n, [name, what]]) => { const on = joking() && me.level === +n, shut = n === '3' && !me.level3; return `<button type="button" class="level" data-do="level" data-to="${n}" aria-pressed="${on}" ${shut ? 'disabled' : ''}><b>${name}</b><small>${what}${shut ? ' Not open yet: her lines are still being checked.' : ''}</small></button>`; }).join('')}</div>
+    <div class="row"><button type="button" data-do="set" data-key="jokes_off" data-to="${!me.jokes_off}">${me.jokes_off ? 'Turn the jokes back on' : 'Be serious with me'}</button>
+      <button type="button" data-do="set" data-key="paused" data-to="${!me.paused}">${me.paused ? 'Bring Aunty back' : 'Pause Aunty'}</button></div>
+    <div><label for="language">Aunty speaks</label><select id="language" data-do="language">${me.languages.map(l => `<option value="${l.id}" ${l.id === me.language ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
+    <p class="note" id="problem"></p>
+    <p class="small">The limits are the same at every level: she teases habits, never you. Aunty is an AI character with an AI voice, and what you type or say is processed by Sarvam AI. She is not a counselling service.</p>
+    <button type="button" class="go" data-do="nav" data-to="today">Done</button>`,
+
+  adult: () => `
+    <h1 tabindex="-1">Besharam Aunty is for adults</h1>
+    <p>She uses rowdy slang, mild swearing and bleeps, always about the habit and never about you. You can switch her back at any time from the button at the top.</p>
+    <div class="stack"><button type="button" class="go" data-do="adultYes">I'm 18 or older, bring her</button><button type="button" data-do="openTone">Go back</button></div>`,
 
   care: () => `
     <h1 tabindex="-1">I'm glad you said that</h1>
     <p>No jokes now. What you're feeling matters more than any task, and you don't have to carry it alone. Is there someone you trust who you could talk to today?</p>
     <ul class="stack calls"><li><a href="tel:14416">Tele-MANAS: 14416</a><br>Free mental health support in India, day and night, in many languages.</li>
     <li><a href="tel:112">Emergency: 112</a><br>If you or someone else is in danger right now.</li></ul>
-    <p class="small">What you wrote has not been saved.</p>
+    <p class="small">What you wrote has not been saved. Kal Kar is not a counselling service. The jokes are off now, and stay off until you turn them back on.</p>
     <button type="button" data-do="nav" data-to="today">Go back</button>`,
 };
 
@@ -187,8 +249,8 @@ function show(name, opts = {}) {
   if (name !== 'challenge') drawClock();
   if (!opts.quiet) { panel.scrollTop = 0; if (innerWidth < 900) scrollTo(0, 0); panel.querySelector('h1')?.focus({ preventScroll: true }); }
 }
-const care = () => { say(null, 'calm'); show('care'); };
-const react = (r, m) => say(r.lines[0], r.mode === 'serious' ? 'calm' : m);
+const care = async () => { say(null, 'calm'); show('care'); await reload(); };
+const react = (r, m) => say(r.lines[0], r.mode === 'aunty' ? m : 'calm');
 
 // --- the 10 minutes -------------------------------------------------------------
 function runChallenge() {
@@ -259,7 +321,7 @@ async function shareImage() {
   put('Aaj nahi', 153, 126, '600 25px Mukta', '#fff', -2); put('Kal', 156, 222, '97px "Yatra One"', '#d3203f', -2); put('Sharma ji ka beta', 397, 176, '600 17px Mukta', '#fff', 1.5);
   g.fillStyle = '#7d1040'; g.fillRect(0, 960, W, H - 960);
   g.fillStyle = '#fff';
-  const words = heard.split(' '); let size = 50, rows;
+  const words = heard.replace(/\[beep\]/gi, '█████').split(' '); let size = 50, rows;
   do { g.font = `600 ${size}px Mukta`; rows = ['']; for (const w of words) { const t = `${rows.at(-1)} ${w}`.trim(); if (g.measureText(t).width > 940) rows.push(w); else rows[rows.length - 1] = t; } size -= 4; } while (rows.length > 4 && size > 26);
   rows.forEach((r, i) => g.fillText(r, W / 2, 1036 + i * (size + 4) * 1.25));
   const n = last.counts;
@@ -280,7 +342,7 @@ async function busy(el, fn, label) {
   const before = caption.textContent;
   try { await fn(); } catch (e) {
     if (!(e instanceof Error)) throw e;
-    if (caption.textContent.startsWith('Ruko')) caption.textContent = before;
+    if (WAITING.includes(caption.textContent)) caption.textContent = before;
     let p = $('#problem');
     if (!p) { panel.insertAdjacentHTML('beforeend', '<p class="note" id="problem"></p>'); p = $('#problem'); }
     p.textContent = e.message; p.setAttribute('role', 'alert'); p.scrollIntoView({ block: 'nearest' });
@@ -296,10 +358,12 @@ async function finish(id, outcome, m) {
   tempts = [];
   react(last, m); await reload(); pick(id); show('result');
 }
-async function tell(text) {
-  think();
-  last = await api('POST', `/api/tasks/${task.id}/excuse`, { text });
+let told;
+async function tell(what) {
+  told = what; think();
+  last = await api('POST', `/api/tasks/${task.id}/lafda`, what);
   if (last.mode === 'care') return care();
+  if (last.ask) { say(null, joking() ? 'idle' : 'calm'); return show('ask'); }
   react(last, 'beg'); show('beg');
 }
 
@@ -307,8 +371,9 @@ const actions = {
   mic: el => mic(el),
   async nav(el) {
     const to = el.dataset.to;
-    if (to === 'verdict') { think(); last = await api('GET', '/api/verdict'); heard = last.lines[0]?.caption || ''; say(last.lines[0], last.mode === 'serious' ? 'calm' : last.counts.done > last.counts.postponed ? 'sad' : 'proud'); }
-    else { last = {}; await reload(); say(null, 'idle'); }
+    if (to === 'today' && view == 'tone') { await reload(); if (resume()) return; }
+    if (to === 'verdict') { think(); last = await api('GET', '/api/verdict'); heard = last.lines[0]?.caption || ''; say(last.lines[0], last.mode !== 'aunty' ? 'calm' : last.counts.done > last.counts.postponed ? 'sad' : 'proud'); }
+    else { last = {}; await reload(); say(null, joking() ? 'idle' : 'calm'); }
     show(to);
   },
   async dream() {
@@ -333,15 +398,17 @@ const actions = {
   async rename() { await api('PATCH', `/api/tasks/${task.id}`, { title: $('#text').value }); await reload(); show('today'); },
   async drop(el) { await api('DELETE', `/api/tasks/${el.dataset.id}`); await reload(); show('today'); },
   async pull(el) { await api('PATCH', `/api/tasks/${el.dataset.id}`, { today: true }); await reload(); show('today'); },
-  excuse(el) { pick(el.dataset.id); say({ caption: 'Bolo beta, kya bahana hai? Main sun rahi hoon.', say: 'बोलो बेटा, क्या बहाना है? मैं सुन रही हूँ।' }, 'idle'); show('excuse'); },
-  quick: el => tell(el.textContent),
-  tell: () => tell($('#text').value),
+  lafda(el) { pick(el.dataset.id); say(joking() ? { caption: 'Bolo beta, kya bahana hai? Main sun rahi hoon.', say: 'बोलो बेटा, क्या बहाना है? मैं सुन रही हूँ।' } : null, joking() ? 'idle' : 'calm'); show('lafda'); },
+  category: el => tell({ category: el.dataset.kind }),
+  answer: el => tell({ category: last.ask.category, text: told.text, answer: el.dataset.id }),
+  quick: el => tell({ text: el.textContent }),
+  tell: () => tell({ text: $('#text').value }),
   async start(el) {
     pick(el.dataset.id); think();
     const r = await api('POST', `/api/tasks/${el.dataset.id}/challenge`, {});
     if (r.mode === 'care') { await api('POST', `/api/tasks/${el.dataset.id}/finish`, { outcome: 'rested' }); return care(); }
     task = r.task; clockGap = r.now - Date.now();
-    tempts = r.lines; tempts.calm = r.mode === 'serious';
+    tempts = r.lines; tempts.calm = r.mode !== 'aunty';
     say(tempts.calm ? r.lines[0] : { caption: 'Nahi beta, ruko! Clock ko haath mat lagao!', say: 'नहीं बेटा, रुको! Clock को हाथ मत लगाओ!' }, tempts.calm ? 'calm' : 'beg');
     runChallenge();
   },
@@ -365,6 +432,20 @@ const actions = {
   async status(el) { await api('PATCH', `/api/dreams/${el.dataset.id}`, { status: el.dataset.to }); await reload(); show('dreams', { quiet: true }); },
   sure(el) { el.textContent = 'Tap again to delete'; el.dataset.do = el.dataset.what; },
   async dropDream(el) { await api('DELETE', `/api/dreams/${el.dataset.id}`); last = {}; await reload(); show(me.dreams.length ? 'dreams' : 'today'); },
+  async remember() { await api('POST', '/api/cases', last.ask_to_remember); $('#remember').innerHTML = '<p>Remembered. You can see or delete it in Case Files.</p>'; },
+  forget() { $('#remember').innerHTML = '<p>Forgotten.</p>'; },
+  async muteCase(el) { await api('PATCH', `/api/cases/${el.dataset.id}`, { status: el.dataset.to }); await reload(); show('cases', { quiet: true }); },
+  async dropCase(el) { await api('DELETE', `/api/cases/${el.dataset.id}`); await reload(); show('cases', { quiet: true }); },
+  openTone() { say(null, joking() ? 'idle' : 'calm'); show('tone'); },
+  async level(el) {
+    if (el.dataset.to === '3' && !me.adult) return show('adult');
+    await api('PATCH', '/api/me', { level: +el.dataset.to, jokes_off: false, paused: false }); await reload(); actions.openTone();
+  },
+  async adultYes() { await api('PATCH', '/api/me', { level: 3, adult: true, jokes_off: false, paused: false }); await reload(); actions.openTone(); },
+  async set(el) {
+    await api('PATCH', '/api/me', { [el.dataset.key]: el.dataset.to === 'true' }); await reload();
+    if (view == 'tone') actions.openTone(); else show(String(view), { quiet: true });
+  },
   async wipe() { await api('DELETE', '/api/me'); location.reload(); },
 };
 const WAIT = { dream: 'Asking Aunty…', tell: 'Asking Aunty…', next: 'Thinking…', share: 'Making the picture…' };
@@ -378,10 +459,18 @@ panel.addEventListener('change', e => {
   if (el.dataset.do === 'tick') busy(null, async () => { await api('PATCH', `/api/milestones/${el.dataset.id}`, { done: el.checked }); await reload(); });
   if (el.dataset.do === 'language') busy(null, async () => { await api('PATCH', '/api/me', { language: el.value }); await reload(); });
 });
+// Always within reach: how sharp she is, serious mode and pause. A running timer keeps running.
+$('#tone').onclick = async () => { if (!me) return; clearInterval(ticker); await reload().catch(() => {}); actions.openTone(); };
+$('#panel').addEventListener('click', e => { if (e.target.closest('[data-retry]')) location.reload(); });
 
+function resume() {
+  const running = me.tasks.find(t => t.status === 'planned' && t.challenge_started_at);
+  if (!running) return false;
+  task = running; tempts.calm ||= !joking(); mood(tempts.calm ? 'calm' : 'beg'); runChallenge();
+  return true;
+}
 showMute(); mood('idle'); drawClock();
 try {
   await reload();
-  const running = me.tasks.find(t => t.status === 'planned' && t.challenge_started_at);
-  if (running) { task = running; mood('beg'); runChallenge(); } else show('today');
-} catch (e) { panel.innerHTML = `<h1>Aunty isn't answering</h1><p class="lead">${esc(e.message)}</p><button type="button" onclick="location.reload()">Try again</button>`; }
+  if (!resume()) { mood(joking() ? 'idle' : 'calm'); show('today'); }
+} catch (e) { panel.innerHTML = `<h1>Aunty isn't answering</h1><p class="lead">${esc(e.message)}</p><button type="button" data-retry>Try again</button>`; }
