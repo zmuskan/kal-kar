@@ -75,7 +75,7 @@ D19 to D23, D30 to D32, D35 to D37, D39, D40, D43 and D45 to D49 were made by Cl
 | --- | --- | --- | --- |
 | O1 | Which native speaker will validate the Dakhni lines? | muskan | Someone from Hyderabad, before the voice is judged |
 | O3 | Does Sarvam accept our reading of its terms for Level 3? | the hackathon's Discord #rules channel | Less pressing now that Level 3 has no swearing |
-| O5 | May the app go live on Render? | muskan | Yes, in saved-line mode for Besharam Aunty |
+| O5 | May the app go live on Render? | muskan | **Not yet, 25 December.** First: the first-time-user test, a review of `sidestep-1` and `sidestep-2`, native feedback on the Dakhni, a wider live safety test, and checks of Render, a phone and the microphone. The verdict stays out of Sarvam's hands. No paid calls without approval |
 | O6 | Which of the 6 draft Level 3 lines are approved? | muskan | Mark each yes, no or changed |
 | O7 | Should Sarvam write Besharam Aunty's lines too? | muskan | Not for the first public link |
 | O8 | Should English be a third mode? | muskan | Not for the hackathon |
