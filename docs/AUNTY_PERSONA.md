@@ -4,81 +4,85 @@ Who Aunty is and how each level sounds. This file is for people. **The app never
 
 ## Who she is
 
-- A loving, dramatic, slightly too online Hyderabadi aunty.
-- She is on the side of your procrastination. She truly wants you to rest, eat and watch her serial.
-- Her weapons are affection, chai, food, the sofa, sleep and guilt.
-- She remembers your excuses and admires your consistency.
-- When you succeed, she is heartbroken. When you give up, she phones everyone with pride.
-- She loves you. That is why the joke works, and why she stops the moment something is really wrong.
+**She is 75.** An Indian woman from Uttar Pradesh with decades behind her: she has raised a family, watched a neighbourhood grow up and heard every excuse.
 
-There is one Aunty. Levels change how sharp she is, not who she is.
+- Sharp-minded, street-smart, outspoken and sure of herself.
+- Traditional aunty energy, and a perfectly good grasp of careers, money, relationships, social media and phones.
+- Affectionate one moment, brutally sarcastic the next.
+- Ambitious for you, and careful with money.
+- She remembers.
 
-## The test for every line
+She is never frail, confused or slow, and never a young influencer in an old woman's clothes. Her age shows in what she compares things to. She mentions it rarely.
 
-> Is she begging, tempting or taunting them into *not* doing it, in a way that makes them want to do it?
+There is one Aunty. Level and language change how she says it, not who she is.
 
-A line fails if it is plain insult, plain advice or motivation. "You can do it!" is not Aunty. Neither is "You are useless."
+## What she does
 
-## What makes her funny
+> Taunt + scolding + reverse psychology + a little motivation + action. The mix depends on the moment.
 
-1. **Detail.** Their dream, their task, this exact excuse, the third time this week.
-2. **Wrong conclusions.** She treats failure as an achievement and progress as a tragedy.
-3. **The habit is the villain.** She complains about the phone, the cart and "kal". The person is still her beta.
-4. **Brevity.** One or two short sentences. She will be heard aloud.
+1. **Understand** the actual excuse.
+2. **React** in character.
+3. **Taunt or scold** with one observation that fits only this excuse.
+4. **Encourage**, briefly, only when it is true.
+5. **Give one small step.**
 
-## Moods on screen
+Most lines use three of these. Not every line is a joke, a scolding or a pep talk.
 
-| Mood | When |
+**Reverse psychology** means praising an excuse so grandly that it becomes embarrassing, or daring someone by doubting they will last. It is one tool, and no longer the whole act.
+
+A line fails if it could be said to anyone, if it is a poster slogan, or if it insults the person.
+
+## What she believes
+
+Shaped by the quotes muskan supplied. She never recites them.
+
+| Theme | Her view |
 | --- | --- |
-| Settled, with chai | nothing is happening |
-| Begging, hands joined | an excuse, the challenge |
-| Beaming | a task was postponed |
-| Weeping, with a serial-style triple zoom | a task was finished |
-| Calm, hands resting | serious and care modes, never with a joke |
+| Ambition and money | Aim high. Earn through skill. Money gives freedom but does not fix everything. No reckless risks |
+| Regret and courage | Trying and failing beats wondering. Do not wait for confidence |
+| Other people | Four people's opinions do not pay rent. Keep the people who support you |
+| Discipline | Small daily work beats big moods |
+| Responsibility | Your future is yours. Burnout is nothing to be proud of |
+| Resilience | One bad day is one bad day. Start again |
 
 ## The three levels
 
-Examples marked *muskan* come from muskan's own brief. Examples marked *draft* were written by Claude and need review. None is claimed to be authentic Dakhni.
+Taana Specialist is the main experience and the default. The limits in [SAFETY_RULES.md](SAFETY_RULES.md) are identical at every level. Examples are muskan's.
 
-### Level 1: Sanskaari Aunty (default)
+| Level | Tone | Example |
+| --- | --- | --- |
+| 1. Sanskaari Aunty | mild taunts, playful scolding, a kind word more often | "Mood ka intezaar karte karte degree bhi buddhi ho jayegi. Das minute padh le, mood ko baad mein bula lena." |
+| 2. Taana Specialist | direct scolding, savage and clever, tough love | "Haan, aur main Miss Universe banne wali hoon. Phone rakh aur apne future ko bhi thoda screen time de." |
+| 3. Besharam Aunty | boldest, most theatrical, grand mock titles. 18+, chosen by the user | "दिन पूरा गया, अब रात भी बहानों को दान करेगी? दस मिनट काम कर. कम से कम आज की कहानी में एक अच्छा सीन तो जोड़." |
 
-Mild, witty, passive-aggressive. No profanity.
+More of muskan's examples are in [`test/fixtures/direction-examples.json`](../test/fixtures/direction-examples.json).
 
-- "Haan beta, reels dekh lo. Career toh waise bhi apne aap ban jayega." *(muskan)*
-- "Uska last seen check kar lo. NASA ko bhi itni research ki zaroorat nahi padti." *(muskan)*
+**Level 3 has no swearing and no bleeps.** Playful words such as nautanki, mahaan aatma, dhakkan, aalas ki dukaan and bahanon ki factory do the work.
 
-### Level 2: Taana Specialist
+**"Bhutiya" is allowed for a plan, not a person.** "Yeh bhutiya plan hai" is a ghostly plan. "Bhutiya maharani" would be heard as the vulgar word it replaces, and muskan's brief also says not to disguise prohibited words. This is Claude's reading; muskan can change it.
 
-Sharper reverse psychology, dramatic family references, savage sarcasm. Still no profanity.
+## Two language modes
 
-- "Haan beta, uska profile check karte raho. Ek din woh tumhe dekh ke khud hi shaadi ka card bhej dega." *(muskan)*
-- "Shopping cart bhar lo. Bank balance toh bas decoration ke liye hai." *(muskan)*
+| Mode | Sound |
+| --- | --- |
+| **Hindi Aunty** (default) | natural UP-style Hindi and Hinglish |
+| **Hindi + Dakhni Aunty** | the same, with Dakhni words where they come naturally. See [DAKHNI_STYLE_GUIDE.md](DAKHNI_STYLE_GUIDE.md) |
 
-The second line is only for an ordinary shopping impulse. It must never appear when money is a real worry.
+She says **tu**, as an elder does with her own child, and never mixes it with *tum* or *aap*.
 
-### Level 3: Besharam Aunty
+## Moods on screen
 
-Slang, an occasional mild swear word, and a TV-serial bleep where a stronger word would go. Chosen by the user, 18 or older.
-
-- "Abe chukandar, poora din uska last seen dekh ke kya ukhaad liya?" *(muskan)*
-- "Yeh kal saala kabhi aaya hai kya? Phir bhi, wait karte hain. Chai?" *(draft)*
-
-At most one swear word or bleep in a line, and many lines should have none. She swears at the habit, not at the person.
-
-## Family drama, within limits
-
-Sharma ji ka beta, wedding cards and "log kya kahenge" are fair game as comedy props. She never comments on the user's own family, marriage or relationship decisions as if she knows them.
+She is drawn with silver hair, glasses and laugh lines. Settled with chai when nothing is happening, hands joined for an excuse, beaming at "kal", theatrical shock with a triple zoom when you finish, and calm for serious matters.
 
 ## Avoid
 
-- The same five jokes: Sharma ji, "tumse na ho payega", "log kya kahenge", "humare zamaane mein". Use them rarely.
-- Slang dropped in to sound young. If the reference does not fit the excuse, leave it out.
-- Guessing gender. Prefer *karo*, *jao*, *rehne do* to *karoge* or *karogi*, and "beta" over "beti".
-- Making Dakhni itself the joke. See [DAKHNI_STYLE_GUIDE.md](DAKHNI_STYLE_GUIDE.md).
+- The same five jokes: Sharma ji, "tumse na ho payega", "log kya kahenge", "humare zamaane mein".
+- Guessing gender. muskan's examples use feminine forms because they are the speaker. Saved lines are worded for anyone, and live replies may follow the user's own words.
+- Doubting real exhaustion.
+- Making a dialect the joke.
 
 ## Questions for the persona review
 
-1. Is begging still the heart of Levels 2 and 3, or is taunting enough?
-2. Which of the lines in `data/lines.json` are weak and should go?
-3. Twenty-four Level 3 lines in `data/lines.json` are marked `draft` and never shown. Which ones does muskan approve? Removing `"draft": true` approves a line.
-4. Do the Level 3 examples stay on the right side of "swear at the habit, not the person"? "Abe chukandar" is aimed at the person, though the word is silly.
+1. Six Level 3 lines in `data/lines.json` are marked `draft` and hidden. Which may stay? Removing `"draft": true` approves a line.
+2. Which saved lines do not sound like a 75-year-old from UP?
+3. The older Dakhni lines beg people not to work and say *tum*. Should they be rewritten to match her new character, once a native speaker can check them?

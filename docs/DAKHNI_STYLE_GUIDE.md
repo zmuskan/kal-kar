@@ -14,13 +14,11 @@ A word or phrase has one of three statuses:
 
 **Nothing is Validated yet.** Everything Aunty says in Dakhni today is a draft.
 
-## Three styles
+## Where Dakhni is used
 
-| Style | What it is |
-| --- | --- |
-| Hinglish | everyday Hindi mixed with English, understood across India. The safest default |
-| Dakhni | Hyderabadi speech, used only with Documented or Validated words, and lightly |
-| Standard Hindi | natural spoken Hindi with little English. Not textbook or news Hindi |
+Only in the **Hindi + Dakhni Aunty** mode. **Hindi Aunty** has none, and a test checks that.
+
+In the Dakhni mode most of every line stays Hindi. A line with no Dakhni word is fine. She is the same Aunty with the same levels, memory and safety rules.
 
 Do not sprinkle Dakhni words over a Hindi sentence and call it Dakhni. When unsure, write plain Hinglish. It is better than fake Dakhni.
 
@@ -35,7 +33,7 @@ Sources: [W] [Hyderabadi Urdu, Wikipedia](https://en.wikipedia.org/wiki/Hyderaba
 | kaiku | why | Documented [W, D] | Never "kiku", which Sarvam's model produced once |
 | -ich | emphasis, like Hindi *hi* | Documented [W, D] | Source example: "mai idharich hu" [D] |
 | -aan | plural: *baataan*, *logaan* | Documented [W, D] | |
-| mereku, tereku | to me, to you | Documented [W, D] | Not used yet |
+| mereku, tereku | to me, to you | Documented [W, D] | In the prompt since the two-mode update |
 | light lo | take it easy | Documented in another form [W] | The source has "lait liyo". Our form needs checking |
 | aisich | "without any reason" [W] | **Conflict** | We use it to mean "just like this". Check before keeping |
 | yeich | none found | Unverified | Follows the -ich pattern, but we found no source listing it |
@@ -56,7 +54,7 @@ These lines in `data/lines.json` use Dakhni. All need a yes, a no or a correctio
 | `other-1` | Bilkul sahi baat hai beta! Aaj nakko karo. {dream} kahin bhaag nahi raha, tum bhi mat bhaago. |
 | `postponed-2` | Dekha? Kuch nahi kiya, aur duniya chal rahi hai. Kal bhi nakko karna. |
 
-They are used only when someone picks Dakhni. Everyone else gets plain Hinglish. The prompt gives Sarvam only three Dakhni words, all Documented: nakko, hau and kaiku. It still builds its own phrases with them: "Nakko jao, bas yahin so jao" came back in a real reply and needs checking.
+They are used only in the Dakhni mode. The prompt gives Sarvam seven Dakhni words, all Documented: nakko, hau, kaiku, mereku, tereku, logaan and baataan. Their Devanagari spellings are ours and need checking. It still builds its own phrases with them: "Nakko jao, bas yahin so jao" and "Tereku lagta kaiku, time apni marzi se chalta?" came back in real replies and need checking.
 
 ## What the first real reply taught us
 
@@ -65,7 +63,7 @@ Sarvam 105B's first reply had errors in all three layers:
 | It wrote | Problem |
 | --- | --- |
 | Python **kiku** | should be "kaiku" |
-| sapna **dekh** … serials **dekho** | mixes *tu* and *tum* forms. Aunty always uses *tum* |
+| sapna **dekh** … serials **dekho** | mixes *tu* and *tum* forms. Aunty now always uses *tu* |
 | **लईट** के | misspelling of लेट, which Bulbul would read aloud |
 | **किकु**, **हऊ** | the voice script copied the wrong spelling, and wrote *hau* as हऊ where our lines use हौ |
 
@@ -78,7 +76,7 @@ Every line has two forms of the same words:
 - **Caption:** Roman letters. Simple spellings people actually type: *hai, nahi, mein, kya*.
 - **Voice:** Hindi and Dakhni words in Devanagari, English words in Latin letters. Bulbul's guide says Romanised Indian words sound worse.
 
-Bulbul has no Urdu voice, so Dakhni goes through the Hindi voice. On 25 December 2026 Bulbul v4 Flash spoke `mood-1`, and Saaras wrote back "nakko" correctly. That shows the word is clear, not that the accent is right.
+Bulbul has no Urdu voice, so Dakhni goes through the Hindi voice. One line was tried on 25 December 2026. Voice work is now paused and that sample is not approved: see [VOICE.md](VOICE.md).
 
 ## Respect
 

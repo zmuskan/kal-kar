@@ -40,16 +40,25 @@ All dates are 25 December 2026.
 | D21 | Hinglish is the default. Dakhni and Hindi are separate settings | Dakhni is not validated yet |
 | D22 | Every reply must match a JSON schema and pass our own check, or a saved line is used | Real replies broke both rules |
 | D23 | The daily spending total is kept in the database | A restart used to reset it |
+| D24 | Aunty is 75, sharp and confident, in every level and mode | muskan. An earlier line in the same brief said "middle-aged"; 75 is the later and more detailed instruction |
+| D25 | Her formula is taunt, scolding, reverse psychology, a little motivation and action. This widens D2 | muskan |
+| D26 | Two language modes: Hindi Aunty (default) and Hindi + Dakhni Aunty. Replaces D17 and D21 | muskan |
+| D27 | Taana Specialist is the default level | muskan called it the main experience |
+| D28 | Level 3 has no swearing and no bleeps. Replaces that part of D7 | muskan |
+| D29 | **Voice generation, cloning and voice experiments are paused** until muskan sends recordings and approves the next step. No sample is approved. `VOICE` is off in the code | muskan |
+| D30 | "Bhutiya" may describe a plan, never a person | Claude's reading of two instructions that pull apart |
+| D31 | Level 3 opens with only muskan's own saved lines. Replaces D20 | They wrote them. Live replies still wait for the safety tests |
+| D32 | Finished tasks and tiredness use saved lines only | Real replies got both wrong |
 
-D19 to D23 were made by Claude during muskan's autonomous work session, within the approved plan. muskan can reverse any of them.
+D19 to D23 and D30 to D32 were made by Claude, within muskan's direction. muskan can reverse any of them.
 
 ## Open
 
 | ID | Question | Who can answer | Suggested answer |
 | --- | --- | --- | --- |
 | O1 | Which native speaker will validate the Dakhni lines? | muskan | Someone from Hyderabad, before the voice is judged |
-| O3 | Does Sarvam accept our reading of its terms for Level 3? | the hackathon's Discord #rules channel | Ask before 28 December |
-| O4 | Is taunting enough at Levels 2 and 3, or must she always beg? | ChatGPT proposes, muskan decides | Begging or tempting stays in most lines |
+| O3 | Does Sarvam accept our reading of its terms for Level 3? | the hackathon's Discord #rules channel | Less pressing now that Level 3 has no swearing |
 | O5 | May Claude run the real safety tests, 192 calls for about ₹12? | muskan | Yes, before anyone outside the team uses the app |
-| O6 | Which of the 24 draft Level 3 lines are approved? | muskan | Mark each yes, no or changed |
-| O7 | Does her voice, `shalini_enhi_companion`, sound like Aunty? | muskan | Listen to the two samples first |
+| O6 | Which of the 6 draft Level 3 lines are approved? | muskan | Mark each yes, no or changed |
+| O7 | Whose voice will be recorded, and will they give written consent? | muskan | See VOICE.md |
+| O8 | Should English be a third mode? | muskan | Not for the hackathon |

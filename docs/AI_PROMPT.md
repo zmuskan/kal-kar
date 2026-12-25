@@ -22,8 +22,8 @@ There is one Aunty and one prompt. Categories and levels are settings, not separ
 
 | Part | Content | Status |
 | --- | --- | --- |
-| 1. Character | who she is, and that this is reverse psychology | Built |
-| 2. Test | begging, tempting or bribing; never insult, motivation or advice | Built |
+| 1. Character | 75, from UP, sharp, loving, unimpressed. How her age should and should not show | Built |
+| 2. Job and method | get them to do one small thing; understand, react, taunt, encourage if true, step. What she believes | Built |
 | 3. Limits | length, no guessing gender, banned topics | Built |
 | 4. Drop the act | when to answer `serious` or `care` | Built |
 | 5. Two forms | caption in Roman letters, voice in native script | Built |
@@ -44,8 +44,9 @@ A JSON object with only what this moment needs: dream, task, excuse, excuse type
 | New dream | short name, 3 milestones, first task, 1 line |
 | New day | next task, 1 line |
 | Excuse | excuse type, 1 line |
-| Challenge | 3 temptations, more desperate each time |
-| Done, started, postponed | 1 line |
+| Challenge | 3 teases and dares that keep them going |
+| Started, postponed | 1 line |
+| Done, and any excuse about being tired | no Sarvam call: a saved line. See [SAFETY_RULES.md](SAFETY_RULES.md) |
 | Verdict | 1 line, using only the counts it is given |
 
 ## Reply shape
@@ -74,7 +75,16 @@ Counts, dates, task status, choosing saved lines, the first safety check, checki
 | "shoes final kar lo" pushed a purchase | refused by the reply check |
 | "kiku", लईट, बीटा | corrected by `tidy` in `src/safety.js` |
 
-Still open: Level 2 is not reliably sharper than Level 1, and Dakhni phrasing such as "nakko jao" needs a native speaker.
+After the change to a Hindi-first, 75-year-old Aunty (13 more real replies):
+
+| Problem seen | Fix |
+| --- | --- |
+| Captions came back in Devanagari | the schema asks for Roman letters, and the reply is asked for once more |
+| Finished tasks were treated as not started | saved lines only |
+| Tired people were pushed | saved lines only |
+| Lines kept opening with "AI engineer banne ka sapna" | the prompt says not to. Better, not gone |
+
+Still open: her live lines are less funny than muskan's own, she sometimes guesses a gender, and Dakhni phrasing needs a native speaker.
 
 ## Changing the prompt
 
