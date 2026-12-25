@@ -8,7 +8,7 @@ Built for the Sarvam AI Year-End Hackathon.
 
 ## Project documents
 
-The shared source of truth is in [`docs/`](docs): [product spec](docs/PRODUCT_SPEC.md), [Aunty's persona](docs/AUNTY_PERSONA.md), [Dakhni style guide](docs/DAKHNI_STYLE_GUIDE.md), [safety rules](docs/SAFETY_RULES.md), [AI prompt](docs/AI_PROMPT.md) and [decisions](docs/DECISIONS.md). They say what is built and what is only planned.
+The shared source of truth is in [`docs/`](docs): [product spec](docs/PRODUCT_SPEC.md), [Aunty's persona](docs/AUNTY_PERSONA.md), [Dakhni style guide](docs/DAKHNI_STYLE_GUIDE.md), [safety rules](docs/SAFETY_RULES.md), [AI prompt](docs/AI_PROMPT.md) [decisions](docs/DECISIONS.md) and [work report](docs/WORK_REPORT.md). They say what is built and what is only planned.
 
 ## How it uses Sarvam
 
