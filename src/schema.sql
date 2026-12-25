@@ -1,0 +1,52 @@
+CREATE TABLE IF NOT EXISTS users (
+  id uuid PRIMARY KEY,
+  language text NOT NULL DEFAULT 'hinglish',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS dreams (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  text text NOT NULL,
+  short text NOT NULL,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'achieved')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS milestones (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  dream_id uuid NOT NULL REFERENCES dreams ON DELETE CASCADE,
+  position int NOT NULL,
+  title text NOT NULL,
+  when_label text NOT NULL DEFAULT '',
+  done_at timestamptz
+);
+
+-- One row per task per day. Moving a task to tomorrow closes today's row and
+-- opens a new one, so what happened each day is never rewritten.
+CREATE TABLE IF NOT EXISTS tasks (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  dream_id uuid REFERENCES dreams ON DELETE CASCADE,
+  title text NOT NULL,
+  day date NOT NULL,
+  status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned', 'done', 'postponed', 'rested')),
+  times_moved int NOT NULL DEFAULT 0,
+  challenge_started_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS tasks_by_day ON tasks (user_id, day);
+
+-- Everything that happened, only ever added to. Excuse memory reads from here.
+CREATE TABLE IF NOT EXISTS events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  task_id uuid REFERENCES tasks ON DELETE SET NULL,
+  type text NOT NULL CHECK (type IN ('excuse', 'defied', 'started', 'done', 'postponed', 'rested', 'laughed', 'outdated')),
+  kind text,          -- what sort of excuse: tired, phone, later...
+  text text,          -- the excuse, in their words
+  line_id text,       -- the library line Aunty built on, if any
+  day date NOT NULL,
+  at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS events_by_user ON events (user_id, type, at);

@@ -1,0 +1,17 @@
+{
+  "name": "kal-kar",
+  "version": "0.1.0",
+  "description": "A Hyderabadi aunty who begs you to do it tomorrow. Built on Sarvam AI.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "pg": "^8.23.1"
+  }
+}
