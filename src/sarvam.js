@@ -10,17 +10,17 @@ export class Fail extends Error {
   constructor(status, code) { super(code); this.status = status; this.code = code; }
 }
 
-// muskan chose Shalini, but has not yet approved spending on speech. With VOICE unset, nothing here can
-// spend a credit on speech. See docs/VOICE.md before turning it on.
+// muskan chose Shalini, but live voice stays off until they approve it. With VOICE unset,
+// nothing here can spend a credit on speech. See docs/VOICE.md before turning it on.
 export const voiceOn = !!KEY && env.VOICE === 'on';
-const MAIN = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_hi_companion' };
+const MAIN = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_hi_companion', pitch: -0.15 }; // the pitch of the sample muskan chose
 const WIDE = { model: 'bulbul:v3', speaker: env.TTS_SPEAKER_WIDE || 'simran' };
 // How she speaks at each level: 75 but sharp, never slow or frail. Not yet heard by anyone.
 export const DELIVERY = {
   calm: { pace: 0.95, temperature: 0.4 },
-  1: { pace: 0.95, temperature: 0.6 },
+  1: { pace: 0.92, temperature: 0.6 },
   2: { pace: 1, temperature: 0.8 },
-  3: { pace: 1.05, temperature: 0.95 },
+  3: { pace: 1.08, temperature: 0.95 },
 };
 // The two modes with offered: true are the ones people can pick. The others are kept for
 // later: nobody who speaks them has checked her in them.
@@ -101,7 +101,7 @@ export async function speak(ip, text, language, level = 1) {
   if (!voiceOn) throw new Fail(503, KEY ? 'voice_off' : 'no_key');
   await spend(ip, text.length * 0.0036);
   const out = await post('/text-to-speech', {
-    text, language_code: v.code, model: v.model, speaker: v.speaker,
+    text, language_code: v.code, model: v.model, speaker: v.speaker, pitch: v.pitch,
     ...(DELIVERY[level] || DELIVERY[1]), enable_preprocessing: true, output_audio_codec: 'mp3',
   });
   if (!out.audios?.[0]) throw new Fail(502, 'no_audio');

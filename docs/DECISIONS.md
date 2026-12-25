@@ -60,7 +60,7 @@ All dates are 25 December 2026.
 | D41 | If-then plans, a 10, 5 or 2 minute choice, a pause on the clock, and a gentle restart | muskan's behavioural design brief |
 | D42 | No streaks and no claims about how long a habit takes | The research, and "do not shame users for missing a day" |
 | D43 | On an even day, with as many finished as postponed, she is proud | Finishing something should not end in a sad face |
-| D44 | Aunty's voice is Shalini, an existing Sarvam voice, not a clone. Replaces the recordings part of D29. New speech stays paused | muskan |
+| D44 | Aunty's voice is Shalini, an existing Sarvam voice, not a clone. Replaces the recordings part of D29. Live voice stays off until muskan approves the audition lines | muskan |
 
 D19 to D23, D30 to D32, D35 to D37, D39, D40 and D43 were made by Claude, within muskan's direction. muskan can reverse any of them.
 
@@ -72,5 +72,5 @@ D19 to D23, D30 to D32, D35 to D37, D39, D40 and D43 were made by Claude, within
 | O3 | Does Sarvam accept our reading of its terms for Level 3? | the hackathon's Discord #rules channel | Less pressing now that Level 3 has no swearing |
 | O5 | May Claude run the real safety tests, 192 calls for about ₹12? | muskan | Yes, before anyone outside the team uses the app |
 | O6 | Which of the 6 draft Level 3 lines are approved? | muskan | Mark each yes, no or changed |
-| O7 | May Claude make three short test lines in Shalini's voice, one for each level? | muskan | Yes, before the voice goes into the app |
+| O7 | Do Shalini's three audition lines pass? | muskan | Listen to all three before spending on live voice |
 | O8 | Should English be a third mode? | muskan | Not for the hackathon |

@@ -6,9 +6,9 @@ Nothing has been deployed.
 
 - **Look:** the photorealistic Aunty fills the scene, with seven expressions and a talking mouth. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and [FRONTEND_EXPERIENCE.md](FRONTEND_EXPERIENCE.md).
 - **Behaviour:** if-then plans, WOOP questions, 10, 5 or 2 minute tasks, a pause on the clock, gentle restarts, a seven-day record. See [BEHAVIOURAL_SCIENCE.md](BEHAVIOURAL_SCIENCE.md).
-- **Voice:** Shalini is chosen and set. Speech is still off.
+- **Voice:** Shalini is chosen and set. Three audition lines are made. Live voice is still off.
 - **Tests:** `npm test` 46 of 46. Browser runs at phone and laptop size, with a keyboard alone, and with reduced motion.
-- **Sarvam calls:** none. The new plan wording in her prompt has therefore not been tried with a real reply.
+- **Sarvam calls:** 3 voice calls for the audition, 210 characters, about ₹0.42. No text calls. The new plan wording in her prompt has therefore not been tried with a real reply.
 - **Still open:** a real phone, a screen reader, the microphone, the 192-call safety test, a native check of the Dakhni, and a public link.
 
 ## Session 3: your excuses have met their match

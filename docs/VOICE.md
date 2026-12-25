@@ -1,6 +1,6 @@
 # Aunty's voice
 
-**Status, 25 December 2026: muskan chose Shalini, `shalini_hi_companion`, an existing Sarvam voice. New speech is still paused.** The next step is three short test lines, one for each level, and it needs muskan's yes.
+**Status, 25 December 2026: muskan chose Shalini, `shalini_hi_companion`, an existing Sarvam voice. Live voice is still off.** Three audition lines, one for each level, are made and waiting for muskan to listen.
 
 Nobody's voice is being cloned.
 
@@ -32,6 +32,7 @@ muskan picked the Shalini reading of the Hindi line. All are Bulbul v4 Flash.
 | --- | --- | --- |
 | 1 Hinglish and 1 Dakhni line | `shalini_enhi_companion` | sounded high-pitched for 75 by measurement (about 297 Hz median) |
 | 4 readings of one Hindi line | `sarika_hi_conversation`, `roopa_hi_companion`, `suman_hi_companion`, `shalini_hi_companion` | made just before the pause was read. Sarika measured lowest, about 185 Hz |
+| 3 audition lines written by muskan, one for each level | `shalini_hi_companion`, pitch -0.15 | 25 December, with muskan's yes. Median pitch: Sanskaari 193 Hz, Taana 239 Hz, Besharam 221 Hz. Length: 7.8, 5.8 and 6.7 seconds |
 
 Pitch is only a measurement. It does not say whether a voice sounds right. Sarvam's catalogue labels voices by use, and we found none labelled elderly.
 
@@ -72,6 +73,6 @@ Three takes of the same length, one for each level, with natural pauses:
 
 ## Next steps
 
-1. With muskan's yes: three short test lines, one for each level.
-2. muskan listens, then approves or asks for changes.
+1. muskan listens for identity, naturalness, pronunciation, comic timing and whether the three levels sound different.
+2. They approve, or say which level to adjust.
 3. Only then does `VOICE=on` go anywhere. The app must say "AI voice" once it is on.
