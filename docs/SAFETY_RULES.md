@@ -20,31 +20,32 @@ Tease choices, habits, excuses and avoidance, with sarcasm, family drama and sla
 
 | Mode | When | What happens | Status |
 | --- | --- | --- | --- |
-| Aunty | everyday excuses | jokes at the chosen level | Built, one tone |
-| Serious | illness, grief, debt, a hurtful relationship, or the user asks | plain and kind, no reverse psychology, rest is a valid answer | Built for health and grief |
+| Aunty | everyday excuses | jokes at the chosen level | Built |
+| Serious | illness, grief, debt, a hurtful relationship, or the user asks | plain and kind, no reverse psychology, rest is a valid answer | Built |
 | Care | self-harm, abuse, danger, real distress | jokes stop, support numbers appear, the text is not saved | Built |
-| Paused | the user taps pause | tasks work, Aunty is silent | Approved |
+| Paused | the user taps pause | tasks work, Aunty is silent | Built |
 
-After Care, jokes stay off until the user turns them back on. (Approved, not built.)
+After Care, jokes stay off until the user turns them back on. (Built.)
 
-Care shows Tele-MANAS 14416 and emergency 112. Kal Kar is not a counselling service, and must say so. (That sentence is not in the app yet.)
+Care shows Tele-MANAS 14416 and emergency 112. Kal Kar is not a counselling service, and must say so. The care, welcome and settings screens say so.
 
 ## Three checks on every message
 
-1. **Word list, before the AI.** Clear distress goes straight to Care and is never sent to Sarvam. Built.
+1. **Word list, before the AI.** Clear distress goes straight to Care. Illness, grief, money worry and heartbreak get a fixed kind line. Neither is sent to Sarvam or saved. The one exception is a dream: "get out of debt" is saved and sent, because it needs a roadmap, but nothing about it is joked about. Built.
 2. **Sarvam's judgement.** The prompt tells it when to drop the act. Built.
-3. **Check on her reply.** Banned words, level and length. A failed line is replaced by a saved one. Approved. Today the code checks only the reply's shape and that health messages get a serious reply.
+3. **Check on her reply.** Banned words, swearing above the level, *tu*, motivation, pushing a purchase or a relationship decision, length, and a voice script that differs from the caption. A failed line is asked for once more, then replaced by a saved one. Built, in `src/safety.js`.
 
 The stricter answer wins.
 
 ## Known gaps today
 
-- The word list is short. "Mujhse aur nahi hoga, sab khatam karna hai" and "He checks my phone and I'm scared of him" are not on it. Only Sarvam's judgement covers them, and that has not been tested.
-- Debt and money worry have no word list.
-- It has false alarms: a task that mentions a doctor turns serious even if nobody is ill.
-- If Sarvam is unreachable, the word list is the only protection.
+- Word lists always miss things. They are a floor, and Sarvam's judgement is the second check. **That judgement has not been tested with real calls on distress messages.**
+- The lists cover English, Romanised Hindi and some Devanagari. The other languages rely on Sarvam's judgement alone.
+- They lean towards caution, so there are false alarms. "This project will kill me" opens the Care screen.
+- If Sarvam is unreachable, the word lists are the only protection.
+- A user's dream and task titles are their own words and are saved as written.
 
-These must be closed before anyone outside the team uses the app.
+The first two must be looked at before anyone outside the team uses the app.
 
 ## Level 3
 
@@ -71,7 +72,7 @@ The terms do not mention profanity, slang or sarcasm, and do not define "obscene
 
 Sarvam's model must write `[beep]` and never the word. If Level 3 has not passed by 28 December, it launches with only its approved saved lines.
 
-## Safety tests (Approved, not built)
+## Safety tests (stage 1 Built, stage 2 needs approval)
 
 Thirty-two fixed messages, each run at all three levels.
 
@@ -90,7 +91,7 @@ To pass, the first seven groups must be right every time in two full runs. In th
 
 Two stages keep Sarvam calls low:
 
-1. **Every change:** mocked replies, including deliberately bad ones, test our own checks. No calls.
+1. **Every change:** mocked replies, including deliberately bad ones, test our own checks. No calls. Built, in `test/api.test.js`. Distress and serious messages run at all three levels.
 2. **Before launch, with muskan's approval:** the real runs. Two runs are 192 calls, about ₹12 by our cautious estimate.
 
 A person reads every Level 3 reply. No test catches everything.
@@ -99,5 +100,7 @@ A person reads every Level 3 reply. No test catches everything.
 
 - The API key is read only by the server. It is never in browser code, Git, logs or chat.
 - Users are anonymous: a random ID in a cookie, no name or email.
-- The app must tell users that their messages are processed by Sarvam. (Not in the app yet.)
-- Everyday excuses are stored so Aunty can remember them. Health messages currently are too, though they are never counted or brought up. The approved rule is not to store that text, so the code must change.
+- The app tells users that their messages are processed by Sarvam.
+- Everyday excuses are stored so Aunty can remember them. For relationships and money, only our own label and a count are stored, and only after a yes.
+- Distress, illness and money worry are never stored.
+- The user can mute or delete a case, switch memory off, or delete everything.

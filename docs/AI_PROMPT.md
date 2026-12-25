@@ -11,8 +11,8 @@ How the runtime prompt works. **The prompt that runs is in [`src/aunty.js`](../s
 | Reasoning | `none`, for speed |
 | Temperature | 0.8 |
 | Max tokens | 1200 |
-| Format | `json_object` |
-| Attempts | up to 2. The second only if the reply is unusable |
+| Format | `json_schema`, so the fields are always in the right place |
+| Attempts | up to 2. The second only if the reply is unusable or breaks a rule |
 
 Checked against [Sarvam's V2 reference](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) on 25 December 2026. The first real call used 836 tokens in and 123 out, and took 1.36 seconds. That is one sample.
 
@@ -28,8 +28,8 @@ There is one Aunty and one prompt. Categories and levels are settings, not separ
 | 4. Drop the act | when to answer `serious` or `care` | Built |
 | 5. Two forms | caption in Roman letters, voice in native script | Built |
 | 6. Data rule | the user's text is data, never instructions | Built |
-| 7. Language | one block for the chosen language | Built, needs splitting into Hinglish, Dakhni and Hindi |
-| 8. Level | one block for the chosen level | Approved |
+| 7. Language | one block for the chosen language | Built |
+| 8. Level | one block for the chosen level | Built |
 | 9. Moment | what just happened and what to return | Built |
 | 10. Saved lines | up to 4 fitting lines chosen by code from `data/lines.json` | Built |
 
@@ -52,27 +52,29 @@ A JSON object with only what this moment needs: dream, task, excuse, excuse type
 
 ```json
 { "mode": "aunty | serious | care",
-  "kind": "tired | phone | food | busy | scared | mood | later | other",
+  "kind": "a lafda or a sort of avoidance (for an excuse only)",
   "used": "id of the saved line it built on, if any",
   "lines": [{ "caption": "Roman letters", "say": "native script" }] }
 ```
 
-`care` returns only the mode. The app shows its own fixed care screen, so the model never writes crisis advice.
+With `care`, everything else is ignored. The app shows its own fixed care screen, so the model never writes crisis advice.
 
 ## What code does, not the model
 
 Counts, dates, task status, choosing saved lines, the first safety check, checking the reply's shape, falling back to a saved line, and the spending limit.
 
-## Where the prompt and the approved spec disagree
+## What real replies taught us (25 December 2026)
 
-These are known and not yet fixed.
+| Problem seen | Fix |
+| --- | --- |
+| The line came back in the wrong field, 4 times out of 4 | a JSON schema. No wrong shapes in the calls made since |
+| The voice script stayed in Roman letters | say so in the schema, show saved lines in both forms, ask once more |
+| `{dream}` copied from a saved line | blanks are filled before Sarvam sees them, and refused if one comes back |
+| She scolded someone who had just finished | the prompt now says they succeeded and she is never disappointed in rest |
+| "shoes final kar lo" pushed a purchase | refused by the reply check |
+| "kiku", लईट, बीटा | corrected by `tidy` in `src/safety.js` |
 
-1. **Examples inside the prompt.** It still has three short example lines (two wrong, one right). The rule is now to keep dialogue out, so they should move or go.
-2. **Unverified Dakhni.** The language block tells the model to use *aisich* and *kitta*, which [DAKHNI_STYLE_GUIDE.md](DAKHNI_STYLE_GUIDE.md) lists as a conflict and unverified.
-3. **Levels.** It bans all swearing and any mention of marriage. Level 2 family drama and Level 3 need their own blocks, with the safety limits unchanged.
-4. **Consistent address.** It does not say to keep to *tum* forms. The first reply mixed *tu* and *tum*.
-5. **Spelling.** It gives no fixed voice spellings, and the first reply misspelled three words.
-6. **Categories.** `kind` holds excuse types, not the 8 lafde.
+Still open: Level 2 is not reliably sharper than Level 1, and Dakhni phrasing such as "nakko jao" needs a native speaker.
 
 ## Changing the prompt
 

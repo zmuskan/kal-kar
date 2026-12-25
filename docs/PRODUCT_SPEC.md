@@ -24,7 +24,7 @@ How a change gets made is in [DECISIONS.md](DECISIONS.md).
 | --- | --- | --- |
 | 1. Dream | The user says or types what they want from life | Built |
 | 2. Roadmap | Three milestones and one task small enough for 10 minutes | Built |
-| 3. Lafda | The user tells Aunty what is getting in the way | Built as "excuse"; the 8 categories are Approved |
+| 3. Lafda | The user picks one of 8 categories, or says it in their own words | Built |
 | 4. Aunty | She takes procrastination's side and begs them not to start | Built |
 | 5. Defiance | "Nahi aunty, I'm doing it" starts 10 minutes while she tempts them | Built |
 | 6. Result | Finished: she is heartbroken. Postponed: she is proud | Built |
@@ -32,7 +32,7 @@ How a change gets made is in [DECISIONS.md](DECISIONS.md).
 
 Every line from Aunty must lead to one small action. The roast gets someone to open the app; the action is the point.
 
-## Life Ke Lafde (Approved)
+## Life Ke Lafde (Built)
 
 These are things people tell Aunty about themselves. They are not diagnoses, and the app never watches what anyone does on their phone.
 
@@ -49,15 +49,15 @@ These are things people tell Aunty about themselves. They are not diagnoses, and
 
 When the category is unclear, or it is about a relationship or money, Aunty asks one question with tap answers before she jokes. One answer always means "this is hurting me" or "money is a real worry", and it switches the jokes off.
 
-## Three levels (Approved)
+## Three levels (1 and 2 Built, 3 Built but switched off)
 
 1. **Sanskaari Aunty**, the default. Mild, no profanity.
 2. **Taana Specialist**. Sharp reverse psychology and family drama.
 3. **Besharam Aunty**. Slang, mild swearing and TV-style bleeps. The user must choose it and confirm they are 18 or older.
 
-The code has one tone today, closest to Level 1. Tone is defined in [AUNTY_PERSONA.md](AUNTY_PERSONA.md). The limits, which are the same at every level, are in [SAFETY_RULES.md](SAFETY_RULES.md).
+Level 3 stays off (`LEVEL3=off`) until its lines are approved and its safety tests pass. Tone is defined in [AUNTY_PERSONA.md](AUNTY_PERSONA.md). The limits, which are the same at every level, are in [SAFETY_RULES.md](SAFETY_RULES.md).
 
-## Case Files (Approved)
+## Case Files (Built)
 
 A case file is one recurring pattern with a count, such as "checking a profile when you should be studying: 4 times this month".
 
@@ -66,11 +66,11 @@ A case file is one recurring pattern with a count, such as "checking a profile w
 - Relationship and money patterns need a "Yes, remember this" first.
 - The user can see everything, mute one, delete one, switch memory off, or delete all their data.
 
-Today the code remembers excuses, counts them for a week, and can delete everything. It has no Case Files screen, mute or memory switch.
+Muting stops the count and stops her bringing it up. "Forget this" also removes the reasons and words behind it. Distress, illness and money worry are never stored.
 
 ## Language
 
-Aunty should speak **Hinglish**, **Dakhni** and **standard Hindi** naturally, and the user picks. (Approved as a goal.) Today Hinglish and Dakhni are one combined setting and standard Hindi is not offered. Rules are in [DAKHNI_STYLE_GUIDE.md](DAKHNI_STYLE_GUIDE.md).
+Aunty should speak **Hinglish**, **Dakhni** and **standard Hindi** naturally, and the user picks. All three are separate settings, and Hinglish is the default. Dakhni is labelled "being checked" in the app. Indian English is offered too. Seven more languages are listed, but nobody who speaks them has checked her in them. Rules are in [DAKHNI_STYLE_GUIDE.md](DAKHNI_STYLE_GUIDE.md).
 
 ## MVP and stretch
 
@@ -92,9 +92,9 @@ One Node.js server, plain HTML, CSS and JavaScript, and Postgres. Code does all 
 
 | Sarvam product | Use | Status |
 | --- | --- | --- |
-| Sarvam 105B, `POST /v2/chat/completions` | roadmaps and replies | Built. One real reply received on 25 December 2026 |
-| Saaras v4 | speech to text | Built, never run against Sarvam |
-| Bulbul v4 Flash | Aunty's voice | Built, never run against Sarvam |
+| Sarvam 105B, `POST /v2/chat/completions` | roadmaps and replies | Built and run for real |
+| Saaras v4 | speech to text | Built. Tested for real with Aunty's own recorded lines, not yet with a person at a microphone |
+| Bulbul v4 Flash | Aunty's voice | Built and run for real. No person has judged how she sounds yet |
 
 The API key is read only by the server, from a private setting.
 
@@ -103,9 +103,9 @@ The API key is read only by the server, from a private setting.
 | Milestone | Target | Status |
 | --- | --- | --- |
 | 1. First real Sarvam text reply | 25 to 26 Dec | Done |
-| 2. Voice and public link | 26 Dec | Not started. Deployment needs muskan's approval |
-| 3. Lafde and memory | 27 Dec | Not started |
-| 4. Level 3 and safety | 28 Dec | Not started |
+| 2. Voice and public link | 26 Dec | Voice done. Public link not started: deployment needs muskan's approval |
+| 3. Lafde and memory | 27 Dec | Done |
+| 4. Level 3 and safety | 28 Dec | Code and mocked tests done. Real safety runs and Level 3 line approval remain |
 | 5. Launch | 29 Dec, submitted by 8 PM | Not started |
 
 Submissions close at 12 AM IST on 30 December 2026.

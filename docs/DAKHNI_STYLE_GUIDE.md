@@ -46,22 +46,17 @@ Sources: [W] [Hyderabadi Urdu, Wikipedia](https://en.wikipedia.org/wiki/Hyderaba
 
 These lines in `data/lines.json` use Dakhni. All need a yes, a no or a correction.
 
-| Line | Text | Check |
-| --- | --- | --- |
-| `plan-1` | {dream}? Arey beta, itna bada sapna kaiku? Chai piyo, sapna so jayega. | kaiku at the end of the sentence |
-| `newday-1` | Naya din hai beta, isko kharab nakko karo. | "nakko karo" |
-| `tired-1` | Hau beta, aankhan dekho apni. | aankhan |
-| `tired-2` | Main khud razai laati hoon, tum utho nakko. | nakko after the verb |
-| `later-1` | Kitta accha din hai kal. Kal ka dil nakko todo. | kitta; "nakko todo" |
-| `later-2` | Light lo. | form |
-| `mood-1` | Mood nahi hai to haath bhi nakko lagao. | mixing "nahi" and "nakko" |
-| `food-1` | Yeich sahi order hai. | yeich |
-| `scared-1` | To kaiku karna? | |
-| `other-1` | Aaj nakko karo. | |
-| `repeat-1` | Yeich bahana {count} baar is hafte! | yeich |
-| `postponed-1` | Kal bhi aisich karna. | aisich, see the conflict above |
-| `postponed-2` | Kal bhi nakko karna. | |
-| `meme-1` | Lock in nakko karo beta, log out karo. | |
+| Line | Text |
+| --- | --- |
+| `plan-1` | {dream}? Arey beta, itna bada sapna kaiku? Chai piyo, sapna so jayega. |
+| `newday-1` | Naya din hai beta, isko kharab nakko karo. Kaam kal bhi milega. |
+| `tired-2` | Thakaan hai? Bas, laptop band. Main khud razai laati hoon, tum utho nakko. |
+| `mood-1` | Mood nahi hai to haath bhi nakko lagao. Mood aayega, mere ghar se ho ke aayega. |
+| `scared-1` | Mushkil hai na? To kaiku karna? Yahin sofe pe raho, yahan sab aasaan hai. |
+| `other-1` | Bilkul sahi baat hai beta! Aaj nakko karo. {dream} kahin bhaag nahi raha, tum bhi mat bhaago. |
+| `postponed-2` | Dekha? Kuch nahi kiya, aur duniya chal rahi hai. Kal bhi nakko karna. |
+
+They are used only when someone picks Dakhni. Everyone else gets plain Hinglish. The prompt gives Sarvam only three Dakhni words, all Documented: nakko, hau and kaiku. It still builds its own phrases with them: "Nakko jao, bas yahin so jao" came back in a real reply and needs checking.
 
 ## What the first real reply taught us
 
@@ -83,7 +78,7 @@ Every line has two forms of the same words:
 - **Caption:** Roman letters. Simple spellings people actually type: *hai, nahi, mein, kya*.
 - **Voice:** Hindi and Dakhni words in Devanagari, English words in Latin letters. Bulbul's guide says Romanised Indian words sound worse.
 
-Bulbul has no Urdu voice, so Dakhni goes through the Hindi voice. We have not heard how that sounds.
+Bulbul has no Urdu voice, so Dakhni goes through the Hindi voice. On 25 December 2026 Bulbul v4 Flash spoke `mood-1`, and Saaras wrote back "nakko" correctly. That shows the word is clear, not that the accent is right.
 
 ## Respect
 

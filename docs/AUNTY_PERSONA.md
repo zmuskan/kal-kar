@@ -79,5 +79,6 @@ Sharma ji ka beta, wedding cards and "log kya kahenge" are fair game as comedy p
 ## Questions for the persona review
 
 1. Is begging still the heart of Levels 2 and 3, or is taunting enough?
-2. Which of the 28 lines in `data/lines.json` are weak and should go?
-3. Do the Level 3 examples stay on the right side of "swear at the habit, not the person"? "Abe chukandar" is aimed at the person, though the word is silly.
+2. Which of the lines in `data/lines.json` are weak and should go?
+3. Twenty-four Level 3 lines in `data/lines.json` are marked `draft` and never shown. Which ones does muskan approve? Removing `"draft": true` approves a line.
+4. Do the Level 3 examples stay on the right side of "swear at the habit, not the person"? "Abe chukandar" is aimed at the person, though the word is silly.

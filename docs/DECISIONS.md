@@ -35,14 +35,21 @@ All dates are 25 December 2026.
 | D16 | Dialogue examples stay out of runtime prompts | Easier to review, and less copying by the model |
 | D17 | Support Hinglish, Dakhni and standard Hindi | Natural speech for more people |
 | D18 | Keep real Sarvam calls to a minimum. Tests use fixtures and mocks | Limited credits |
+| D19 | Serious matters get a fixed line and are not sent to Sarvam, except a dream that needs a roadmap | Safer, more private and free |
+| D20 | Level 3 has a server switch, `LEVEL3`, which is off | It opens only when its lines are approved and its tests pass |
+| D21 | Hinglish is the default. Dakhni and Hindi are separate settings | Dakhni is not validated yet |
+| D22 | Every reply must match a JSON schema and pass our own check, or a saved line is used | Real replies broke both rules |
+| D23 | The daily spending total is kept in the database | A restart used to reset it |
+
+D19 to D23 were made by Claude during muskan's autonomous work session, within the approved plan. muskan can reverse any of them.
 
 ## Open
 
 | ID | Question | Who can answer | Suggested answer |
 | --- | --- | --- | --- |
 | O1 | Which native speaker will validate the Dakhni lines? | muskan | Someone from Hyderabad, before the voice is judged |
-| O2 | Which language is the default? | muskan | Hinglish until the Dakhni lines are validated |
 | O3 | Does Sarvam accept our reading of its terms for Level 3? | the hackathon's Discord #rules channel | Ask before 28 December |
 | O4 | Is taunting enough at Levels 2 and 3, or must she always beg? | ChatGPT proposes, muskan decides | Begging or tempting stays in most lines |
-| O5 | May Claude fix the prompt problems listed in AI_PROMPT.md, and how many real calls may it use? | muskan | Yes, with up to 10 calls |
-| O6 | Should the safety gaps be closed before voice work begins? | ChatGPT proposes, muskan decides | Yes. It needs almost no Sarvam calls |
+| O5 | May Claude run the real safety tests, 192 calls for about ₹12? | muskan | Yes, before anyone outside the team uses the app |
+| O6 | Which of the 24 draft Level 3 lines are approved? | muskan | Mark each yes, no or changed |
+| O7 | Does her voice, `shalini_enhi_companion`, sound like Aunty? | muskan | Listen to the two samples first |
