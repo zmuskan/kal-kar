@@ -1,0 +1,35 @@
+{
+  "about": "What gets in the way. kind is the id used in the code and in data/lines.json. A private one asks a question before any joke, and is remembered only if the user says yes. An answer with stop switches the jokes off.",
+  "lafde": [
+    { "kind": "phone", "name": "Doomscrolling", "action": "Phone face down. 10 minutes on this task." },
+    { "kind": "situationship", "name": "Situationship", "action": "Leave the chat closed for 10 minutes.", "private": true,
+      "question": "Kya chal raha hai, beta?",
+      "answers": [
+        { "id": "waiting", "text": "Waiting for a reply" },
+        { "id": "profile", "text": "Checking a profile" },
+        { "id": "replaying", "text": "Replaying a conversation" },
+        { "id": "hurting", "text": "Something is hurting me", "stop": "hurt" }
+      ] },
+    { "kind": "draining", "name": "Draining people", "action": "Take 10 minutes for something that is yours.", "private": true,
+      "question": "Kya ho raha hai, beta?",
+      "answers": [
+        { "id": "fixing", "text": "I keep fixing their problems" },
+        { "id": "drama", "text": "I'm stuck in their drama" },
+        { "id": "saying-yes", "text": "I can't say no" },
+        { "id": "hurting", "text": "Something is hurting me", "stop": "hurt" }
+      ] },
+    { "kind": "shopping", "name": "Shopping impulse", "action": "Leave the cart for 10 minutes, then decide.", "private": true,
+      "question": "Cart mein kya chal raha hai, beta?",
+      "answers": [
+        { "id": "want", "text": "I just want it" },
+        { "id": "bored", "text": "I'm bored" },
+        { "id": "sale", "text": "It's on sale" },
+        { "id": "worry", "text": "Money is a real worry", "stop": "money" }
+      ] },
+    { "kind": "comparison", "name": "Comparing myself", "action": "One small step on your own plan." },
+    { "kind": "overthinking", "name": "Overthinking", "action": "Write two options and one next step." },
+    { "kind": "validation", "name": "Checking likes", "action": "10 minutes on work nobody has seen yet." },
+    { "kind": "avoidance", "name": "I'll do it later", "action": "Do only the smallest piece of it." }
+  ],
+  "avoidance_kinds": ["tired", "food", "busy", "scared", "mood", "later", "other"]
+}

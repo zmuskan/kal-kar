@@ -13,3 +13,5 @@ services:
         sync: false
       - key: DAILY_RUPEES
         value: "100"
+      - key: TRUST_PROXY   # Render sits in front of the app and passes on each visitor's address
+        value: "1"

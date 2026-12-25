@@ -50,3 +50,26 @@ CREATE TABLE IF NOT EXISTS events (
   at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS events_by_user ON events (user_id, type, at);
+
+-- What the user has chosen. Added here so that an older database keeps its data.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS level int NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS adult_ok_at timestamptz;          -- said they are 18 or older
+ALTER TABLE users ADD COLUMN IF NOT EXISTS paused boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS jokes_off boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS memory_on boolean NOT NULL DEFAULT true;
+
+-- Aunty's Case Files: one recurring pattern and a count. The pattern is always
+-- one of our own phrases from data/lafde.json, never the user's words.
+CREATE TABLE IF NOT EXISTS case_files (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  category text NOT NULL,
+  pattern text NOT NULL,
+  times int NOT NULL DEFAULT 1,
+  last_day date NOT NULL,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'muted')),
+  UNIQUE (user_id, category)
+);
+
+-- Estimated rupees spent on Sarvam each day, so a restart does not reset the limit.
+CREATE TABLE IF NOT EXISTS api_spend (day date PRIMARY KEY, rupees float8 NOT NULL);

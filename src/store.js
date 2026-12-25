@@ -23,6 +23,8 @@ export async function openDb(url, dir) {
 const TASK = `id, dream_id, title, day::text AS day, status, times_moved,
   (extract(epoch FROM challenge_started_at) * 1000)::float8 AS challenge_started_at`;
 
+export const NEW_USER = { language: 'hinglish', level: 1, adult: false, paused: false, jokes_off: false, memory_on: true };
+
 export function makeStore(db) {
   const all = async (sql, ...params) => (await db.query(sql, params)).rows;
   const one = async (sql, ...params) => (await all(sql, ...params))[0];
@@ -32,9 +34,14 @@ export function makeStore(db) {
       user, task, type, kind, text, line, day);
 
   const store = {
-    user: id => one(`SELECT id, language FROM users WHERE id = $1`, id),
+    user: id => one(`SELECT id, language, level, paused, jokes_off, memory_on, adult_ok_at IS NOT NULL AS adult FROM users WHERE id = $1`, id),
     ensureUser: id => all(`INSERT INTO users (id) VALUES ($1) ON CONFLICT DO NOTHING`, id),
-    setLanguage: (id, language) => all(`UPDATE users SET language = $2 WHERE id = $1`, id, language),
+    // Only what is given changes.
+    setUser: (id, { language, level, adult, paused, jokes_off, memory_on }) => all(
+      `UPDATE users SET language = coalesce($2, language), level = coalesce($3, level), paused = coalesce($4, paused),
+         jokes_off = coalesce($5, jokes_off), memory_on = coalesce($6, memory_on),
+         adult_ok_at = CASE WHEN $7::boolean THEN coalesce(adult_ok_at, now()) ELSE adult_ok_at END WHERE id = $1`,
+      id, language ?? null, level ?? null, paused ?? null, jokes_off ?? null, memory_on ?? null, adult === true),
     deleteUser: id => all(`DELETE FROM users WHERE id = $1`, id),
 
     // One statement, so a dream never exists with half a roadmap.
@@ -95,12 +102,33 @@ export function makeStore(db) {
        e AS (INSERT INTO events (user_id, task_id, type, day) SELECT $1, id, 'postponed', day FROM old)
        INSERT INTO tasks (user_id, dream_id, title, day, times_moved) SELECT $1, dream_id, title, $2, times_moved + 1 FROM old`, user, day),
 
+    // An excuse with no kind and no text only records that she begged.
     addExcuse: (user, task, { text, kind, line }, day) => log(user, 'excuse', day, { task, text, kind, line }),
-    // Health reasons are never counted or brought up again.
     excuses: user => all(
-      `SELECT text, kind, day::text AS day FROM events WHERE user_id = $1 AND type = 'excuse' AND kind <> 'health' ORDER BY id DESC LIMIT 8`, user),
+      `SELECT text, kind, day::text AS day FROM events WHERE user_id = $1 AND type = 'excuse' AND text IS NOT NULL ORDER BY id DESC LIMIT 5`, user),
     sameExcuse: async (user, kind, day) => (await one(
       `SELECT count(*)::int AS n FROM events WHERE user_id = $1 AND type = 'excuse' AND kind = $2 AND day > $3::date - 7`, user, kind, day)).n,
+
+    cases: user => all(`SELECT id, category, pattern, times, last_day::text AS last_day, status FROM case_files WHERE user_id = $1 ORDER BY times DESC, category`, user),
+    // Opens a case, or counts one more. create = false only counts a case that exists. Muted cases stand still.
+    countCase: (user, { category, pattern, create }, day) => one(
+      create
+        ? `INSERT INTO case_files AS c (user_id, category, pattern, last_day) VALUES ($1, $2, $3, $4)
+           ON CONFLICT (user_id, category) DO UPDATE SET times = c.times + 1, pattern = excluded.pattern, last_day = excluded.last_day
+           WHERE c.status = 'active' RETURNING pattern, times`
+        : `UPDATE case_files SET times = times + 1, pattern = $3, last_day = $4
+           WHERE user_id = $1 AND category = $2 AND status = 'active' RETURNING pattern, times`, user, category, pattern, day),
+    setCase: (user, id, status) => one(`UPDATE case_files SET status = $3 WHERE user_id = $1 AND id = $2 RETURNING id`, user, id, status),
+    deleteCase: (user, id) => one(`DELETE FROM case_files WHERE user_id = $1 AND id = $2 RETURNING category`, user, id),
+    // Forget what was said about these kinds. That she begged stays, without the reason.
+    forgetExcuses: (user, kinds) => all(
+      `UPDATE events SET kind = NULL, text = NULL WHERE user_id = $1 AND type = 'excuse' AND kind = ANY($2::text[])`, user, kinds),
+
+    // Adds to today's bill, or returns nothing if that would pass the limit.
+    spend: (day, rupees, limit) => one(
+      `INSERT INTO api_spend AS s (day, rupees) SELECT $1::date, $2::float8 WHERE $2::float8 <= $3::float8
+       ON CONFLICT (day) DO UPDATE SET rupees = s.rupees + excluded.rupees WHERE s.rupees + excluded.rupees <= $3::float8
+       RETURNING rupees`, day, rupees, limit),
 
     feedback: (user, type, { line, text }, day) => log(user, type, day, { line, text }),
     async taste(user) {
@@ -121,18 +149,18 @@ export function makeStore(db) {
       const s = await one(
         `SELECT count(*)::int AS begged, count(*) FILTER (WHERE EXISTS (
              SELECT 1 FROM events d WHERE d.user_id = $1 AND d.task_id = x.task_id AND d.type = 'defied' AND d.id > x.first))::int AS defied
-         FROM (SELECT task_id, min(id) AS first FROM events WHERE user_id = $1 AND type = 'excuse' AND kind <> 'health' AND task_id IS NOT NULL GROUP BY task_id) x`, user);
+         FROM (SELECT task_id, min(id) AS first FROM events WHERE user_id = $1 AND type = 'excuse' AND task_id IS NOT NULL GROUP BY task_id) x`, user);
       return { ...t, ...s };
     },
 
     async me(user, day) {
       const u = await store.user(user);
-      if (!u) return { language: 'hinglish', day, dreams: [], tasks: [], tomorrow: [], counts: null };
+      if (!u) return { ...NEW_USER, day, dreams: [], tasks: [], tomorrow: [], cases: [], counts: null };
       await store.rollover(user, day);
       const dreams = await all(`SELECT id, text, short, status FROM dreams WHERE user_id = $1 ORDER BY created_at`, user);
       for (const d of dreams) d.milestones = await store.milestones(d.id);
       return {
-        language: u.language, day, dreams,
+        ...u, id: undefined, day, dreams, cases: await store.cases(user),
         tasks: await all(`SELECT ${TASK} FROM tasks WHERE user_id = $1 AND day = $2 ORDER BY created_at`, user, day),
         tomorrow: await all(`SELECT ${TASK} FROM tasks WHERE user_id = $1 AND day > $2 ORDER BY created_at`, user, day),
         counts: await store.counts(user, day),

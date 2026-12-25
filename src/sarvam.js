@@ -10,11 +10,14 @@ export class Fail extends Error {
   constructor(status, code) { super(code); this.status = status; this.code = code; }
 }
 
-// Languages Aunty speaks. The first two use one expressive Hindi-English voice.
+// Languages Aunty speaks. The first four use one expressive Hindi-English voice.
+// The rest are a stretch goal: nobody who speaks them has checked her in them yet.
 const MIXED = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_enhi_companion' };
 const WIDE = { model: 'bulbul:v3', speaker: env.TTS_SPEAKER_WIDE || 'simran' };
 export const LANGUAGES = {
-  hinglish: { name: 'Hyderabadi Hinglish', code: 'hi-IN', ...MIXED },
+  hinglish: { name: 'Hinglish', code: 'hi-IN', ...MIXED },
+  dakhni: { name: 'Dakhni, Hyderabad style (being checked)', code: 'hi-IN', ...MIXED },
+  hindi: { name: 'Hindi', code: 'hi-IN', ...MIXED },
   english: { name: 'Indian English', code: 'en-IN', ...MIXED },
   telugu: { name: 'Telugu', code: 'te-IN', ...WIDE },
   kannada: { name: 'Kannada', code: 'kn-IN', ...WIDE },
@@ -26,17 +29,17 @@ export const LANGUAGES = {
   punjabi: { name: 'Punjabi', code: 'pa-IN', ...WIDE },
 };
 
-// Estimated rupees, a little above list price. Kept in memory, so a restart
-// begins again from zero; your Sarvam balance is the final limit.
-let day = '', total = 0, visitors = new Map();
-function spend(ip, rupees) {
+// Estimated rupees, a little above list price. The day's total goes through
+// store.spend, so it survives a restart. Each visitor's share is kept in memory.
+let ledger = async () => true, day = '', visitors = new Map();
+export const useLedger = fn => { ledger = fn; };
+async function spend(ip, rupees) {
   const now = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-  if (now !== day) { day = now; total = 0; visitors = new Map(); }
-  const mine = visitors.get(ip) || 0;
-  if (total + rupees > DAILY) throw new Fail(429, 'daily_limit');
-  if (mine + rupees > PER_VISITOR) throw new Fail(429, 'visitor_limit');
-  total += rupees;
-  visitors.set(ip, mine + rupees);
+  if (now !== day) { day = now; visitors = new Map(); }
+  const mine = (visitors.get(ip) || 0) + rupees;
+  if (mine > PER_VISITOR) throw new Fail(429, 'visitor_limit');
+  if (!await ledger(now, rupees, DAILY)) throw new Fail(429, 'daily_limit');
+  visitors.set(ip, (visitors.get(ip) || 0) + rupees);
 }
 
 async function call(route, options) {
@@ -62,7 +65,7 @@ const post = (route, body) =>
 export async function think(ip, messages, valid) {
   if (!KEY) throw new Fail(503, 'no_key');
   for (let attempt = 0; attempt < 2; attempt++) {
-    spend(ip, 0.06);
+    await spend(ip, 0.06);
     const out = await post('/v2/chat/completions', {
       model: env.CHAT_MODEL || 'sarvam-105b',
       messages,
@@ -84,7 +87,7 @@ export async function think(ip, messages, valid) {
 export async function speak(ip, text, language) {
   const v = LANGUAGES[language];
   if (!KEY) throw new Fail(503, 'no_key');
-  spend(ip, text.length * 0.0036);
+  await spend(ip, text.length * 0.0036);
   const out = await post('/text-to-speech', {
     text, language_code: v.code, model: v.model, speaker: v.speaker,
     temperature: 0.8, enable_preprocessing: true, output_audio_codec: 'mp3',
@@ -96,7 +99,7 @@ export async function speak(ip, text, language) {
 export async function listen(ip, audio, type) {
   if (audio.length < 1000) throw new Fail(400, 'no_audio');
   if (!KEY) throw new Fail(503, 'no_key');
-  spend(ip, 0.3);
+  await spend(ip, 0.3);
   const ext = ['mp4', 'ogg', 'wav'].find(x => type.includes(x)) || 'webm';
   const form = new FormData();
   form.append('file', new Blob([audio], { type: type.split(';')[0] }), `voice.${ext}`);

@@ -56,14 +56,16 @@ test('rest is not counted as postponing', async () => {
   assert.deepEqual([me.counts.rested, me.counts.postponed, me.tomorrow[0].times_moved], [1, 0, 0]);
 });
 
-test('excuses are remembered for a week, and health is not an excuse', async () => {
+test('excuses are remembered for a week, and one with no reason only counts as begging', async () => {
   const u = await start();
   const { tasks: [t] } = await s.me(u, D1);
   await s.addExcuse(u, t.id, { text: 'old', kind: 'tired' }, '2026-12-18');
   await s.addExcuse(u, t.id, { text: 'thak gayi', kind: 'tired' }, D1);
-  await s.addExcuse(u, t.id, { text: 'fever', kind: 'health' }, D1);
+  await s.addExcuse(u, t.id, {}, D1);
   assert.equal(await s.sameExcuse(u, 'tired', D1), 1);
   assert.deepEqual((await s.excuses(u)).map(e => e.text), ['thak gayi', 'old']);
+  await s.forgetExcuses(u, ['tired']);
+  assert.deepEqual([(await s.excuses(u)).length, (await s.counts(u, D1)).begged], [0, 1]);
 });
 
 test('defiance counts only tasks started after she begged', async () => {
@@ -97,4 +99,21 @@ test('ticking and unticking a milestone, and deleting everything', async () => {
   assert.equal((await s.me(u, D1)).dreams[0].milestones[0].done, false);
   await s.deleteUser(u);
   assert.equal((await db.query('SELECT 1 FROM events WHERE user_id = $1', [u])).rows.length, 0);
+});
+
+test('the spending limit is kept in the database and cannot be passed', async () => {
+  const day = '2030-01-01', got = await Promise.all(Array.from({ length: 10 }, () => s.spend(day, 3, 10)));
+  assert.equal(got.filter(Boolean).length, 3);
+  assert.equal(await s.spend('2030-01-02', 11, 10), undefined);
+});
+
+test('an older database keeps its data when the new columns arrive', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const schema = await readFile(new URL('../src/schema.sql', import.meta.url), 'utf8');
+  const u = await start();
+  await db.exec('ALTER TABLE users DROP COLUMN level, DROP COLUMN paused, DROP COLUMN jokes_off, DROP COLUMN memory_on, DROP COLUMN adult_ok_at; DROP TABLE case_files; DROP TABLE api_spend');
+  await db.exec(schema);
+  await db.exec(schema);
+  const me = await s.me(u, D1);
+  assert.deepEqual([me.dreams.length, me.level, me.memory_on], [1, 1, true]);
 });
