@@ -2,9 +2,13 @@
 
 **Your dreams can wait. Aunty insists.**
 
-Tell Aunty what you want from your life. She turns it into three steps and one small task for today, and then begs you not to do it. She remembers every excuse you have ever given her. Say "Nahi aunty, I'm doing it" and you have 10 minutes to prove her wrong while she tempts you with biscuits.
+Tell Aunty what you want from your life. She turns it into three steps and one small task for today, and then begs you not to do it. She remembers your past excuses. Say "Nahi aunty, I'm doing it" and you have 10 minutes to prove her wrong while she tempts you with biscuits.
 
 Built for the Sarvam AI Year-End Hackathon.
+
+## Project documents
+
+The shared source of truth is in [`docs/`](docs): [product spec](docs/PRODUCT_SPEC.md), [Aunty's persona](docs/AUNTY_PERSONA.md), [Dakhni style guide](docs/DAKHNI_STYLE_GUIDE.md), [safety rules](docs/SAFETY_RULES.md), [AI prompt](docs/AI_PROMPT.md) and [decisions](docs/DECISIONS.md). They say what is built and what is only planned.
 
 ## How it uses Sarvam
 
@@ -25,7 +29,7 @@ You need [Node.js](https://nodejs.org) 22.9 or newer.
 
 Without a key everything except the microphone works: tasks are really tracked, and Aunty uses her saved lines. Open `http://localhost:3000/?fast` for a 40-second timer when filming a demo.
 
-`npm test` runs the tests. They use a stand-in for Sarvam and spend no credits.
+`npm test` runs the tests. They use a stand-in for Sarvam and spend no credits. `npm run check:sarvam` makes one real text call.
 
 ## Change Aunty's jokes
 
