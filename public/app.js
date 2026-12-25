@@ -44,6 +44,7 @@ function say(line, m) {
   hush();
   if (m) mood(m);
   caption.textContent = line?.caption || '';
+  caption.classList.toggle('long', caption.textContent.length > 110);
   if (!line || muted) return;
   const mine = turn, stop = () => mine === turn && room.classList.remove('talk'), start = () => mine === turn && room.classList.add('talk');
   if (line.voice) {
@@ -93,10 +94,17 @@ const jokes = r => r?.mode === 'aunty' && r.lines[0] ? `<div class="row"><button
 const remember = () => last.ask_to_remember ? `<div class="note" id="remember"><p>Should Aunty remember this pattern? She keeps only a short label and a count, never what you wrote.</p>
   <div class="row"><button type="button" data-do="remember">Yes, remember it</button><button type="button" class="text" data-do="forget">No, forget it</button></div></div>` : '';
 
+// What she remembers about this excuse, and how that changed her answer.
+const HOW = { tease: 'teasing you', scold: 'scolding you', savage: 'being savage', reverse: 'using reverse psychology', encourage: 'reminding you that you can' };
+const ENDED = { done: 'finished the task anyway', started: 'worked on it for 10 minutes', postponed: 'postponed the task', tried: 'started, then stopped and postponed it' };
+const dayName = day => day === me.day ? 'earlier today' : `on ${new Date(day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`;
+const recall = r => r ? `<div class="note" id="recall"><p><b>From your case file</b></p>
+  <p>Last time, ${dayName(r.day)}, ${r.said ? `you said “${esc(r.said)}” and` : 'you had this same excuse and you'} ${ENDED[r.ended]}.${r.approach ? ` So this time Aunty is ${HOW[r.approach]}.` : ''}</p></div>` : '';
+
 const views = {
   welcome: () => `
     <h1 tabindex="-1">What do you want from your life?</h1>
-    <p class="lead">Tell Aunty one dream. She is 75, she has heard every excuse, and she will want to know what you are doing about it today.</p>
+    <p class="lead">Tell Aunty one dream. She is 75, will tell you she is 45, has heard every excuse, and she will want to know what you are doing about it today.</p>
     <form data-do="dream"><div><label for="text">Your dream</label>
       <textarea id="text" maxlength="300" required placeholder="I want to become an AI engineer in six months"></textarea></div>
       <div class="row"><button class="go">Tell Aunty</button>${micButton}</div><p class="note" id="problem"></p></form>
@@ -145,7 +153,7 @@ const views = {
     ${last.action ? `<button type="button" data-do="giveup" data-id="${task.id}">Move it to tomorrow</button>` : `<button type="button" data-do="start" data-id="${task.id}">I'm okay to do it now</button>`}</div>${remember()}`;
     return `
     <h1 tabindex="-1">Sun liya, beta?</h1><p class="lead">${esc(task.title)}</p>
-    ${last.count > 1 ? `<p>You have given her this kind of excuse ${last.count} times in the last week.</p>` : ''}${backupNote(last)}${action}
+    ${last.count > 1 ? `<p>You have given her this kind of excuse ${last.count} times in the last week.</p>` : ''}${recall(last.recall)}${backupNote(last)}${action}
     <div class="stack">${start("Dekh lena aunty, I'm doing it")}
     <button type="button" data-do="giveup" data-id="${task.id}">Kal pakka, aunty</button></div>
     ${remember()}${jokes(last)}<button type="button" class="text" data-do="rest" data-id="${task.id}">I really do need rest today</button>`;
@@ -160,7 +168,7 @@ const views = {
 
   result: () => `
     <h1 tabindex="-1">${(last.mode === 'aunty' ? { done: 'Aunty is speechless', started: 'She didn\'t expect that', postponed: 'Kal, again', rested: 'Rest well' } : { done: 'You finished it', started: 'You made a start', postponed: 'Tomorrow, then', rested: 'Rest well' })[last.outcome]}</h1>
-    <p class="lead">${{ done: 'Finished:', started: 'You gave it real time today:', postponed: 'Moved to tomorrow:', rested: 'It will be here tomorrow:' }[last.outcome]} ${esc(task.title)}</p>${backupNote(last)}
+    <p class="lead">${{ done: 'Finished:', started: 'You gave it real time today:', postponed: 'Moved to tomorrow:', rested: 'It will be here tomorrow:' }[last.outcome]} ${esc(task.title)}</p>${last.beaten ? `<p class="note" id="beaten">${last.beaten.said ? `You said “${esc(last.beaten.said)}” and did it anyway.` : 'You had an excuse, and did it anyway.'} That is in your case file now.</p>` : ''}${backupNote(last)}
     <div class="stack">${last.outcome === 'started' ? `<button type="button" class="go" data-do="start" data-id="${task.id}">10 more minutes</button>` : `<button type="button" class="go" data-do="nav" data-to="verdict">See today's verdict</button>`}
     <button type="button" data-do="nav" data-to="today">Back to today</button></div>${jokes(last)}`,
 
@@ -191,9 +199,9 @@ const views = {
   cases: () => `
     <h1 tabindex="-1">Aunty's Case Files</h1><p class="lead">This is everything she remembers about what gets in your way.</p>
     ${me.memory_on ? '' : '<p class="note">Memory is off. She is not adding to these or bringing them up.</p>'}
-    ${me.cases.length ? `<ul class="tasks">${me.cases.map(c => { const name = me.lafde.find(l => l.kind === c.category)?.name || c.category; return `<li><div><b>${esc(name)}</b><br><small>${esc([c.pattern !== name && c.pattern, `${c.times} ${c.times > 1 ? 'times' : 'time'}, last on ${new Date(c.last_day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`, c.status === 'muted' && 'muted'].filter(Boolean).join('. '))}</small></div>
+    ${me.cases.length ? `<ul class="tasks">${me.cases.map(c => { const name = me.lafde.find(l => l.kind === c.category)?.name || c.category; return `<li><div><b>${esc(name)}</b><br><small>${esc([c.pattern !== name && c.pattern, `${c.times} ${c.times > 1 ? 'times' : 'time'}, last on ${new Date(c.last_day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`, c.status === 'muted' && 'muted'].filter(Boolean).join('. '))}${c.done || c.started || c.postponed ? `<br>Afterwards you ${esc([c.done && `finished ${c.done}`, c.started && `made a start on ${c.started}`, c.postponed && `postponed ${c.postponed}`].filter(Boolean).join(', '))}.` : ''}</small></div>
       <div class="row"><button type="button" class="text" data-do="muteCase" data-id="${c.id}" data-to="${c.status === 'muted' ? 'active' : 'muted'}">${c.status === 'muted' ? 'Unmute' : 'Mute'}</button><button type="button" class="text" data-do="sure" data-what="dropCase" data-id="${c.id}">Forget this</button></div></li>`; }).join('')}</ul>` : '<p>Nothing yet. She opens a file when you tell her what is in the way.</p>'}
-    <p class="small">For everyday excuses she also keeps your words, so she can bring them up. For relationships and money she keeps only a label and a count, and only if you say yes. Illness and distress are never kept.</p>
+    <p class="small">For everyday excuses she also keeps your words, so she can bring them up, along with whether you did the task and how she answered. For relationships and money she keeps only a label and a count, and only if you say yes. Illness and distress are never kept.</p>
     <button type="button" data-do="set" data-key="memory_on" data-to="${!me.memory_on}">${me.memory_on ? 'Turn memory off' : 'Turn memory on'}</button>
     <button type="button" class="text" data-do="sure" data-what="wipe">Delete everything I've told Aunty</button>${nav('cases')}`,
 
@@ -307,7 +315,7 @@ async function shareImage() {
   rows.forEach((r, i) => g.fillText(r, W / 2, 1036 + i * (size + 4) * 1.25));
   const n = last.counts;
   g.fillStyle = '#ffc53d'; g.font = '58px "Yatra One"'; g.fillText(`${n.done} finished, ${n.postponed} postponed`, W / 2, 1284);
-  g.fillStyle = '#ffd9e6'; g.font = '30px Mukta'; g.fillText('Kal Kar: your dreams can wait. Aunty insists.', W / 2, 1328);
+  g.fillStyle = '#ffd9e6'; g.font = '30px Mukta'; g.fillText('Kal Kar: your excuses have met their match.', W / 2, 1328);
   const file = new File([await new Promise(r => c.toBlob(r, 'image/png'))], 'aunty-verdict.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') throw new Error('Sharing didn\'t work on this phone.'); });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
@@ -401,7 +409,7 @@ const actions = {
   async outdated(el) {
     await api('POST', '/api/feedback', { type: 'outdated', line_id: last.lines[0].id });
     el.parentElement.innerHTML = '<p class="small">She won\'t use that one on you again.</p>';
-    say({ caption: 'Outdated? Main? Pachhattar saal se trend mein hoon, beta.', say: 'Outdated? मैं? पचहत्तर साल से trend में हूँ, बेटा।' }, 'sad');
+    say({ caption: 'Outdated? Main? Paintaalis ki umar mein koi outdated hota hai? Abhi toh jawaani hai.', say: 'Outdated? मैं? पैंतालीस की उमर में कोई outdated होता है? अभी तो जवानी है।' }, 'sad');
   },
   share: () => shareImage(),
   editDream(el) { show('dreams', { editing: el.dataset.id, quiet: true }); $('#short')?.focus(); },
