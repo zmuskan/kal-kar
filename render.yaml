@@ -3,15 +3,25 @@ services:
     name: kal-kar
     runtime: node
     plan: free
-    buildCommand: "true"
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /
     envVars:
       - key: SARVAM_API_KEY
         sync: false
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: kal-kar-db
+          property: connectionString
+      - key: VOICE           # Aunty speaks only when someone taps "Hear Aunty"
+        value: "on"
+      - key: LEVEL3          # saved: Besharam Aunty uses only muskan's own lines
+        value: saved
       - key: DAILY_RUPEES
         value: "100"
       - key: TRUST_PROXY   # Render sits in front of the app and passes on each visitor's address
         value: "1"
+
+databases:
+  - name: kal-kar-db
+    plan: free             # Render deletes free databases after 30 days

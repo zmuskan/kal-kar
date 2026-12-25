@@ -173,3 +173,6 @@ body[data-set=ledger] #panel{border-left:10px solid #a3154f}
 @media(min-width:900px){#panel svg#big{width:min(100%,34vh)}}
 body[data-set=board] .rule{--mark:#a3154f;background:#fff8e6}
 .accounts b{flex:none}
+#hear{position:absolute;z-index:2;top:12px;right:12px;min-height:44px;padding:0 14px;border:2px solid var(--mustard);background:rgb(20 6 12/.88);color:#fff;font:600 16px/1 Mukta,sans-serif;cursor:pointer}
+#hear::before{content:"";display:inline-block;margin-right:9px;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:var(--mustard)}
+#hear[data-state=playing]::before{width:11px;height:11px;border:0;background:var(--mustard)}#hear:disabled{opacity:.8;cursor:wait}#hear[hidden]{display:none}

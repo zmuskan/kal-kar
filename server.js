@@ -20,7 +20,7 @@ const need = (v, code) => { if (!v) throw new Fail(code === 'not_found' ? 404 : 
 
 // Spoken lines wait here until the browser asks for the sound, so visitors can
 // only make Aunty say things she wrote herself.
-const voices = new Map();
+const voices = new Map(), sounds = new Map();
 function present(result, ctx) {
   // Library lines are Hindi and English, whatever language is chosen.
   const lang = result.backup || result.fixed ? 'hinglish' : ctx.language;
@@ -293,8 +293,13 @@ async function api(req, res, url) {
   const voice = url.pathname.match(/^\/api\/voice\/([0-9a-f-]{36})$/);
   if (voice && req.method === 'GET') {
     const v = need(voices.get(voice[1]), 'not_found');
-    v.audio ??= speak(ip, v.say, v.lang, v.level).catch(e => { v.audio = undefined; throw e; });
-    const audio = await v.audio;
+    // The same words at the same level are paid for once, whoever asks.
+    const sound = `${v.lang} ${v.level} ${v.say}`;
+    if (!sounds.has(sound)) {
+      sounds.set(sound, speak(ip, v.say, v.lang, v.level).catch(e => { sounds.delete(sound); throw e; }));
+      if (sounds.size > 100) sounds.delete(sounds.keys().next().value);
+    }
+    const audio = await sounds.get(sound);
     res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': audio.length, 'Cache-Control': 'private, max-age=3600' });
     return res.end(audio);
   }

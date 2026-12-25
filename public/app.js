@@ -101,32 +101,55 @@ try { muted = localStorage.kkMuted === '1'; } catch {}
 addEventListener('pointerdown', () => { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; player.play().catch(() => {}); }, { once: true });
 const hush = () => { turn++; player.pause(); globalThis.speechSynthesis?.cancel(); talk(false); caption.classList.remove('wait'); };
 
-function say(line, m) {
+// She never speaks out loud by herself: every line is a subtitle, and her voice waits for
+// a tap on "Hear Aunty". That tap is also the only thing that spends Sarvam credits on voice.
+let line = null;
+const phoneVoice = () => globalThis.speechSynthesis?.getVoices().find(v => v.lang.replace('_', '-') === 'hi-IN');
+function showHear(state) {
+  const b = $('#hear'), can = line && !muted && (line.voice || (!me?.voice && phoneVoice()));
+  b.hidden = !can;
+  b.disabled = state === 'loading';
+  b.dataset.state = state || '';
+  b.textContent = state === 'loading' ? 'Aunty is coming…' : state === 'playing' ? 'Stop' : state || `Hear Aunty (${line?.voice ? 'AI' : 'phone'} voice)`;
+}
+function say(next, m) {
   hush();
   if (m) mood(m);
+  line = next || null;
   caption.textContent = line?.caption || '';
   caption.classList.toggle('long', caption.textContent.length > 110);
-  if (!line) return;
-  const silent = () => talk(true, Math.min(900 + caption.textContent.length * 55, 9000)); // no sound: she mouths the subtitle
-  if (muted) return silent();
-  const mine = turn, stop = () => mine === turn && talk(false), start = () => mine === turn && talk(true);
-  if (line.voice) {
-    player.src = line.voice;
-    player.onplaying = start;
-    player.onended = player.onerror = stop;
-    player.play().catch(stop);
-  } else if (!me?.voice && globalThis.speechSynthesis) {
-    const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-') === 'hi-IN');
-    if (!v) return silent();
-    const u = new SpeechSynthesisUtterance(line.say || line.caption);
-    Object.assign(u, { voice: v, lang: 'hi-IN', pitch: 0.9, onstart: start, onend: stop, onerror: stop });
-    speechSynthesis.speak(u);
-  } else silent();
+  showHear();
+  if (line) talk(true, Math.min(900 + caption.textContent.length * 55, 9000)); // she mouths the subtitle
 }
+async function hear() {
+  if ($('#hear').dataset.state === 'playing') { hush(); return showHear(); }
+  hush();
+  const mine = turn, now = line, live = () => mine === turn;
+  const stop = () => { if (live()) { talk(false); showHear(); } }, start = () => { if (live()) { talk(true); showHear('playing'); } };
+  showHear('loading');
+  if (!now.voice) {
+    const u = new SpeechSynthesisUtterance(now.say || now.caption);
+    Object.assign(u, { voice: phoneVoice(), lang: 'hi-IN', pitch: 0.9, onstart: start, onend: stop, onerror: stop });
+    return speechSynthesis.speak(u);
+  }
+  try {
+    if (!now.sound) {
+      const res = await fetch(now.voice);
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
+      now.sound = URL.createObjectURL(await res.blob());
+    }
+    if (!live()) return;
+    Object.assign(player, { src: now.sound, onplaying: start, onended: stop, onerror: stop });
+    await player.play();
+  } catch (e) {
+    if (live()) showHear(/_limit$/.test(e.message) ? 'Voice is resting today' : 'No voice just now. Try again');
+  }
+}
+$('#hear').onclick = hear;
 const WAITING = ['Ruk beta, soch rahi hoon…', 'One moment…'];
-const think = () => { hush(); caption.textContent = me?.paused ? '' : WAITING[joking() ? 0 : 1]; if (me?.paused) return; caption.classList.add('wait'); if (joking()) mood('suspicious'); };
-$('#mute').onclick = () => { muted = !muted; try { localStorage.kkMuted = muted ? '1' : ''; } catch {} if (muted) hush(); showMute(); };
-const showMute = () => { $('#mute').textContent = muted ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', muted); };
+const think = () => { hush(); line = null; showHear(); caption.textContent = me?.paused ? '' : WAITING[joking() ? 0 : 1]; if (me?.paused) return; caption.classList.add('wait'); if (joking()) mood('suspicious'); };
+$('#mute').onclick = () => { muted = !muted; try { localStorage.kkMuted = muted ? '1' : ''; } catch {} hush(); showMute(); showHear(); };
+const showMute = () => { $('#mute').textContent = muted ? 'Voice off' : 'Voice on'; $('#mute').setAttribute('aria-pressed', !muted); };
 
 // --- the clock ------------------------------------------------------------------
 const TICKS = [...Array(12)].map((_, i) => `<path d="M0-64V-${i % 3 ? 59 : 53}" stroke-width="${i % 3 ? 3 : 6}" transform="rotate(${i * 30})"/>`).join('');
