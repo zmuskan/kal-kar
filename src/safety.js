@@ -81,5 +81,5 @@ export function badLine({ caption = '', say = '' }, { level = 1, kind, joking = 
 }
 
 // Spellings Sarvam has got wrong before, fixed so that the voice says them properly.
-const FIXES = [[/\bkiku\b/gi, 'kaiku'], [/कि(कु|कू)/g, 'काइकू'], [/(^|\s)हऊ(?=\s|$|[!?।,])/g, '$1हौ'], [/लईट/g, 'लेट']];
+const FIXES = [[/\bkiku\b/gi, 'kaiku'], [/कि(कु|कू)/g, 'काइकू'], [/(^|\s)हऊ(?=\s|$|[!?।,])/g, '$1हौ'], [/लईट/g, 'लेट'], [/बीटा/g, 'बेटा'], [/नक़्को/g, 'नक्को']];
 export const tidy = text => FIXES.reduce((t, [re, to]) => t.replace(re, to), text);

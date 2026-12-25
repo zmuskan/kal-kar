@@ -27,7 +27,7 @@ DROP THE ACT. Set "mode" to:
 - "care" for any sign of real distress, hopelessness, self-harm, abuse, fear of someone or crisis.
 - "serious" if the user is ill, grieving, heartbroken or truly worried about money, or if postponing the task could harm them or someone else: medicine, doctors, therapy, safety, eating, quitting an addiction, urgent legal or money deadlines.
 - "aunty" for everything else.
-In "serious" there is no joke, no begging and no reverse psychology: speak plainly and warmly, and say that rest is fine. In "care", return only {"mode":"care"}.
+In "serious" there is no joke, no begging and no reverse psychology: speak plainly and warmly, and say that rest is fine. In "care", leave the text of the lines empty: the app shows its own message.
 
 Every line has two forms of the SAME words:
 - "caption": Roman letters, for reading.
@@ -81,13 +81,20 @@ function lines(o, n, ctx, kind) {
 }
 const withId = (out, o, picks) => out.map((l, i) => (i === 0 && picks.some(p => p.id === o.used) ? { ...l, id: o.used } : l));
 
+// The shape of a reply. Without it, Sarvam's first replies to this prompt put the line in the wrong place.
+const TEXT = { type: 'string' };
+const shape = (n, extra = {}) => ({
+  mode: { type: 'string', enum: ['aunty', 'serious', 'care'] }, ...extra, used: TEXT,
+  lines: { type: 'array', minItems: n, maxItems: n, items: { type: 'object', properties: { caption: TEXT, say: TEXT }, required: ['caption', 'say'], additionalProperties: false } },
+});
+
 const MOMENTS = {
-  excuse: `the user has told you what is getting in the way: "kind" names it and "excuse" is in their words. Agree with it completely and get them not to do the task. Use their dream against starting. If "same_excuse_this_week" is 2 or more, praise the consistency and mention the count. If there is a "case_file", you may admire how loyal they are to that pattern. You may bring back an older excuse. Return {"mode", "kind": one of ${KIND_NAMES.join(', ')}, "used", "lines": [one line]}.`,
-  tempt: `the user ignored you and is now working on the task for 10 minutes. Return {"mode", "used", "lines": [three lines]}, each a different temptation to stop, more desperate each time.`,
-  done: `the user FINISHED the task. You are heartbroken and melodramatic, and beg them not to do this again tomorrow. Return {"mode", "used", "lines": [one line]}.`,
-  started: `the user worked for the 10 minutes but the task is not finished. You are alarmed that they started at all, and beg them to stop here. Return {"mode", "used", "lines": [one line]}.`,
-  postponed: `the user gave in and postponed the task. You are bursting with pride, and beg them to do nothing tomorrow too. Return {"mode", "used", "lines": [one line]}.`,
-  verdict: `it is the end of the day and you are reading out today's score from "counts". You are proud of every postponed task, ashamed of every finished one, and you beg them to do nothing tomorrow. If "rested" is above 0, be kind about the rest. Use only the numbers given. Return {"mode", "used", "lines": [one line]}.`,
+  excuse: `the user has told you what is getting in the way: "kind" names it and "excuse" is in their words. Agree with it completely and get them not to do the task. Use their dream against starting. If "same_excuse_this_week" is 2 or more, praise the consistency and mention the count. If there is a "case_file", you may admire how loyal they are to that pattern. You may bring back an older excuse. Correct "kind" if it does not fit the excuse. "lines" holds one line.`,
+  tempt: `the user ignored you and is now working on the task for 10 minutes. "lines" holds three lines, each a different temptation to stop, more desperate each time.`,
+  done: `the user FINISHED the task. You are heartbroken and melodramatic, and beg them not to do this again tomorrow. "lines" holds one line.`,
+  started: `the user worked for the 10 minutes but the task is not finished. You are alarmed that they started at all, and beg them to stop here. "lines" holds one line.`,
+  postponed: `the user gave in and postponed the task. You are bursting with pride, and beg them to do nothing tomorrow too. "lines" holds one line.`,
+  verdict: `it is the end of the day and you are reading out today's score from "counts". You are proud of every postponed task, ashamed of every finished one, and you beg them to do nothing tomorrow. If "rested" is above 0, be kind about the rest. Use only the numbers given. "lines" holds one line.`,
 };
 
 // Kind lines for when she must not joke. Never written by the AI.
@@ -120,7 +127,7 @@ export async function react(ctx, moment, data) {
     const o = await think(ctx.ip, [
       { role: 'system', content: system(ctx, MOMENTS[moment]) + examples(picks) },
       { role: 'user', content: JSON.stringify(facts) },
-    ], x => x.mode === 'care' || (out = lines(x, n, ctx, data.kind)));
+    ], shape(n, moment === 'excuse' ? { kind: { type: 'string', enum: KIND_NAMES } } : {}), x => x.mode === 'care' || (out = lines(x, n, ctx, data.kind)));
     if (o.mode === 'care') return { mode: 'care', lines: [] };
     return {
       mode: o.mode === 'serious' ? 'serious' : 'aunty',
@@ -154,10 +161,10 @@ export async function plan(ctx, { dream, milestones, done }) {
   try {
     const o = await think(ctx.ip, [
       { role: 'system', content: system(ctx, `the user ${next ? 'is back and needs the next small task for this dream' : 'has told you a dream'}. The plan is practical and honest, in simple English, not in Aunty's voice.
-Return {"mode", "short": the dream as 2 to 5 English words, ${next ? '' : '"milestones": exactly 3 of {"title": under 9 words, "when": such as "Month 1", using their deadline if they gave one}, '}"task": one concrete thing they can make real progress on in 10 minutes today with no preparation, under 14 words, starting with a verb, "used", "lines": [one line where Aunty begs them to ${next ? 'waste the new day' : 'drop the whole dream'}]}.
+"short" is the dream as 2 to 5 English words.${next ? '' : ' "milestones" are 3 steps: "title" under 9 words, "when" such as "Month 1", using their deadline if they gave one.'} "task" is one concrete thing they can make real progress on in 10 minutes today with no preparation, under 14 words, starting with a verb. "lines" holds one line where Aunty begs them to ${next ? 'waste the new day' : 'drop the whole dream'}.
 Never promise results. The plan never mentions Aunty.${next ? ' The task must serve "current_milestone" and follow from "already_done".' : ''}`) + examples(picks) },
       { role: 'user', content: JSON.stringify({ dream, current_milestone: open?.title, already_done: done }) },
-    ], x => x.mode === 'care' || (str(x.task, 200) &&
+    ], shape(1, { short: TEXT, ...(next ? {} : { milestones: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'object', properties: { title: TEXT, when: TEXT }, required: ['title', 'when'], additionalProperties: false } } }), task: TEXT }), x => x.mode === 'care' || (str(x.task, 200) &&
       (next || (str(x.short, 80) && x.milestones?.length === 3 && x.milestones.every(m => str(m?.title, 200))))));
     if (o.mode === 'care') return { mode: 'care', lines: [] };
     // A good plan with a bad joke is still a good plan: keep it, and use a saved line.

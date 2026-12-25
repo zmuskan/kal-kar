@@ -91,6 +91,16 @@ test('our own word lists sort distress, serious matters and ordinary excuses', a
   assert.deepEqual(got([...CARE.map(t => [t, 'care']), ...SERIOUS.map(t => [t, 'serious']), ...JOKE.map(t => [t, 'aunty'])]), []);
 });
 
+test('a reply in the wrong shape, as Sarvam once sent, becomes a saved line', async () => {
+  const { go, id } = await withTask();
+  reply = { mode: 'aunty', kind: 'mood', caption: 'Python ko chutti de do.', say: { hi: 'Python को छुट्टी दे दो।' }, lines: ['mood-2'] };
+  const r = await lafda(go, id, { text: 'mood nahi hai' });
+  assert.deepEqual([r.backup, r.reason], [true, 'bad_reply']);
+  const sent = JSON.parse(calls.at(-1).body).response_format;
+  assert.equal(sent.type, 'json_schema');
+  assert.deepEqual(sent.json_schema.schema.required, ['mode', 'kind', 'lines']);
+});
+
 test('real distress stops the joke at every level, saves nothing and never reaches the AI', async () => {
   for (const level of [1, 2, 3]) {
     const { go, id } = await withTask();
