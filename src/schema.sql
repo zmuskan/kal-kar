@@ -59,6 +59,9 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS paused boolean NOT NULL DEFAULT false
 ALTER TABLE users ADD COLUMN IF NOT EXISTS jokes_off boolean NOT NULL DEFAULT false;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS memory_on boolean NOT NULL DEFAULT true;
 
+-- How she answered an excuse, so that she can try something else next time.
+ALTER TABLE events ADD COLUMN IF NOT EXISTS approach text;
+
 -- Aunty's Case Files: one recurring pattern and a count. The pattern is always
 -- one of our own phrases from data/lafde.json, never the user's words.
 CREATE TABLE IF NOT EXISTS case_files (

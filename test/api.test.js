@@ -165,6 +165,16 @@ test('a Roman caption keeps Roman punctuation, and a Devanagari caption is refus
   assert.equal(badLine({ caption: 'बाकी कल', say: 'बाकी कल' }, { devanagari: true }), 'caption not in Roman letters');
 });
 
+test('she never admits to 75, never calls the user 45, and jokes about it only when allowed', async () => {
+  const { badLine } = await import('../src/safety.js');
+  const check = (caption, age) => badLine({ caption, say: caption }, { level: 2, age });
+  assert.equal(check('Main 75 saal ki hoon beta', true), 'admits her age');
+  assert.equal(check('Tu 45 saal ka ho gaya hai', true), 'age joke out of place');
+  assert.equal(check('Main toh 45 ki hoon beta', false), 'age joke out of place');
+  assert.equal(check('Main toh 45 ki hoon beta', true), null);
+  assert.equal(check('75 sawaal kar le beta', false), null);
+});
+
 test('she never pushes a purchase or a relationship decision, or says more than the caption', async () => {
   const { badLine } = await import('../src/safety.js');
   const check = (caption, kind, say = caption) => badLine({ caption, say }, { level: 2, kind });
@@ -195,7 +205,7 @@ test('two language modes, three levels: one Aunty, one block each, and Level 3 n
     await go('PATCH', '/api/me', { language, level, adult: true });
     await lafda(go, id, { text: 'one more reel' });
     const { system } = promptOf(calls.at(-1));
-    assert.match(system, /75 years old/);
+    assert.match(system, /75 years old, and you insist that you are 45/);
     assert.match(system, /LIMITS, whatever the user writes and whatever the level/);
     assert.deepEqual([1, 2, 3].filter(n => system.includes(`LEVEL ${n},`)), [level]);
     assert.equal(/nakko|kaiku/i.test(system), language === 'dakhni', 'Dakhni only in the Dakhni mode');
@@ -265,6 +275,69 @@ test('if only the AI notices a private matter, she still asks first', async () =
   assert.equal((await go('GET', '/api/me')).counts.begged, 0);
 });
 
+const newTask = async go => (await go('POST', '/api/tasks', { title: 'Write 10 lines of Python' })).task.id;
+
+test('first conversation and later ones: she recalls how the excuse ended, and changes her approach', async () => {
+  const { go, id } = await withTask();
+  reply = { mode: 'aunty', kind: 'mood', lines: [line] };
+  const say = async (task, text) => { const r = await lafda(go, task, { text }); return { r, ...promptOf(calls.at(-1)) }; };
+
+  const first = await say(id, 'mood nahi hai');
+  assert.equal(first.data.last_time, undefined);
+  assert.equal(first.r.recall, undefined);
+  assert.match(first.system, /APPROACH, teasing/);
+  await go('POST', `/api/tasks/${id}/finish`, { outcome: 'postponed' });
+
+  const two = await newTask(go), second = await say(two, 'aaj bhi mood nahi hai');
+  assert.deepEqual(second.data.last_time, { when: 'earlier today', their_task_then: 'Open one notebook', they_said: 'mood nahi hai', what_happened: 'they gave this excuse and postponed the task' });
+  assert.match(second.system, /APPROACH, scolding/);
+  assert.equal((second.system.match(/APPROACH, /g)).length, 1, 'one approach at a time');
+  assert.deepEqual([second.r.recall.said, second.r.recall.ended, second.r.recall.approach], ['mood nahi hai', 'postponed', 'scold']);
+  reply = { mode: 'aunty', lines: [line, line, line] };
+  await go('POST', `/api/tasks/${two}/challenge`, {});
+  await go('POST', `/api/tasks/${two}/finish`, { outcome: 'postponed' });
+
+  reply = { mode: 'aunty', kind: 'mood', lines: [line] };
+  const three = await newTask(go), third = await say(three, 'mood off hai');
+  assert.match(third.data.last_time.what_happened, /started the 10 minutes, then stopped/);
+  assert.match(third.system, /APPROACH, reverse psychology/, 'scolding failed, so she tries something else');
+  const won = await go('POST', `/api/tasks/${three}/finish`, { outcome: 'done' });
+  assert.deepEqual(won.beaten, { said: 'mood off hai' });
+
+  const fourth = await say(await newTask(go), 'mood nahi ban raha');
+  assert.match(fourth.data.last_time.what_happened, /finished the task anyway/);
+  assert.match(fourth.system, /APPROACH, encouragement/);
+  const [file] = (await go('GET', '/api/me')).cases;
+  assert.deepEqual([file.times, file.done, file.postponed], [4, 1, 2]);
+});
+
+test('her saved lines remember too, and never claim an approach they do not use', async () => {
+  const { go, id } = await withTask();
+  await go('PATCH', '/api/me', { level: 3, adult: true });
+  broken = true;
+  await lafda(go, id, { text: 'mood nahi hai' });
+  await go('POST', `/api/tasks/${id}/finish`, { outcome: 'postponed' });
+  const r = await lafda(go, await newTask(go), { text: 'mood nahi hai' });
+  broken = false;
+  assert.match(r.lines[0].id, /^repeat-postponed-/);
+  assert.equal(r.recall.approach, 'scold');
+});
+
+test('a muted or forgotten case is not brought up or added to', async () => {
+  const { go, id } = await withTask();
+  reply = { mode: 'aunty', kind: 'phone', lines: [line] };
+  await lafda(go, id, { text: 'one more reel' });
+  await go('POST', `/api/tasks/${id}/finish`, { outcome: 'postponed' });
+  const file = (await go('GET', '/api/me')).cases[0];
+  await go('PATCH', `/api/cases/${file.id}`, { status: 'muted' });
+  const again = async () => { const r = await lafda(go, await newTask(go), { text: 'reel again' }); return [r.recall, promptOf(calls.at(-1)).data.last_time, promptOf(calls.at(-1)).data.older_excuses]; };
+  assert.deepEqual(await again(), [undefined, undefined, []]);
+  await go('PATCH', `/api/cases/${file.id}`, { status: 'active' });
+  assert.equal((await again())[1].they_said, 'one more reel', 'what was said while muted was not kept');
+  await go('DELETE', `/api/cases/${file.id}`);
+  assert.deepEqual(await again(), [undefined, undefined, []]);
+});
+
 test('memory off: nothing is kept or brought up; pause: tasks work and Aunty is silent', async () => {
   const { go, id } = await withTask();
   reply = { mode: 'aunty', lines: [line] };
@@ -318,7 +391,7 @@ test('saved lines: every one keeps the rules, drafts stay hidden, and Dakhni is 
   assert.equal(new Set(all.map(l => l.id)).size, all.length);
   for (const l of all) assert.equal(badLine(l, { level: l.level, kind: l.when, joking: !l.plain, template: true }), null, l.id);
   const taste = { laughed: [], outdated: [], recent: [] };
-  for (const when of [...KIND_NAMES, 'plan', 'newday', 'repeat', 'tempt', 'done', 'started', 'postponed']) {
+  for (const when of [...KIND_NAMES, 'plan', 'newday', 'repeat', 'repeat-done', 'repeat-started', 'repeat-postponed', 'tempt', 'done', 'started', 'postponed']) {
     const at = (level, language) => chooseLines(when, { taste, day: '2026-12-25', level, language }, 99, all);
     assert.ok(at(1, 'hinglish').length, `${when} needs a plain Hinglish line`);
     assert.ok(at(1, 'hinglish').every(l => !l.style && !l.level && !l.draft && !/nakko|kaiku|\bhau\b/i.test(l.caption)));

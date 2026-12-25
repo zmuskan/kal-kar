@@ -29,9 +29,9 @@ export function makeStore(db) {
   const all = async (sql, ...params) => (await db.query(sql, params)).rows;
   const one = async (sql, ...params) => (await all(sql, ...params))[0];
 
-  const log = (user, type, day, { task = null, kind = null, text = null, line = null } = {}) =>
-    all(`INSERT INTO events (user_id, task_id, type, kind, text, line_id, day) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-      user, task, type, kind, text, line, day);
+  const log = (user, type, day, { task = null, kind = null, text = null, line = null, approach = null } = {}) =>
+    all(`INSERT INTO events (user_id, task_id, type, kind, text, line_id, day, approach) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      user, task, type, kind, text, line, day, approach);
 
   const store = {
     user: id => one(`SELECT id, language, level, paused, jokes_off, memory_on, adult_ok_at IS NOT NULL AS adult FROM users WHERE id = $1`, id),
@@ -103,9 +103,18 @@ export function makeStore(db) {
        INSERT INTO tasks (user_id, dream_id, title, day, times_moved) SELECT $1, dream_id, title, $2, times_moved + 1 FROM old`, user, day),
 
     // An excuse with no kind and no text only records that she begged.
-    addExcuse: (user, task, { text, kind, line }, day) => log(user, 'excuse', day, { task, text, kind, line }),
-    excuses: user => all(
-      `SELECT text, kind, day::text AS day FROM events WHERE user_id = $1 AND type = 'excuse' AND text IS NOT NULL ORDER BY id DESC LIMIT 5`, user),
+    addExcuse: (user, task, { text, kind, line, approach }, day) => log(user, 'excuse', day, { task, text, kind, line, approach }),
+    // Every remembered excuse, newest first, with what became of its task: done, else started
+    // (worked on it), else postponed or rested. No outcome means the task is still open.
+    // tried: they began the 10 minutes after giving it.
+    history: user => all(
+      `SELECT e.task_id, t.title AS task, e.kind, e.text, e.approach, e.day::text AS day, o.type AS outcome,
+         EXISTS (SELECT 1 FROM events d WHERE d.user_id = $1 AND d.task_id = e.task_id AND d.type = 'defied' AND d.id > e.id) AS tried
+       FROM events e LEFT JOIN tasks t ON t.id = e.task_id LEFT JOIN LATERAL (
+         SELECT type FROM events n WHERE n.user_id = $1 AND n.task_id = e.task_id AND n.id > e.id
+           AND n.type IN ('done', 'started', 'postponed', 'rested')
+         ORDER BY n.type = 'done' DESC, n.type = 'started' DESC, n.id LIMIT 1) o ON true
+       WHERE e.user_id = $1 AND e.type = 'excuse' AND e.kind IS NOT NULL ORDER BY e.id DESC LIMIT 100`, user),
     sameExcuse: async (user, kind, day) => (await one(
       `SELECT count(*)::int AS n FROM events WHERE user_id = $1 AND type = 'excuse' AND kind = $2 AND day > $3::date - 7`, user, kind, day)).n,
 
@@ -122,7 +131,7 @@ export function makeStore(db) {
     deleteCase: (user, id) => one(`DELETE FROM case_files WHERE user_id = $1 AND id = $2 RETURNING category`, user, id),
     // Forget what was said about these kinds. That she begged stays, without the reason.
     forgetExcuses: (user, kinds) => all(
-      `UPDATE events SET kind = NULL, text = NULL WHERE user_id = $1 AND type = 'excuse' AND kind = ANY($2::text[])`, user, kinds),
+      `UPDATE events SET kind = NULL, text = NULL, approach = NULL WHERE user_id = $1 AND type = 'excuse' AND kind = ANY($2::text[])`, user, kinds),
 
     // Adds to today's bill, or returns nothing if that would pass the limit.
     spend: (day, rupees, limit) => one(

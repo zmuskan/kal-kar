@@ -63,9 +63,9 @@ test('excuses are remembered for a week, and one with no reason only counts as b
   await s.addExcuse(u, t.id, { text: 'thak gayi', kind: 'tired' }, D1);
   await s.addExcuse(u, t.id, {}, D1);
   assert.equal(await s.sameExcuse(u, 'tired', D1), 1);
-  assert.deepEqual((await s.excuses(u)).map(e => e.text), ['thak gayi', 'old']);
+  assert.deepEqual((await s.history(u)).map(e => e.text), ['thak gayi', 'old']);
   await s.forgetExcuses(u, ['tired']);
-  assert.deepEqual([(await s.excuses(u)).length, (await s.counts(u, D1)).begged], [0, 1]);
+  assert.deepEqual([(await s.history(u)).length, (await s.counts(u, D1)).begged], [0, 1]);
 });
 
 test('defiance counts only tasks started after she begged', async () => {

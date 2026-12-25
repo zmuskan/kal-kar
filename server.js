@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { openDb, makeStore, today, NEW_USER } from './src/store.js';
 import { live, voiceOn, LANGUAGES, Fail, listen, speak, useLedger } from './src/sarvam.js';
 import { plan, react, serious, plain, LEVEL3 } from './src/aunty.js';
+import { chooseApproach } from './src/approach.js';
 import { safety, excuseKind, lafdaOf, LAFDE } from './src/safety.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -50,6 +51,19 @@ const facts = async (c, task) => {
   return { dream: dream?.text, short: dream?.short || task.title, task: task.title, times_postponed: task.times_moved };
 };
 const kindsOf = category => (category === 'avoidance' ? LAFDE.avoidance_kinds : [category]);
+// What she may bring up: nothing when memory is off, and nothing from a muted case file.
+async function memoryOf(c, ctx) {
+  if (!ctx.memory) return { files: [], past: [] };
+  const files = await store.cases(c.user), muted = files.filter(f => f.status === 'muted').map(f => f.category);
+  return { files, past: (await store.history(c.user)).filter(p => !muted.includes(lafdaOf(p.kind).kind)) };
+}
+const ENDED = {
+  done: 'they gave this excuse, then finished the task anyway',
+  started: 'they gave this excuse, then worked on the task for 10 minutes, but did not finish it',
+  postponed: 'they gave this excuse and postponed the task',
+  tried: 'they gave this excuse, started the 10 minutes, then stopped and postponed the task',
+};
+const daysAgo = (day, now) => { const n = Math.round((Date.parse(now) - Date.parse(day)) / 864e5); return n < 1 ? 'earlier today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 const openTask = async (c, id) => {
   const t = need(await store.task(c.user, id), 'not_found');
   if (t.status !== 'planned') throw new Fail(409, 'task_closed');
@@ -57,7 +71,15 @@ const openTask = async (c, id) => {
 };
 
 const routes = {
-  'GET /api/me': async c => ({ live, voice: voiceOn, level3: LEVEL3 !== 'off', lafde: LAFDE.lafde, languages: Object.entries(LANGUAGES).filter(([, l]) => l.offered).map(([id, l]) => ({ id, name: l.name })), now: Date.now(), ...await store.me(c.user, c.day) }),
+  'GET /api/me': async c => {
+    const me = await store.me(c.user, c.day), past = me.cases.length ? await store.history(c.user) : [];
+    // What became of the tasks each pattern got in the way of.
+    for (const f of me.cases) {
+      const tasks = outcome => new Set(past.filter(p => lafdaOf(p.kind).kind === f.category && p.outcome === outcome).map(p => p.task_id)).size;
+      Object.assign(f, { done: tasks('done'), started: tasks('started'), postponed: tasks('postponed') });
+    }
+    return { live, voice: voiceOn, level3: LEVEL3 !== 'off', lafde: LAFDE.lafde, languages: Object.entries(LANGUAGES).filter(([, l]) => l.offered).map(([id, l]) => ({ id, name: l.name })), now: Date.now(), ...me };
+  },
   'PATCH /api/me': async (c, b) => {
     const has = k => b[k] !== undefined;
     if (has('language')) need(typeof b.language === 'string' && Object.hasOwn(LANGUAGES, b.language) && LANGUAGES[b.language].offered, 'bad_language');
@@ -137,13 +159,20 @@ const routes = {
     if (lafda.private && !answer) return ask(lafda);
 
     // Nothing is counted or remembered for a relationship or money unless there is a case file for it.
-    const file = ctx.memory && (await store.cases(c.user)).find(f => f.category === lafda.kind && f.status === 'active');
-    const counts = ctx.memory && kind !== 'other' && (!lafda.private || file);
+    const { files, past } = await memoryOf(c, ctx);
+    const file = files.find(f => f.category === lafda.kind && f.status === 'active');
+    const muted = category => files.some(f => f.category === category && f.status === 'muted');
+    const counts = ctx.memory && kind !== 'other' && !muted(lafda.kind) && (!lafda.private || file);
+    // How she answers is decided here, from what happened after the same excuse before.
+    const { approach, last } = chooseApproach(counts ? past.filter(p => p.kind === kind) : [], kind, ctx.level);
+    const ended = last && (last.outcome === 'postponed' && last.tried ? 'tried' : last.outcome);
     const r = await react(ctx, 'excuse', {
       ...await facts(c, task), excuse: text || answer?.text || lafda.name, kind, situation: answer?.text,
       same_excuse_this_week: counts ? await store.sameExcuse(c.user, kind, c.day) + 1 : 1,
       case_file: file ? { pattern: file.pattern, times: file.times + 1 } : undefined,
-      older_excuses: ctx.memory && !lafda.private ? (await store.excuses(c.user)).map(e => e.text) : [],
+      approach,
+      last_time: last && { outcome: last.outcome, when: daysAgo(last.day, c.day), their_task_then: last.task || undefined, they_said: last.text || undefined, what_happened: ENDED[ended] },
+      older_excuses: lafda.private ? [] : past.filter(p => p.text).slice(0, 5).map(p => p.text),
     });
     if (r.mode === 'care') return care(c);
     if (r.stop) return present(r, ctx); // illness, grief, money: not an excuse, not saved
@@ -151,14 +180,16 @@ const routes = {
     if (found.private && !answer) return ask(found); // Sarvam saw a private matter that our list missed
 
     const known = r.kind || kind;
-    const remember = ctx.memory && (!found.private || file);
-    await store.addExcuse(c.user, id, { kind: remember ? known : null, text: remember && !found.private ? text || null : null, line: r.lines[0]?.id }, c.day);
+    const remember = ctx.memory && !muted(found.kind) && (!found.private || file);
+    await store.addExcuse(c.user, id, { kind: remember ? known : null, text: remember && !found.private ? text || null : null, line: r.lines[0]?.id, approach: r.mode === 'aunty' ? r.approach : null }, c.day);
     const now = ctx.memory && await store.countCase(c.user, { category: found.kind, pattern: answer?.text || found.name, create: !found.private }, c.day);
     return {
       category: found.kind, name: found.name, action: found.action,
       count: remember && known !== 'other' ? await store.sameExcuse(c.user, known, c.day) : 0, times: now?.times || 0,
+      // Shown on screen, so that people can see what she remembers and why she changed her tune.
+      recall: r.mode === 'aunty' && last && known === kind && kind !== 'tired' ? { day: last.day, said: last.text, ended, approach: r.approach } : undefined,
       // The app may offer to remember this. It holds one of our own phrases, not their words.
-      ask_to_remember: ctx.memory && found.private && !(await store.cases(c.user)).some(f => f.category === found.kind) ? { category: found.kind, answer: answer.id } : undefined,
+      ask_to_remember: ctx.memory && found.private && !files.some(f => f.category === found.kind) ? { category: found.kind, answer: answer.id } : undefined,
       ...present(r, ctx),
     };
   },
@@ -191,11 +222,13 @@ const routes = {
     need(['done', 'started', 'postponed', 'rested'].includes(b.outcome), 'bad_outcome');
     const task = need(await store.finish(c.user, id, b.outcome, c.day), 'not_found');
     const ctx = await context(c);
+    // The excuse they just beat. It will be her proof next time.
+    const beaten = ['done', 'started'].includes(b.outcome) && !ctx.paused ? (await memoryOf(c, ctx)).past.find(p => p.task_id === id && p.kind !== 'tired') : undefined;
     if (b.outcome === 'rested') {
       return present({ mode: 'serious', fixed: true, lines: ctx.paused ? [] : plain(ctx, 'rested') }, ctx);
     }
     const r = await react(ctx, b.outcome, await facts(c, task));
-    return r.mode === 'care' ? care(c) : present(r, ctx);
+    return r.mode === 'care' ? care(c) : { ...present(r, ctx), beaten: beaten && { said: beaten.text } };
   },
   'GET /api/verdict': async c => {
     const counts = await store.counts(c.user, c.day);

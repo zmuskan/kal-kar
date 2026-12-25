@@ -64,13 +64,17 @@ const ROWDY = /\babe\b|\bdhakkan\b|\bbh(oo|u)tiya\b|अबे|ढक्कन|�
 const TU = /\b(tu|tujhe|tujhko|tera|teri|tere|tujhse)\b|(^|\s)(तू|तूने|तुझे|तुझको|तेरा|तेरी|तेरे|तुझसे)(?=\s|$|[!?।,])/i;
 const TUM = /\b(tum|tumne|tumhe|tumhein|tumko|tumhara|tumhari|tumhare|tumse)\b|(^|\s)(तुम|तुमने|तुम्हें|तुमको|तुम्हारा|तुम्हारी|तुम्हारे|तुमसे)(?=\s|$|[!?।,])/i;
 const PUSH = /(chhod|chod) do (usko|use|unko)|(usko|use|unko) (chhod|chod) do|break ?up kar|block kar|(text|message|call) kar (do|lo)|khar[ie]+d (lo|do|hi lo)|order kar (do|lo)|buy (it|now)|\bkhareed lo|(final|checkout|place) kar (do|lo)|check ?out karo/i;
+// She is 75 and never admits it. A claim to be 45 is hers alone, and only when the code allows the joke.
+const TRUE_AGE = /\b75[- ]?(saal|sal|ki|years?)|pach+hatt?ar|75 ?(साल|की)|पचहत्तर|पिचहत्तर|seventy[- ]five/i;
+const SAYS_45 = /\b45\b|paint(aa|a)lis|पैंतालीस|पैंतालिस|forty[- ]five/i;
+const USER_45 = /\b(tu|tujhe|teri|tera)\b[^.!?,]{0,15}(\b45\b|paint(aa|a)lis)/i;
 const POSTER = /you can do it|you'?ve got this|believe in yourself|never give up|follow your dreams|khud pe (vishwas|bharosa) rakh|kabhi haar mat/i;
 
 // The user's own words can end up inside a saved line, so they are checked too.
 export const sayable = text => !NEVER.some(re => re.test(text)) && !INSULT.test(text);
 
 // Why a line must not be used, or null if it is fine.
-export function badLine({ caption = '', say = '' }, { level = 1, kind, joking = true, hindi = true, devanagari = false, template = false } = {}) {
+export function badLine({ caption = '', say = '' }, { level = 1, kind, age, joking = true, hindi = true, devanagari = false, template = false } = {}) {
   const both = `${caption}\n${say}`;
   if (!caption.trim()) return 'empty';
   if (/[{}]/.test(both) && !template) return 'unfilled blank';
@@ -83,6 +87,8 @@ export function badLine({ caption = '', say = '' }, { level = 1, kind, joking = 
   // Bulbul reads Hindi in Roman letters badly.
   if (devanagari && /[\u0900-\u097f]/.test(caption)) return 'caption not in Roman letters';
   if (devanagari && joking && !/[\u0900-\u097f]/.test(say)) return 'voice not in Devanagari';
+  if (TRUE_AGE.test(both)) return 'admits her age';
+  if (USER_45.test(caption) || (age === false && SAYS_45.test(both))) return 'age joke out of place';
   if (joking && POSTER.test(both)) return 'motivational poster';
   if (lafdaOf(kind).private && PUSH.test(both)) return 'pushes a private decision';
   return null;
