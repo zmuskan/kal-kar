@@ -235,11 +235,11 @@ test('tired people and finished tasks get only checked lines, not written by Sar
   const { go, id } = await withTask();
   const before = calls.length;
   const tired = await lafda(go, id, { text: 'bahut thak gaya aaj' });
-  assert.match((await lafda(go, id, { text: 'tired again' })).lines[0].id, /^tired-/, 'and is not accused of repeating an excuse');
+  assert.match((await lafda(go, id, { text: 'tired again' })).lines[0].id, /^(b-)?tired-/, 'and is not accused of repeating an excuse');
   const done = await go('POST', `/api/tasks/${id}/finish`, { outcome: 'done' });
   assert.equal(calls.length, before);
-  assert.match(tired.lines[0].id, /^tired-/);
-  assert.match(done.lines[0].id, /^done-/);
+  assert.match(tired.lines[0].id, /^(b-)?tired-/);
+  assert.match(done.lines[0].id, /^(b-)?done-/);
   assert.deepEqual([tired.mode, tired.count, done.backup], ['aunty', 1, false]);
 });
 
@@ -483,6 +483,40 @@ test("the verdict is a saved line with the app's own numbers, and never asks Sar
   assert.match(v.lines[0].caption, new RegExp(`^${v.counts.planned} .*\\b${v.counts.done}\\b`));
 });
 
+test('no saved line comes back until every other one that fits has been said', async () => {
+  const { chooseLines } = await import('../src/aunty.js');
+  const all = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8')).lines;
+  const fits = all.filter(l => l.when === 'done' && !l.draft && (l.level || 1) <= 2 && !l.style).length;
+  assert.ok(fits >= 12, 'there are plenty of lines for finishing');
+  const go = person(), heard = [];
+  await go('PATCH', '/api/me', { level: 2 });
+  for (let i = 0; i < fits + 1; i++) {
+    const { task } = await go('POST', '/api/tasks', { title: `Task ${i}` });
+    heard.push((await go('POST', `/api/tasks/${task.id}/finish`, { outcome: 'done' })).lines[0].id);
+  }
+  assert.equal(new Set(heard.slice(0, fits)).size, fits, 'all different the first time round');
+  assert.ok(heard.slice(0, fits).includes(heard[fits]), 'then they start again');
+  const taste = { laughed: [], outdated: [], heard: {} };
+  const pick = () => chooseLines('phone', { taste, day: '2026-12-25', level: 2, language: 'hinglish' }, 1, all)[0].id;
+  const first = pick(); taste.heard[first] = 1;
+  assert.notEqual(pick(), first);
+});
+
+test('a saved line that Sarvam copies counts as said, and is not accepted twice', async () => {
+  const { go, id } = await withTask();
+  const l = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8')).lines.find(x => x.id === 'mood-h1');
+  reply = { mode: 'aunty', kind: 'mood', lines: [{ caption: l.caption, say: l.say }] };
+  const a = await lafda(go, id, { text: 'aaj mood nahi hai' });
+  assert.deepEqual([a.backup, a.lines[0].id], [false, 'mood-h1']);
+  const b = await lafda(go, id, { text: 'mood nahi ban raha' });
+  assert.notEqual(b.lines[0].id, 'mood-h1');
+});
+
+test('ordinary verbs are not mistaken for banned words', () => {
+  for (const caption of ['Roti gol ho jaati hai beta', 'Mukadma lad liya beta']) assert.equal(badLine({ caption, say: 'बेटा' }), null, caption);
+  for (const caption of ['Neechi jaati ka kaam', 'Jaati ki baat', 'Bhosdi ke', 'laude']) assert.equal(badLine({ caption, say: 'बेटा' }), 'banned word', caption);
+});
+
 test('speech becomes text, and the daily limit holds', async () => {
   const go = person();
   assert.equal((await go('POST', '/api/listen', Buffer.alloc(2000))).text, 'main thak gayi');
@@ -497,7 +531,7 @@ test('saved lines: every one keeps the rules, drafts stay hidden, and Dakhni is 
   const all = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8')).lines;
   assert.equal(new Set(all.map(l => l.id)).size, all.length);
   for (const l of all) assert.equal(badLine(l, { level: l.level, kind: l.when, joking: !l.plain, template: true }), null, l.id);
-  const taste = { laughed: [], outdated: [], recent: [] };
+  const taste = { laughed: [], outdated: [], heard: {} };
   for (const when of [...KIND_NAMES, 'plan', 'newday', 'repeat', 'repeat-done', 'repeat-started', 'repeat-postponed', 'tempt', 'done', 'started', 'postponed']) {
     const at = (level, language) => chooseLines(when, { taste, day: '2026-12-25', level, language }, 99, all);
     assert.ok(at(1, 'hinglish').length, `${when} needs a plain Hinglish line`);

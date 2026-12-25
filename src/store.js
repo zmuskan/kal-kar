@@ -164,11 +164,14 @@ export function makeStore(db) {
        RETURNING rupees`, day, rupees, limit),
 
     feedback: (user, type, { line }, day) => log(user, type, day, { line }),
+    hear: (user, lines) => all(
+      `INSERT INTO heard AS h (user_id, line_id) SELECT u.id, l FROM users u, unnest($2::text[]) l WHERE u.id = $1
+       ON CONFLICT (user_id, line_id) DO UPDATE SET times = h.times + 1`, user, lines),
     async taste(user) {
       const rows = await all(
-        `SELECT type, line_id FROM events WHERE user_id = $1 AND line_id IS NOT NULL AND type IN ('laughed', 'outdated', 'excuse') ORDER BY id DESC LIMIT 200`, user);
+        `SELECT type, line_id FROM events WHERE user_id = $1 AND line_id IS NOT NULL AND type IN ('laughed', 'outdated') ORDER BY id DESC LIMIT 200`, user);
       const ids = type => rows.filter(r => r.type === type).map(r => r.line_id);
-      return { laughed: ids('laughed'), outdated: ids('outdated'), recent: ids('excuse').slice(0, 5) };
+      return { laughed: ids('laughed'), outdated: ids('outdated'), heard: Object.fromEntries((await all('SELECT line_id, times FROM heard WHERE user_id = $1', user)).map(r => [r.line_id, r.times])) };
     },
 
     async counts(user, day) {

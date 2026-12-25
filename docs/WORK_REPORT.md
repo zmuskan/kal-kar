@@ -9,7 +9,8 @@ Nothing has been deployed.
 - **Together, with live Sarvam:** both language modes, all three levels, Shalini's voice, memory changing her approach, the 10-minute challenge with a pause, the verdict and the Care screen were run through the real server.
 - **Deploy file:** it skipped installing packages, so it would have failed. Fixed, and it now sets up its own database. A clean install with a real Postgres database works. Render itself is untested.
 - **Before launch:** a first excuse is no longer called a repeat, and the verdict uses the app's own numbers. About 60 more text calls, about ₹0.80.
-- **Tests:** `npm test` 52 of 52.
+- **More lines:** 144 new saved lines, plus 22 hidden drafts, and none repeats until the set for that moment is used up.
+- **Tests:** `npm test` 55 of 55.
 - **Sarvam use:** about 460 text calls and 4 voice calls, about ₹7 at list prices. The run needed more than 192 calls because a refused line is asked for again, and because one recheck was cut off by mistake and repeated. Sarvam also turned away 92 requests for coming too fast, which are not counted.
 - **Demo evidence:** [the screens](images/screens.webp).
 

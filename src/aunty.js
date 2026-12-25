@@ -67,11 +67,12 @@ const speech = language => SPEECH[language] || `LANGUAGE: ${LANGUAGES[language].
 const system = (ctx, now, approach) => [AUNTY, LEVELS[ctx.level], speech(ctx.language), `NOW: ${now}`, APPROACHES[approach], AGE[ctx.age ?? false], 'Write every "caption" in Roman letters (a to z) only, even when the saved lines or the data hold Devanagari.'].filter(Boolean).join('\n\n');
 
 // Pick library lines for this moment: not stale, not one this person called
-// outdated, not one they just heard. Their own lines and past favourites first.
+// outdated. A line comes back only when every other one that fits has been said as often.
+// Among those, muskan's own lines and this person's favourites go first.
 export function chooseLines(when, { taste, day, level = 1, language, approach }, n, library = LIBRARY) {
   const fits = library.filter(l => l.when === when && !l.draft && !taste.outdated.includes(l.id) &&
     (!l.fresh_until || l.fresh_until >= day) && (l.level || 1) <= level && (!l.style || l.style === language));
-  const score = l => (l.mine ? 2 : 0) + (l.level || 1) * 2 + (l.style ? 1 : 0) + (approach && l.approach === approach ? 5 : 0) + (taste.laughed.includes(l.id) ? 1 : 0) - (taste.recent.includes(l.id) ? 4 : 0) + Math.random();
+  const score = l => (l.mine ? 2 : 0) + (l.level || 1) * 2 + (l.style ? 1 : 0) + (approach && l.approach === approach ? 5 : 0) + (taste.laughed.includes(l.id) ? 1 : 0) - (taste.heard[l.id] || 0) * 100 + Math.random();
   return fits.map(l => [score(l), l]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
 }
 const examples = (picks, vars) => picks.length
@@ -84,15 +85,20 @@ const saved = (picks, vars) => picks.map(l => ({ caption: fill(l.caption, vars),
 
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const HINDI = ['hinglish', 'dakhni', 'english'];
+// Sarvam sometimes hands back a saved line word for word without saying so.
+const bare = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const BARE = new Map(LIBRARY.map(l => [bare(l.caption), l.id]));
+const copied = caption => BARE.get(bare(caption)) || null;
 // Reads the lines out of a reply, or returns nothing if one of them must not be used.
 // strict: the caption must be in Roman letters and the voice script in Devanagari. A second
 // reply is let off that: it can still be read, only less well.
 function lines(o, n, ctx, kind, strict = false, past = false) {
   if (!Array.isArray(o.lines) || o.lines.length < n) return;
-  const out = o.lines.slice(0, n).map(l => ({ caption: tidy(str(l?.caption, 300)), say: tidy(str(l?.say, 300)) || tidy(str(l?.caption, 300)), id: null }));
+  const out = o.lines.slice(0, n).map(l => ({ caption: tidy(str(l?.caption, 300)), say: tidy(str(l?.say, 300)) || tidy(str(l?.caption, 300)) })).map(l => ({ ...l, id: copied(l.caption) }));
   for (const l of out) {
     const why = badLine(l, { level: ctx.level, age: ctx.age, kind, past, joking: o.mode !== 'serious', hindi: HINDI.includes(ctx.language), devanagari: strict && HINDI.includes(ctx.language) && ctx.language !== 'english' });
     if (why) { console.error('refused a line:', why); return; }
+    if (ctx.taste.heard[l.id]) { console.error('refused a line: said before'); return; }
   }
   return out;
 }
@@ -172,7 +178,7 @@ export async function react(ctx, moment, data) {
   const honest = l => moment !== 'excuse' || again || !recallsPast(`${l.caption} ${l.say || ''}`);
   const choose = (w, c, k) => chooseLines(w, c, k, LIBRARY.filter(honest));
   let picks = choose(when, { ...ctx, approach: data.approach }, 4);
-  if (ctx.level === 3 && moment === 'excuse' && !recalled) picks = [...choose(lafdaOf(data.kind).kind, ctx, 2).filter(l => l.level === 3 && !picks.includes(l)), ...picks].slice(0, 4);
+  if (ctx.level === 3 && moment === 'excuse' && !recalled) picks = [...choose(lafdaOf(data.kind).kind, ctx, 2).filter(l => l.level === 3 && !picks.includes(l)), ...picks].sort((a, b) => (ctx.taste.heard[a.id] || 0) - (ctx.taste.heard[b.id] || 0)).slice(0, 4);
   if (!picks.length) picks = choose('other', ctx, 4);
   const fallback = reason => ({ mode: 'aunty', kind: data.kind, lines: saved(picks.slice(0, n), vars), approach: picks[0]?.approach, backup: true, reason });
   // Sarvam kept pushing tired people, and belittled or restarted finished tasks (4 of 4 real

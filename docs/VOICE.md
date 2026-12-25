@@ -36,6 +36,18 @@ muskan picked the Shalini reading of the Hindi line. All are Bulbul v4 Flash.
 
 Pitch is only a measurement. It does not say whether a voice sounds right. Sarvam's catalogue labels voices by use, and we found none labelled elderly.
 
+## Livelier audition: ready, not generated
+
+muskan asked for the same Shalini, a little more cartoonish, in a broken mix of Hindi and Dakhni. This waits for a yes. Three lines, one take each, about 230 characters, about ₹1 by our cautious estimate. `DELIVERY` in the code stays as it is until muskan has heard them.
+
+| Level | Line | Settings to try (now) |
+| --- | --- | --- |
+| Sanskaari | हौ बेटा, mood नहीं है... तो बैठना काइकू? थोड़ा सा कर ले, फिर मेरेकू बता! | pitch 0 (-0.15), pace 0.96 (0.92), temperature 0.85 (0.6) |
+| Taana | अरे! Phone देखना नक्को, काम देखना! लोगाँ आगे निकल गए, और तेरेकू अभी भी reels? | pitch 0 (-0.15), pace 1.06 (1), temperature 0.95 (0.8) |
+| Besharam | ओ महान आत्मा! इतनी बाताँ काइकू? नौटंकी बंद, काम शुरू! | pitch 0.05 (-0.15), pace 1.12 (1.08), temperature 1 (0.95) |
+
+Sarvam warns that a high temperature can add glitches. The Dakhni words are the documented ones in [DAKHNI_STYLE_GUIDE.md](DAKHNI_STYLE_GUIDE.md), but no native speaker has checked these sentences.
+
 ## Cloning: not planned
 
 Kept for reference, in case the chosen voice does not work out.

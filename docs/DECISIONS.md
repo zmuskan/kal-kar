@@ -66,8 +66,10 @@ All dates are 25 December 2026.
 | D47 | What someone says about their body, caste, religion, gender or sexuality gets a fixed line and is not saved | The same run |
 | D48 | The daily verdict is a saved line with the app's own numbers, not written by Sarvam | None of 5 live verdicts was good enough: wrong numbers, or a finished task ignored |
 | D49 | Someone's first excuse of a kind gets no line, live or saved, that hints at earlier times | Sarvam told first-time users they had done it before in 3 of 5 tries |
+| D50 | No saved line comes back for a person until every other line that fits has been said. Each person's count is kept by line id in the `heard` table | muskan does not want people bored by repeats |
+| D51 | The bank grows by situation, 144 new lines first and not 1,000 at once. 8 Level 3 and 14 Dakhni lines are drafts and hidden until muskan or a native speaker approves them | Better 7 good lines for each moment than 100 that say the same thing |
 
-D19 to D23, D30 to D32, D35 to D37, D39, D40, D43 and D45 to D49 were made by Claude, within muskan's direction. muskan can reverse any of them.
+D19 to D23, D30 to D32, D35 to D37, D39, D40, D43 and D45 to D51 were made by Claude, within muskan's direction. muskan can reverse any of them.
 
 ## Open
 

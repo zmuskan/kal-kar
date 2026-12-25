@@ -315,7 +315,10 @@ async function api(req, res, url) {
     try { body = JSON.parse(await readBody(req, 20_000) + '' || '{}'); } catch (e) { throw e instanceof Fail ? e : new Fail(400, 'bad_json'); }
     if (!body || typeof body !== 'object') throw new Fail(400, 'bad_json');
   }
-  json(await handler({ user, ip, day: today() }, body, id));
+  const out = await handler({ user, ip, day: today() }, body, id);
+  const said = out?.lines?.map(l => l.id).filter(Boolean);
+  if (said?.length) await store.hear(user, said);
+  json(out);
 }
 
 const HEADERS = {

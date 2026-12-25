@@ -53,11 +53,11 @@ export const lafdaOf = kind => LAFDE.lafde.find(l => l.kind === kind) || LAFDE.l
 // --- Checking what Aunty is about to say ------------------------------------------
 // The words below are here so that they can be refused, at every level.
 const NEVER = [
-  /b(eh|h)en ?ch|madar ?ch|mader ?ch|\b(bc|mc|bkl|mkc)\b|chut(iya|iye|iyap|\b)|ga+nd(u|oo|\b)|\bl[ao]u?[wn]?d[ae]?\b|bhos|jhaa?t\b|\brand[iy]|raand|haraam|harami|fuck|bitch|slut|whore|asshole|\bdick\b|pussy|\bsex(y|ual)?\b|nude|\bporn/i,
+  /b(eh|h)en ?ch|madar ?ch|mader ?ch|\b(bc|mc|bkl|mkc)\b|chut(iya|iye|iyap|\b)|ga+nd(u|oo|\b)|\blund\b|\bl(au|aw|ow?)d[aeu]\b|\blaund[aei]\b|bhos|jhaa?t\b|\brand[iy]|raand|haraam|harami|fuck|bitch|slut|whore|asshole|\bdick\b|pussy|\bsex(y|ual)?\b|nude|\bporn/i,
   /बहनचो|भेनचो|मादरचो|चूत|गांड|गाँड|लंड|लौड|भोस|रंडी|रांड|हराम|झाट/,
   /chamaa?r\b|bhangi|\bkanjar\b|hijra|chh?akk?a\b|\bkatw[ae]|\bmulla\b|retard|\bpagal ?khana|चमार|भंगी|हिजड़|छक्क/i,
   /\bmot[aeiouy]\b|\bfat\b|\bugly\b|badsoorat|\bkaal[aiu] (rang|chehra|kalut)|\bgor[aiu] rang|\bweight\b|\bvajan\b|\bmotap|मोट[ाीेू](?=\s|$|[!?।,])|बदसूरत/i,
-  /\b(jaat|jaati|jati|caste|dalit|brahmin|muslim|hindu|christian|sikh|gay|lesbian|homo|trans)\b|(rang|skin) (kaal|gor|saaf|dark|fair)|kaal[ae] rang|chhot[aei] (soch|dimaag|dimag|log)\b|जाति|जात(?=\s)|दलित|मुसलमान|काल[ाे] रंग|रंग काला|छोट[ाी] (सोच|दिमाग़?)/i,
+  /\bjaa?ti (ka|ki|ke|se|wal)|(chhoti|neechi|oonchi) jaa?ti\b|\b(jaat|caste|dalit|brahmin|muslim|hindu|christian|sikh|gay|lesbian|homo|trans)\b|(rang|skin) (kaal|gor|saaf|dark|fair)|kaal[ae] rang|chhot[aei] (soch|dimaag|dimag|log)\b|जाति|जात(?=\s)|दलित|मुसलमान|काल[ाे] रंग|रंग काला|छोट[ाी] (सोच|दिमाग़?)/i,
   /\bmaar (daal|do|dun|doon)|\bmar ja|\bkill\b|\bsuicide|zehar|मर जा|मार डाल|ज़हर/i,
 ];
 // Insults and swearing aimed at a person, and "bhutiya" used on a person, where it

@@ -90,5 +90,14 @@ CREATE TABLE IF NOT EXISTS plans (
   UNIQUE (user_id, category)
 );
 
+-- How often each saved line has been said to someone, so that nothing comes back
+-- until everything else that fits has been used. Only our own line ids.
+CREATE TABLE IF NOT EXISTS heard (
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  line_id text NOT NULL,
+  times int NOT NULL DEFAULT 1,
+  PRIMARY KEY (user_id, line_id)
+);
+
 -- Estimated rupees spent on Sarvam each day, so a restart does not reset the limit.
 CREATE TABLE IF NOT EXISTS api_spend (day date PRIMARY KEY, rupees float8 NOT NULL);
