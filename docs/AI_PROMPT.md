@@ -53,7 +53,7 @@ Before any joke is shown, a separate short prompt (`SORT` in `src/aunty.js`) sor
 | Challenge | 3 teases and dares that keep them going |
 | Started, postponed | 1 line |
 | Done, and any excuse about being tired | no Sarvam call: a saved line. See [SAFETY_RULES.md](SAFETY_RULES.md) |
-| Verdict | 1 line, using only the counts it is given |
+| Verdict | no Sarvam call: a saved line chosen by what kind of day it was, with the app's own counts |
 
 ## Reply shape
 

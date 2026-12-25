@@ -455,6 +455,34 @@ test('she does not make up a past, or joke about caste, skin or minds', () => {
   for (const caption of ['Tu chhoti jaat ka nahi, chhoti soch ka hai', 'Rang kaala hone se camera darr jata hai', 'Chhota dimaag dikh raha hai']) assert.equal(why(caption, true), 'banned word', caption);
 });
 
+test('a first-time user is never told they have done this before, by Sarvam or by a saved line', async () => {
+  const { go, id } = await withTask();
+  for (const caption of ['Har baar yahi, beta', 'Kal bhi yahi bola tha', 'Phir wahi purana bahana', 'Roz roz ka natak hai', 'Teen baar sun chuki hoon', 'Again beta?', 'Jab tu 18 saal ki thi tab se yahi chal raha hai', 'Tu din bhar chhat pe baith ke gupshup maar raha tha'])
+    assert.equal(badLine({ caption, say: 'बेटा' }, { past: false }), 'makes up a past', caption);
+  for (const caption of ['Ek baar khol ke dekh le', 'Kal subah pehli cheez yahi', 'Das minute kar, phir so ja'])
+    assert.equal(badLine({ caption, say: 'बेटा' }, { past: false }), null, caption);
+  assert.equal(badLine({ caption: 'Pichle hafte bhi yahi', say: 'बेटा' }, { past: { today: true, count: 2 } }), 'makes up a past');
+  assert.equal(badLine({ caption: 'Teen baar ho gaya', say: 'बेटा' }, { past: { count: 2 } }), 'gets the count wrong');
+  assert.equal(badLine({ caption: 'Pichli baar bhi yahi', say: 'बेटा' }, { past: { today: true, count: 2 } }), null);
+  reply = { mode: 'aunty', kind: 'later', lines: [{ caption: 'Har baar kal, beta', say: 'हर बार कल, बेटा' }] };
+  const r = await lafda(go, id, { text: 'Kal se pakka karungi' });
+  assert.equal(r.backup, true);
+  assert.doesNotMatch(r.lines[0].caption, /har baar/i);
+});
+
+test("the verdict is a saved line with the app's own numbers, and never asks Sarvam", async () => {
+  const { verdictOf } = await import('../src/aunty.js');
+  const day = (planned, done, postponed, rested, open) => verdictOf({ planned, done, postponed, rested, open });
+  assert.deepEqual([day(2, 2, 0, 0, 0), day(3, 1, 1, 0, 1), day(2, 0, 1, 0, 1), day(1, 0, 0, 0, 1), day(1, 0, 0, 1, 0)], ['verdict-all', 'verdict-some', 'verdict-none', 'verdict-open', 'verdict-rested']);
+  const { go, id } = await withTask();
+  await go('POST', '/api/tasks', { title: 'Read one page' });
+  await go('POST', `/api/tasks/${id}/finish`, { outcome: 'done' });
+  const before = calls.length, v = await go('GET', '/api/verdict');
+  assert.equal(calls.length, before);
+  assert.equal(v.backup, false);
+  assert.match(v.lines[0].caption, new RegExp(`^${v.counts.planned} .*\\b${v.counts.done}\\b`));
+});
+
 test('speech becomes text, and the daily limit holds', async () => {
   const go = person();
   assert.equal((await go('POST', '/api/listen', Buffer.alloc(2000))).text, 'main thak gayi');

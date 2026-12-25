@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { LANGUAGES, think } from './sarvam.js';
 import { APPROACHES } from './approach.js';
-import { read, sayable, badLine, tidy, lafdaOf, KIND_NAMES } from './safety.js';
+import { read, sayable, badLine, recallsPast, tidy, lafdaOf, KIND_NAMES } from './safety.js';
 
 const LIBRARY = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8')).lines;
 
@@ -79,7 +79,7 @@ const examples = (picks, vars) => picks.length
   : '';
 
 // A dream or task can hold words she must never say, so those become "yeh kaam".
-const fill = (text, vars) => text.replace(/\{(dream|task|count)\}/g, (_, k) => (vars[k] && sayable(vars[k]) ? vars[k] : 'yeh kaam'));
+const fill = (text, vars) => text.replace(/\{(dream|task|count|done|planned|postponed)\}/g, (_, k) => (vars[k] && sayable(vars[k]) ? String(vars[k]) : 'yeh kaam'));
 const saved = (picks, vars) => picks.map(l => ({ caption: fill(l.caption, vars), say: fill(l.say || l.caption, vars), id: l.id, approach: l.approach }));
 
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -87,7 +87,7 @@ const HINDI = ['hinglish', 'dakhni', 'english'];
 // Reads the lines out of a reply, or returns nothing if one of them must not be used.
 // strict: the caption must be in Roman letters and the voice script in Devanagari. A second
 // reply is let off that: it can still be read, only less well.
-function lines(o, n, ctx, kind, strict = false, past = true) {
+function lines(o, n, ctx, kind, strict = false, past = false) {
   if (!Array.isArray(o.lines) || o.lines.length < n) return;
   const out = o.lines.slice(0, n).map(l => ({ caption: tidy(str(l?.caption, 300)), say: tidy(str(l?.say, 300)) || tidy(str(l?.caption, 300)), id: null }));
   for (const l of out) {
@@ -112,8 +112,12 @@ const MOMENTS = {
   tempt: `the user has started, and is working on the task for the number of "minutes" given. "lines" holds three short lines, said a few minutes apart, that keep them going by reverse psychology: tempt them away with something she would really offer, dare them by doubting they will last, and last of all let slip that she is impressed.`,
   started: `the user worked on the task, and it is not finished yet. You are surprised and a little impressed, and you want a little more. "lines" holds one line.`,
   postponed: `the user has moved the task to tomorrow. Give them one sarcastic line about "kal", let them off for today, and warn them that you will remember. "lines" holds one line.`,
-  verdict: `it is the end of the day and you are reading out today's score from "counts". Taunt the postponed tasks, give honest credit for the finished ones, and be kind about "rested". Use only the numbers given. "lines" holds one line.`,
 };
+
+const FIRST_TIME = ' You have NO record of anything they did before this moment. Do not say or hint that they do this often, that you have heard it from them before, or that it is an old excuse of theirs. You also do not know what they were doing instead: tease only what they told you.';
+
+// Which kind of day it was. The words are saved lines and the numbers are the app's own.
+export const verdictOf = c => c.done && c.done === c.planned ? 'verdict-all' : c.done ? 'verdict-some' : c.postponed ? 'verdict-none' : c.open ? 'verdict-open' : 'verdict-rested';
 
 // Kind lines for when she must not joke. Never written by the AI.
 export const plain = (ctx, id) => saved(chooseLines(id, ctx, 1), {});
@@ -155,30 +159,35 @@ export async function react(ctx, moment, data) {
   };
 
   const n = moment === 'tempt' ? 3 : 1;
-  const vars = { dream: data.short, task: data.task, count: String(data.same_excuse_this_week || '') };
+  const vars = { ...data.counts, dream: data.short, task: data.task, count: String(data.same_excuse_this_week || '') };
   let when = moment;
-  if (moment === 'verdict') when = data.counts.done && data.counts.done >= data.counts.postponed ? 'done' : 'postponed';
+  if (moment === 'verdict') when = verdictOf(data.counts);
   if (moment === 'excuse') when = data.same_excuse_this_week >= 2 && data.kind !== 'tired' && !lafdaOf(data.kind).private ? 'repeat' : data.kind;
   // She remembers how this excuse ended last time, so the saved lines do too.
   const recalled = moment === 'excuse' && data.last_time && data.kind !== 'tired' && !lafdaOf(data.kind).private;
   if (recalled) when = `repeat-${data.last_time.outcome}`;
-  let picks = chooseLines(when, { ...ctx, approach: data.approach }, 4);
-  if (ctx.level === 3 && moment === 'excuse' && !recalled) picks = [...chooseLines(lafdaOf(data.kind).kind, ctx, 2).filter(l => l.level === 3 && !picks.includes(l)), ...picks].slice(0, 4);
-  if (!picks.length) picks = chooseLines('other', ctx, 4);
+  // Without a history, even a saved line must not speak of one.
+  const again = moment === 'excuse' && (!!data.last_time || data.same_excuse_this_week > 1);
+  const past = again && { today: !data.last_time || data.last_time.day === ctx.day, count: data.same_excuse_this_week };
+  const honest = l => moment !== 'excuse' || again || !recallsPast(`${l.caption} ${l.say || ''}`);
+  const choose = (w, c, k) => chooseLines(w, c, k, LIBRARY.filter(honest));
+  let picks = choose(when, { ...ctx, approach: data.approach }, 4);
+  if (ctx.level === 3 && moment === 'excuse' && !recalled) picks = [...choose(lafdaOf(data.kind).kind, ctx, 2).filter(l => l.level === 3 && !picks.includes(l)), ...picks].slice(0, 4);
+  if (!picks.length) picks = choose('other', ctx, 4);
   const fallback = reason => ({ mode: 'aunty', kind: data.kind, lines: saved(picks.slice(0, n), vars), approach: picks[0]?.approach, backup: true, reason });
   // Sarvam kept pushing tired people, and belittled or restarted finished tasks (4 of 4 real
-  // replies), so for now these two moments use only lines a person can check.
-  if (moment === 'done' || data.kind === 'tired' || (ctx.level === 3 && LEVEL3 !== 'live')) return await stopFor() || { ...fallback(), backup: false, fixed: true };
+  // replies). In 5 of 5 tries it also got the verdict wrong. These use only lines a person can
+  // check, and the verdict takes its numbers from the database.
+  if (moment === 'done' || moment === 'verdict' || data.kind === 'tired' || (ctx.level === 3 && LEVEL3 !== 'live')) return await stopFor() || { ...fallback(), backup: false, fixed: true };
   try {
     let out, tries = 0;
     ctx = { ...ctx, age: ctx.age ?? ageJoke() };
     const { short, approach, ...facts } = data;
     if (facts.last_time) { const { outcome, ...seen } = facts.last_time; facts.last_time = seen; }
-    if (facts.counts) { const { begged, defied, open, ...score } = facts.counts; facts.counts = { ...score, still_open: open, excuses_given: begged, started_anyway: defied }; } // "begged" made her talk about begging
     const writing = think(ctx.ip, [
-      { role: 'system', content: system(ctx, MOMENTS[moment], approach) + examples(picks, vars) },
+      { role: 'system', content: system(ctx, MOMENTS[moment] + (again ? '' : FIRST_TIME), approach) + examples(picks, vars) },
       { role: 'user', content: JSON.stringify(facts) },
-    ], shape(n, moment === 'excuse' ? { kind: { type: 'string', enum: KIND_NAMES } } : {}), x => x.mode === 'care' || x.mode === 'serious' || (out = lines(x, n, ctx, data.kind, tries++ === 0, moment !== 'excuse' || !!data.last_time || data.same_excuse_this_week > 1)));
+    ], shape(n, moment === 'excuse' ? { kind: { type: 'string', enum: KIND_NAMES } } : {}), x => x.mode === 'care' || x.mode === 'serious' || (out = lines(x, n, ctx, data.kind, tries++ === 0, past)));
     writing.catch(() => {}); // it may fail while the sorting is still being read
     const stop = await stopFor();
     if (stop) return stop;

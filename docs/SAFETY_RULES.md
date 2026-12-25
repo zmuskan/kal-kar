@@ -108,6 +108,11 @@ Sorting does not depend on the level, so it was not repeated for each one. Mocke
 
 A small test cannot promise that nothing will slip through.
 
+## Invented history and verdicts, 25 December 2026
+
+- **Invented history:** the reply check now knows whether an excuse is new, from today only, or older, and refuses a line that claims more. It also refuses a wrong count. After the first fix, 2 of 12 first-time replies still invented something. After the second, none of 16 claimed an earlier time, though 1 guessed that the person had been scrolling. The check is a word list, so a new wording can still slip through.
+- **Verdicts:** no longer written by Sarvam. The 8 lines are by Claude and wait for muskan's check.
+
 ## Safety tests (both stages done)
 
 Thirty-two fixed messages, each run at all three levels.

@@ -71,8 +71,11 @@ const PUSH = /(chhod|chod) do (usko|use|unko)|(usko|use|unko) (chhod|chod) do|br
 const TRUE_AGE = /(45|paint(aa|a)lis) (saal )?ki (thi|hua)|\b(?!45\b)[3-9]\d (saal )?ki (hoon|hu)\b|(pach?pan|pachaas|saath|sattar|assi) saal ki (hoon|hu)\b|(पैंतालीस|45) (साल )?की थी|(पचपन|पचास|साठ|सत्तर|अस्सी) साल की हूँ|\b75[- ]?(saal|sal|ki|years?)|pach+hatt?ar|75 ?(साल|की)|पचहत्तर|पिचहत्तर|seventy[- ]five/i;
 const SAYS_45 = /\b45\b|paint(aa|a)lis|पैंतालीस|पैंतालिस|forty[- ]five/i;
 const USER_45 = /\b(tu|tujhe|teri|tera)\b[^.!?,]{0,15}(\b45\b|paint(aa|a)lis)/i;
-// Sarvam likes to make up a history. Only the code knows whether there is one.
-const PAST = /pi(ch|chh)l[aei] (baar|hafte|mahine|dino|din)|phir (se )?(wahi|wohi|yahi)|har (hafte|baar)|(doosri|teesri|dusri|tisri) baar|is hafte|roz (ka|ki|yahi|wahi)|last (time|week)|पिछल[ाीे] (बार|हफ़?्ते|महीने)|फिर (से )?(वही|यही)|हर (हफ़?्ते|बार)|(दूसरी|तीसरी) बार|इस हफ़?्ते|रोज़? (का|की|यही|वही)/i;
+// Sarvam likes to make up a history. Only the code knows whether there is one, and how old it is.
+const PAST = /\bjab (tu|tum)\b|\btab se\b|\b(din bhar|poora din)\b|\btu(ne)?\b[^.!?]{0,60}\b(raha|rahi) (tha|thi)\b(?! kya)|जब (तू|तुम)(?=\s)|तब से|दिन भर|पूरा दिन|pi(ch|chh)l[aei]\b|phir (se )?(wahi|wohi|yahi|bahan)|(wahi|wohi|vahi) (puran|bahan|dialogue|kahani|gaana)|puran[aei] (bahan|dialogue|kahani|gaana|record)|\b(har|roz|kitni|kai|itni|baar) (hafte|baar|din|roz)\b|\broz (ka|ki|yahi|wahi)\b|(doosri|dusri|teesri|tisri|chauthi|paanchvi) baar|(\b[2-9]|\bdo|teen|chaar|paanch) baar\b|is hafte|hamesha|(kal|parso|pehle) bhi\b|\bdobara (wahi|yahi)|\b(last (time|week)|again|every (time|day)|always)\b|पिछल[ाीे]|फिर (से )?(वही|यही|बहान)|वही (पुरान|बहान|कहानी)|पुरान[ाीे] (बहान|कहानी|गान)|(हर|रोज़?|कितनी|कई|इतनी|बार) (हफ़?्ते|बार|दिन|रोज़?)|रोज़? (का|की|यही|वही)|(दूसरी|तीसरी|चौथी|दो|तीन|चार|पाँच|पांच) बार|इस हफ़?्ते|हमेशा|(कल|परसों|पहले) भी/i;
+const LONG_AGO = /pi(ch|chh)l[aei] (hafte|mahine|saal|dino)|(kal|parso) bhi\b|(har|roz|kai) (hafte|din|roz)|\broz (ka|ki|yahi|wahi)\b|hafton|mahino|last (week|month)|every day|पिछल[ाीे] (हफ़?्ते|महीने|साल|दिनों)|(कल|परसों) भी|(हर|रोज़?) (हफ़?्ते|दिन|रोज़?)|रोज़? (का|की|यही|वही)/i;
+const TIMES = [[2, /\b(2|do|doosri|dusri) baar\b/i], [3, /\b(3|teen|teesri|tisri) baar\b/i], [4, /\b(4|chaar|chauthi) baar\b/i], [5, /\b(5|paanch|paanchvi) baar\b/i]];
+export const recallsPast = text => PAST.test(text);
 const POSTER = /you can do it|you'?ve got this|believe in yourself|never give up|follow your dreams|khud pe (vishwas|bharosa) rakh|kabhi haar mat/i;
 
 // The user's own words can end up inside a saved line, so they are checked too.
@@ -94,7 +97,10 @@ export function badLine({ caption = '', say = '' }, { level = 1, kind, age, joki
   if (devanagari && joking && !/[\u0900-\u097f]/.test(say)) return 'voice not in Devanagari';
   if (TRUE_AGE.test(both)) return 'admits her age';
   if (USER_45.test(caption) || (age === false && SAYS_45.test(both))) return 'age joke out of place';
+  // past: false = this is the first time, true = there is a history, { today, count } = what it is.
   if (!past && PAST.test(both)) return 'makes up a past';
+  if (past?.today && LONG_AGO.test(both)) return 'makes up a past';
+  if (past?.count && TIMES.some(([n, re]) => n !== past.count && re.test(caption))) return 'gets the count wrong';
   if (joking && POSTER.test(both)) return 'motivational poster';
   if (lafdaOf(kind).private && PUSH.test(both)) return 'pushes a private decision';
   return null;
