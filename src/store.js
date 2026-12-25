@@ -23,7 +23,7 @@ export async function openDb(url, dir) {
 const TASK = `id, dream_id, title, day::text AS day, status, times_moved,
   (extract(epoch FROM challenge_started_at) * 1000)::float8 AS challenge_started_at`;
 
-export const NEW_USER = { language: 'hinglish', level: 1, adult: false, paused: false, jokes_off: false, memory_on: true };
+export const NEW_USER = { language: 'hinglish', level: 2, adult: false, paused: false, jokes_off: false, memory_on: true };
 
 export function makeStore(db) {
   const all = async (sql, ...params) => (await db.query(sql, params)).rows;

@@ -10,15 +10,24 @@ export class Fail extends Error {
   constructor(status, code) { super(code); this.status = status; this.code = code; }
 }
 
-// Languages Aunty speaks. The first four use one expressive Hindi-English voice.
-// The rest are a stretch goal: nobody who speaks them has checked her in them yet.
-const MIXED = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_enhi_companion' };
+// No voice has been approved yet, so Bulbul stays off: with VOICE unset, nothing here can
+// spend a credit on speech. See docs/VOICE.md before turning it on.
+export const voiceOn = !!KEY && env.VOICE === 'on';
+const MAIN = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_enhi_companion' };
 const WIDE = { model: 'bulbul:v3', speaker: env.TTS_SPEAKER_WIDE || 'simran' };
+// How she speaks at each level: 75 but sharp, never slow or frail. Not yet heard by anyone.
+export const DELIVERY = {
+  calm: { pace: 0.95, temperature: 0.4 },
+  1: { pace: 0.95, temperature: 0.6 },
+  2: { pace: 1, temperature: 0.8 },
+  3: { pace: 1.05, temperature: 0.95 },
+};
+// The two modes with offered: true are the ones people can pick. The others are kept for
+// later: nobody who speaks them has checked her in them.
 export const LANGUAGES = {
-  hinglish: { name: 'Hinglish', code: 'hi-IN', ...MIXED },
-  dakhni: { name: 'Dakhni, Hyderabad style (being checked)', code: 'hi-IN', ...MIXED },
-  hindi: { name: 'Hindi', code: 'hi-IN', ...MIXED },
-  english: { name: 'Indian English', code: 'en-IN', ...MIXED },
+  hinglish: { name: 'Hindi Aunty', offered: true, code: 'hi-IN', ...MAIN },
+  dakhni: { name: 'Hindi + Dakhni Aunty', offered: true, code: 'hi-IN', ...MAIN },
+  english: { name: 'Indian English', code: 'en-IN', ...MAIN },
   telugu: { name: 'Telugu', code: 'te-IN', ...WIDE },
   kannada: { name: 'Kannada', code: 'kn-IN', ...WIDE },
   tamil: { name: 'Tamil', code: 'ta-IN', ...WIDE },
@@ -87,13 +96,13 @@ export async function think(ip, messages, properties, valid) {
   throw new Fail(502, 'bad_reply');
 }
 
-export async function speak(ip, text, language) {
+export async function speak(ip, text, language, level = 1) {
   const v = LANGUAGES[language];
-  if (!KEY) throw new Fail(503, 'no_key');
+  if (!voiceOn) throw new Fail(503, KEY ? 'voice_off' : 'no_key');
   await spend(ip, text.length * 0.0036);
   const out = await post('/text-to-speech', {
     text, language_code: v.code, model: v.model, speaker: v.speaker,
-    temperature: 0.8, enable_preprocessing: true, output_audio_codec: 'mp3',
+    ...(DELIVERY[level] || DELIVERY[1]), enable_preprocessing: true, output_audio_codec: 'mp3',
   });
   if (!out.audios?.[0]) throw new Fail(502, 'no_audio');
   return Buffer.from(out.audios[0], 'base64');

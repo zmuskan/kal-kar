@@ -1,3 +1,4 @@
+// PAUSED: do not run this until muskan approves a voice (docs/VOICE.md). It refuses unless VOICE=on.
 // Real voice check through the app's own code: Bulbul speaks saved lines, then
 // Saaras writes down what it heard. Two Sarvam calls for each line.
 // node scripts/check-voice.js <folder for the MP3s> <line id> [<line id> ...]

@@ -115,5 +115,5 @@ test('an older database keeps its data when the new columns arrive', async () =>
   await db.exec(schema);
   await db.exec(schema);
   const me = await s.me(u, D1);
-  assert.deepEqual([me.dreams.length, me.level, me.memory_on], [1, 1, true]);
+  assert.deepEqual([me.dreams.length, me.level, me.memory_on], [1, 2, true]);
 });

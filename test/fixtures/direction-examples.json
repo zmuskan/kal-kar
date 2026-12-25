@@ -1,0 +1,17 @@
+{
+  "about": "muskan's own examples from the direction update of 25 December 2026. They show tone and are never loaded by the app. Our reply check must accept them at their level.",
+  "examples": [
+    { "level": 1, "user": "Kal se padhungi.", "aunty": "Haan beta, kal se toh duniya badalne wali hai. Bas ek baar aaj bhi kitaab khol ke dekh le." },
+    { "level": 1, "user": "Aaj mood nahi hai.", "aunty": "Mood ka intezaar karte karte degree bhi buddhi ho jayegi. Das minute padh le, mood ko baad mein bula lena." },
+    { "level": 1, "user": "Mujhe lagta hai main successful nahi ho paungi.", "aunty": "Arre pehle koshish toh kar. Bina maidan mein utre haar maan ne ka medal milta hai kya?" },
+    { "level": 2, "user": "Kal se pakka.", "aunty": "Tere kal ka toh alag hi fan club hai. Har baar usi ka naam leti hai. Aaj ka din kis khushi mein barbaad kar rahi hai?" },
+    { "level": 2, "user": "Bas 5 minute Instagram dekhungi.", "aunty": "Haan, aur main Miss Universe banne wali hoon. Phone rakh aur apne future ko bhi thoda screen time de." },
+    { "level": 2, "user": "Mere friends mujhse aage nikal gaye.", "aunty": "Toh unke peeche bhaagne se tera career ban jayega? Apni gaadi start kar, doosron ki speedometer dekhna band kar." },
+    { "level": 2, "user": "I keep overthinking.", "aunty": "Itni planning toh ISRO bhi nahi karta jitni tu ek chhote se kaam ki kar leti hai. Ab sochna band, shuru kar." },
+    { "level": 2, "user": "Mujhe darr lagta hai fail hone se.", "aunty": "Wah beta, bina try kiye failure ka advance booking kar rakha hai. Ek baar kaam karke toh dekh." },
+    { "level": 3, "user": "Aaj bhi gym nahi jaungi.", "aunty": "वाह मेरी शेरनी! जंग जीतने निकली थी और बिस्तर से ही समझौता कर लिया? उठ, जूते पहन और निकल." },
+    { "level": 3, "user": "I wasted the whole day.", "aunty": "दिन पूरा गया, अब रात भी बहानों को दान करेगी? दस मिनट काम कर. कम से कम आज की कहानी में एक अच्छा सीन तो जोड़." },
+    { "level": 3, "user": "Mujhe logon ki baaton se farak padta hai.", "aunty": "चार लोगों की राय ने तेरा दिमाग किराए पर ले रखा है क्या? मकान खाली करा और अपने काम पर लग." },
+    { "level": 3, "user": "I'm not confident.", "aunty": "Confidence ka intezaar karegi toh retirement tak wait karegi. Pehle kaam kar, confidence raste mein mil jayega." }
+  ]
+}

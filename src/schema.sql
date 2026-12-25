@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE INDEX IF NOT EXISTS events_by_user ON events (user_id, type, at);
 
 -- What the user has chosen. Added here so that an older database keeps its data.
-ALTER TABLE users ADD COLUMN IF NOT EXISTS level int NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS level int NOT NULL DEFAULT 2;
+ALTER TABLE users ALTER COLUMN level SET DEFAULT 2;                          -- Taana Specialist is the main experience
 ALTER TABLE users ADD COLUMN IF NOT EXISTS adult_ok_at timestamptz;          -- said they are 18 or older
 ALTER TABLE users ADD COLUMN IF NOT EXISTS paused boolean NOT NULL DEFAULT false;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS jokes_off boolean NOT NULL DEFAULT false;

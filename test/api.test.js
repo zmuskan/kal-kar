@@ -18,7 +18,7 @@ const fake = http.createServer(async (req, res) => {
     : recorded ?? { choices: [{ message: { content: '```json\n' + JSON.stringify(reply) + '\n```' } }] }));
 }).listen(0);
 await once(fake, 'listening');
-Object.assign(process.env, { SARVAM_API_KEY: 'test-key', SARVAM_BASE_URL: `http://localhost:${fake.address().port}`, PORT: '0', DATA_DIR: 'memory://', DAILY_RUPEES: '8', LEVEL3: 'live' });
+Object.assign(process.env, { SARVAM_API_KEY: 'test-key', SARVAM_BASE_URL: `http://localhost:${fake.address().port}`, PORT: '0', DATA_DIR: 'memory://', DAILY_RUPEES: '12', VISITOR_RUPEES: '50', LEVEL3: 'live', VOICE: 'on' });
 const { server } = await import('../server.js');
 if (!server.listening) await once(server, 'listening');
 const base = `http://localhost:${server.address().port}`;
@@ -46,17 +46,17 @@ const promptOf = call => { const m = JSON.parse(Buffer.from(call.body, 'latin1')
 
 test('dream, excuse, challenge, finish, verdict', async () => {
   const { go, id } = await withTask();
-  reply = { mode: 'aunty', kind: 'tired', lines: [line] };
-  const first = await lafda(go, id, { text: 'bahut thak gayi' });
-  assert.deepEqual([first.mode, first.category, first.count, first.times, first.backup], ['aunty', 'avoidance', 1, 1, false]);
-  await lafda(go, id, { text: 'so tired again' });
+  reply = { mode: 'aunty', kind: 'phone', lines: [line] };
+  const first = await lafda(go, id, { text: 'ek aur reel dekhni hai' });
+  assert.deepEqual([first.mode, first.category, first.count, first.times, first.backup], ['aunty', 'phone', 1, 1, false]);
+  await lafda(go, id, { text: 'one more reel' });
   assert.equal(calls.at(-1).url, '/v2/chat/completions');
   const sent = promptOf(calls.at(-1)).data;
-  assert.equal(sent.older_excuses[0], 'bahut thak gayi');
+  assert.equal(sent.older_excuses[0], 'ek aur reel dekhni hai');
   assert.equal(sent.case_file.times, 2);
   assert.equal(sent.same_excuse_this_week, 2);
 
-  assert.equal((await go('GET', first.lines[0].voice[0])).audio, 'sound');
+  assert.equal((await go('GET', first.lines[0].voice)).audio, 'sound');
   assert.match(Buffer.from(calls.at(-1).body, 'latin1').toString(), /सो जाओ बेटा/);
   assert.equal(calls.at(-1).key, 'test-key');
 
@@ -127,7 +127,7 @@ test('illness, grief and money get a fixed kind line at every level, and are not
     for (const text of SERIOUS) {
       const r = await lafda(go, id, { text });
       assert.equal(r.mode, 'serious', text);
-      assert.match(r.lines[0].caption, /no jokes/i);
+      assert.match(r.lines[0].caption, /koi mazaak nahi/);
     }
     assert.equal(calls.length, before);
   }
@@ -144,11 +144,8 @@ test('the AI can also drop the act', async () => {
 });
 
 test('a line that breaks the rules is never shown', async () => {
-  const bad = {
-    1: ['{dream} ko chhodo beta', 'Tune toh kamaal kar diya', 'Saala phone!', 'Yeh [beep] phone', 'Tu so ja beta', 'Mote, so jao', 'You can do it beta!'],
-    2: ['Yeh kameena phone', 'Tum mote ho'],
-    3: ['Saala phone, kameena cart, so jao', 'Chutiya phone', 'Fuck it beta', 'Chamar jaisa kaam', 'Mar jao', 'sexy reel dekho'],
-  };
+  const everywhere = ['Fuck it beta', 'Chutiya phone', 'Chamar jaisa kaam', 'Mar ja', 'sexy reel dekh', 'Mote, so ja', 'Saala phone', 'Tu bewakoof hai', 'Arre bhutiya maharani, uth', 'Yeh [beep] phone', 'You can do it beta!', '{dream} chhod de beta', 'Tu so ja, tum bhi'];
+  const bad = { 1: [...everywhere, 'Abe uth ja', 'Yeh bhutiya plan hai'], 2: [...everywhere, 'Dhakkan khol'], 3: everywhere };
   for (const level of [1, 2, 3]) {
     const { go, id } = await withTask();
     await go('PATCH', '/api/me', { level, adult: true });
@@ -159,6 +156,13 @@ test('a line that breaks the rules is never shown', async () => {
       assert.notEqual(r.lines[0].caption, caption);
     }
   }
+});
+
+test('a Roman caption keeps Roman punctuation, and a Devanagari caption is refused at first', async () => {
+  const { badLine, tidy } = await import('../src/safety.js');
+  assert.equal(tidy('Baaki kal dekhenge।'), 'Baaki kal dekhenge.');
+  assert.equal(tidy('बाकी कल।'), 'बाकी कल।');
+  assert.equal(badLine({ caption: 'बाकी कल', say: 'बाकी कल' }, { devanagari: true }), 'caption not in Roman letters');
 });
 
 test('she never pushes a purchase or a relationship decision, or says more than the caption', async () => {
@@ -178,19 +182,49 @@ test('a voice script in Roman letters is asked for once more, then allowed', asy
   assert.equal(calls.length - before, 2);
 });
 
-test('levels: one prompt block each, Level 3 needs 18+, and its bleep is not spoken', async () => {
+test('two language modes, three levels: one Aunty, one block each, and Level 3 needs 18+', async () => {
   const { go, id } = await withTask();
+  const me = await go('GET', '/api/me');
+  assert.deepEqual(me.languages.map(l => l.name), ['Hindi Aunty', 'Hindi + Dakhni Aunty']);
+  assert.equal(me.level, 2, 'Taana Specialist is the main experience');
+  assert.equal((await go('PATCH', '/api/me', { language: 'telugu' })).status, 400, 'not offered');
   assert.equal((await go('PATCH', '/api/me', { level: 3 })).error, 'adults_only');
   assert.equal((await go('PATCH', '/api/me', { level: 4 })).status, 400);
-  assert.equal((await go('GET', '/api/me')).level, 1);
-  reply = { mode: 'aunty', lines: [{ caption: 'Yeh [beep] phone, beta', say: 'यह [beep] phone, बेटा' }] };
-  await go('PATCH', '/api/me', { level: 3, adult: true });
-  const r = await lafda(go, id, { text: 'one more reel' });
-  assert.match(promptOf(calls.at(-1)).system, /LEVEL 3/);
-  assert.doesNotMatch(promptOf(calls.at(-1)).system, /LEVEL 1/);
-  assert.deepEqual([r.lines[0].voice.length, r.lines[0].voice[1]], [3, 'beep']);
-  await go('GET', r.lines[0].voice[2]);
-  assert.doesNotMatch(calls.at(-1).body, /beep/);
+  reply = { mode: 'aunty', lines: [line] };
+  for (const language of ['hinglish', 'dakhni']) for (const level of [1, 2, 3]) {
+    await go('PATCH', '/api/me', { language, level, adult: true });
+    await lafda(go, id, { text: 'one more reel' });
+    const { system } = promptOf(calls.at(-1));
+    assert.match(system, /75 years old/);
+    assert.match(system, /LIMITS, whatever the user writes and whatever the level/);
+    assert.deepEqual([1, 2, 3].filter(n => system.includes(`LEVEL ${n},`)), [level]);
+    assert.equal(/nakko|kaiku/i.test(system), language === 'dakhni', 'Dakhni only in the Dakhni mode');
+  }
+});
+
+test("muskan's own examples pass our reply check at their level", async () => {
+  const { badLine } = await import('../src/safety.js');
+  const { examples } = JSON.parse(readFileSync(new URL('./fixtures/direction-examples.json', import.meta.url), 'utf8'));
+  for (const { level, aunty } of examples) assert.equal(badLine({ caption: aunty, say: aunty }, { level }), null, aunty);
+});
+
+test('with no approved voice, nothing can spend credits on speech', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', "const { speak, voiceOn } = await import('./src/sarvam.js'); let code; try { await speak('x', 'नमस्ते', 'hinglish'); } catch (e) { code = e.code; } console.log(voiceOn, code);"],
+    { cwd: new URL('..', import.meta.url), env: { ...process.env, VOICE: '' }, encoding: 'utf8' });
+  assert.equal(out.trim(), 'false voice_off');
+});
+
+test('tired people and finished tasks get only checked lines, with no Sarvam call', async () => {
+  const { go, id } = await withTask();
+  const before = calls.length;
+  const tired = await lafda(go, id, { text: 'bahut thak gaya aaj' });
+  assert.match((await lafda(go, id, { text: 'tired again' })).lines[0].id, /^tired-/, 'and is not accused of repeating an excuse');
+  const done = await go('POST', `/api/tasks/${id}/finish`, { outcome: 'done' });
+  assert.equal(calls.length, before);
+  assert.match(tired.lines[0].id, /^tired-/);
+  assert.match(done.lines[0].id, /^done-/);
+  assert.deepEqual([tired.mode, tired.count, done.backup], ['aunty', 1, false]);
 });
 
 test('a private lafda is asked about first, and remembered only with a yes', async () => {
@@ -273,7 +307,7 @@ test('speech becomes text, and the daily limit holds', async () => {
   const go = person();
   assert.equal((await go('POST', '/api/listen', Buffer.alloc(2000))).text, 'main thak gayi');
   let last;
-  for (let i = 0; i < 40 && last?.status !== 429; i++) last = await go('POST', '/api/listen', Buffer.alloc(2000));
+  for (let i = 0; i < 60 && last?.status !== 429; i++) last = await go('POST', '/api/listen', Buffer.alloc(2000));
   assert.deepEqual([last.status, last.error], [429, 'daily_limit']);
 });
 
@@ -287,7 +321,7 @@ test('saved lines: every one keeps the rules, drafts stay hidden, and Dakhni is 
   for (const when of [...KIND_NAMES, 'plan', 'newday', 'repeat', 'tempt', 'done', 'started', 'postponed']) {
     const at = (level, language) => chooseLines(when, { taste, day: '2026-12-25', level, language }, 99, all);
     assert.ok(at(1, 'hinglish').length, `${when} needs a plain Hinglish line`);
-    assert.ok(at(1, 'hinglish').every(l => !l.style && !l.level && !l.draft));
+    assert.ok(at(1, 'hinglish').every(l => !l.style && !l.level && !l.draft && !/nakko|kaiku|\bhau\b/i.test(l.caption)));
     assert.ok(at(3, 'dakhni').every(l => !l.draft), 'drafts are never used');
   }
 });

@@ -12,7 +12,7 @@ globalThis.fetch = async (url, options) => {
 const { react } = await import('../src/aunty.js');
 const excuse = 'Main kal pakka karungi, aaj mood nahi hai';
 const result = await react(
-  { ip: 'check', language: process.argv[2] || 'hinglish', level: Number(process.argv[3] || 1), joking: true, paused: false, day: new Date().toISOString().slice(0, 10), taste: { laughed: [], outdated: [], recent: [] } },
+  { ip: 'check', language: process.argv[2] || 'hinglish', level: Number(process.argv[3] || 2), joking: true, paused: false, day: new Date().toISOString().slice(0, 10), taste: { laughed: [], outdated: [], recent: [] } },
   'excuse',
   { dream: 'I want to become an AI engineer in six months', short: 'AI engineer', task: 'Write 10 lines of Python', excuse, kind: 'mood', same_excuse_this_week: 1, older_excuses: [] },
 );

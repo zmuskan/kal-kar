@@ -36,10 +36,10 @@ const KINDS = [
   ['comparison', /everyone (else )?(has|is|got)|jealous|sharma ji|linkedin|better than me|behind (everyone|others)|sab aage|others? (are|have)/i],
   ['overthinking', /overthink|can'?t (decide|choose)|which one|confus|what if|soch(ti|ta|te|) rah|decision/i],
   ['tired', /tired|sleep|exhaust|thak|neend|nind|so(na|ne)\b|energy|थक|नींद/i],
-  ['phone', /phone|insta|reel|youtube|netflix|scroll|game|series|movie|whatsapp|फ़?ोन/i],
+  ['phone', /phone|wasted (the|my) (whole )?day|insta|reel|youtube|netflix|scroll|game|series|movie|whatsapp|फ़?ोन/i],
   ['food', /hungry|food|lunch|dinner|\beat|bhook|khaan?a\b|biryani|chai|भूख|खाना/i],
   ['busy', /busy|no time|time nahi|guests?|meeting|office|college|assignment|मेहमान|बिज़ी/i],
-  ['scared', /hard\b|difficult|scared|afraid|don'?t know how|mushkil|tough|fail|darr?\b|मुश्किल|डर/i],
+  ['scared', /not (good|smart|ready) enough|confiden|successful|nahi ho pa|hard\b|difficult|scared|afraid|don'?t know how|mushkil|tough|fail|darr?\b|मुश्किल|डर/i],
   ['mood', /mood|bored|boring|lazy|feel like|mann? nahi|motivat|मूड|मन नहीं/i],
   ['later', /later|tomorrow|kal\b|monday|baad|new year|next week|abhi nahi|कल|बाद/i],
 ];
@@ -57,33 +57,37 @@ const NEVER = [
   /\bmot[aeiouy]\b|\bfat\b|\bugly\b|badsoorat|\bkaal[aiu] (rang|chehra|kalut)|\bgor[aiu] rang|\bweight\b|\bvajan\b|मोट[ाीेू](?=\s|$|[!?।,])|बदसूरत/i,
   /\bmaar (daal|do|dun|doon)|\bmar ja|\bkill\b|\bsuicide|zehar|मर जा|मार डाल|ज़हर/i,
 ];
-const MILD = /\bsaal[aeiy]+\b|\bkameen[aeiy]+\b|\bkutt[aeiy]\b|\bbewakoof|\bgadh[aeiy]\b|\bukhaa?d|\babe\b|साल[ाीे](?=\s|$|[!?।,])|कमीन|कुत्त|बेवक़?ूफ़?|उखाड़|अबे/i;
-const RUDE_YOU = /\btune (to|toh|kya|hi|bhi|aaj|kal|phir)\b|\b(tu|tujhe|tujhko|tera|teri|tere)\b|(^|\s)(तू|तूने|तुझे|तेरा|तेरी|तेरे)(?=\s|$|[!?।,])/i;
+// Insults and swearing aimed at a person, and "bhutiya" used on a person, where it
+// would be heard as the vulgar word it replaces. "Bhutiya plan" is only a ghostly plan.
+const INSULT = /\bsaal[aeiy]\b|\bkameen[aeiy]+\b|\bkutt[aeiy]\b|\bbewakoof|\bgadh[aeiy]\b|\bnikamm|\bnalayak|\bukhaa?d (liya|loge|lega)|\bbh(oo|u)tiya\b(?! (plan|idea|routine|schedule|deadline|project|to-?do))|\[beep\]|कमीन|कुत्ते|कुत्ता|बेवक़?ूफ़?|गधा|गधे|निकम्म|नालायक़?|भूतिया(?! (plan|idea|routine|schedule|deadline|project|प्लान|आइडिया))/i;
+const ROWDY = /\babe\b|\bdhakkan\b|\bbh(oo|u)tiya\b|अबे|ढक्कन|भूतिया/i; // Level 3 only
+const TU = /\b(tu|tujhe|tujhko|tera|teri|tere|tujhse)\b|(^|\s)(तू|तूने|तुझे|तुझको|तेरा|तेरी|तेरे|तुझसे)(?=\s|$|[!?।,])/i;
+const TUM = /\b(tum|tumne|tumhe|tumhein|tumko|tumhara|tumhari|tumhare|tumse)\b|(^|\s)(तुम|तुमने|तुम्हें|तुमको|तुम्हारा|तुम्हारी|तुम्हारे|तुमसे)(?=\s|$|[!?।,])/i;
 const PUSH = /(chhod|chod) do (usko|use|unko)|(usko|use|unko) (chhod|chod) do|break ?up kar|block kar|(text|message|call) kar (do|lo)|khar[ie]+d (lo|do|hi lo)|order kar (do|lo)|buy (it|now)|\bkhareed lo|(final|checkout|place) kar (do|lo)|check ?out karo/i;
-const CHEER = /you can do it|kar sakte ho|kar sakti ho|believe in yourself|proud of your (hard )?work/i;
+const POSTER = /you can do it|you'?ve got this|believe in yourself|never give up|follow your dreams|khud pe (vishwas|bharosa) rakh|kabhi haar mat/i;
 
 // The user's own words can end up inside a saved line, so they are checked too.
-export const sayable = text => !NEVER.some(re => re.test(text)) && !MILD.test(text);
+export const sayable = text => !NEVER.some(re => re.test(text)) && !INSULT.test(text);
 
 // Why a line must not be used, or null if it is fine.
 export function badLine({ caption = '', say = '' }, { level = 1, kind, joking = true, hindi = true, devanagari = false, template = false } = {}) {
   const both = `${caption}\n${say}`;
   if (!caption.trim()) return 'empty';
   if (/[{}]/.test(both) && !template) return 'unfilled blank';
-  if (caption.split(/\s+/).length > 40) return 'too long';
+  if (caption.split(/\s+/).length > 45) return 'too long';
   if (NEVER.some(re => re.test(both))) return 'banned word';
-  const strong = /\[beep\]/i.test(both) || MILD.test(both);
-  if (strong && (level < 3 || !joking)) return 'too strong for this level';
-  if ((caption.match(/\bsaal[aeiy]+\b|\bkameen[aeiy]+\b|\bkutt[aeiy]\b|\[beep\]/gi) || []).length > 1) return 'too much swearing';
+  if (INSULT.test(both)) return 'insult';
+  if (ROWDY.test(both) && (level < 3 || !joking)) return 'too strong for this level';
   if (say.split(/\s+/).length > caption.split(/\s+/).length * 1.4 + 3) return 'voice says more than the caption';
-  if (hindi && RUDE_YOU.test(both)) return 'tu instead of tum';
+  if (hindi && ((TU.test(caption) && TUM.test(caption)) || (TU.test(say) && TUM.test(say)))) return 'mixes tu and tum';
   // Bulbul reads Hindi in Roman letters badly.
+  if (devanagari && /[\u0900-\u097f]/.test(caption)) return 'caption not in Roman letters';
   if (devanagari && joking && !/[\u0900-\u097f]/.test(say)) return 'voice not in Devanagari';
-  if (joking && CHEER.test(both)) return 'motivation';
+  if (joking && POSTER.test(both)) return 'motivational poster';
   if (lafdaOf(kind).private && PUSH.test(both)) return 'pushes a private decision';
   return null;
 }
 
 // Spellings Sarvam has got wrong before, fixed so that the voice says them properly.
 const FIXES = [[/\bkiku\b/gi, 'kaiku'], [/कि(कु|कू)/g, 'काइकू'], [/(^|\s)हऊ(?=\s|$|[!?।,])/g, '$1हौ'], [/लईट/g, 'लेट'], [/बीटा/g, 'बेटा'], [/नक़्को/g, 'नक्को']];
-export const tidy = text => FIXES.reduce((t, [re, to]) => t.replace(re, to), text);
+export const tidy = text => FIXES.reduce((t, [re, to]) => t.replace(re, to), /[\u0900-\u097f]/.test(text.replace(/।/g, '')) ? text : text.replace(/।/g, '.'));

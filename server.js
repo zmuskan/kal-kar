@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, makeStore, today, NEW_USER } from './src/store.js';
-import { live, LANGUAGES, Fail, listen, speak, useLedger } from './src/sarvam.js';
+import { live, voiceOn, LANGUAGES, Fail, listen, speak, useLedger } from './src/sarvam.js';
 import { plan, react, serious, plain, LEVEL3 } from './src/aunty.js';
 import { safety, excuseKind, lafdaOf, LAFDE } from './src/safety.js';
 
@@ -20,22 +20,18 @@ const need = (v, code) => { if (!v) throw new Fail(code === 'not_found' ? 404 : 
 // Spoken lines wait here until the browser asks for the sound, so visitors can
 // only make Aunty say things she wrote herself.
 const voices = new Map();
-function present(result, language) {
+function present(result, ctx) {
   // Library lines are Hindi and English, whatever language is chosen.
-  const lang = result.backup || result.fixed ? 'hinglish' : language;
-  const clip = say => {
-    const key = randomUUID();
-    voices.set(key, { say, lang });
-    if (voices.size > 300) voices.delete(voices.keys().next().value);
-    return `/api/voice/${key}`;
-  };
+  const lang = result.backup || result.fixed ? 'hinglish' : ctx.language;
+  const level = result.mode === 'aunty' ? ctx.level : 'calm';
   return {
     mode: result.mode, backup: result.backup, reason: result.reason,
-    // voice is a list to play in order. A [beep] is never sent to Bulbul: the app plays its own.
-    lines: result.lines.map(({ caption, say, id }) => ({
-      caption, say, id,
-      voice: live ? say.split(/(\[beep\])/i).map(x => x.trim()).filter(x => /[\p{L}\p{N}]/u.test(x)).map(x => (/^\[beep\]$/i.test(x) ? 'beep' : clip(x))) : null,
-    })),
+    lines: result.lines.map(({ caption, say, id }) => {
+      const key = randomUUID();
+      voices.set(key, { say, lang, level });
+      if (voices.size > 300) voices.delete(voices.keys().next().value);
+      return { caption, say, id, voice: voiceOn ? `/api/voice/${key}` : null };
+    }),
   };
 }
 
@@ -61,10 +57,10 @@ const openTask = async (c, id) => {
 };
 
 const routes = {
-  'GET /api/me': async c => ({ live, level3: LEVEL3 !== 'off', lafde: LAFDE.lafde, languages: Object.entries(LANGUAGES).map(([id, l]) => ({ id, name: l.name })), now: Date.now(), ...await store.me(c.user, c.day) }),
+  'GET /api/me': async c => ({ live, voice: voiceOn, level3: LEVEL3 !== 'off', lafde: LAFDE.lafde, languages: Object.entries(LANGUAGES).filter(([, l]) => l.offered).map(([id, l]) => ({ id, name: l.name })), now: Date.now(), ...await store.me(c.user, c.day) }),
   'PATCH /api/me': async (c, b) => {
     const has = k => b[k] !== undefined;
-    if (has('language')) need(typeof b.language === 'string' && Object.hasOwn(LANGUAGES, b.language), 'bad_language');
+    if (has('language')) need(typeof b.language === 'string' && Object.hasOwn(LANGUAGES, b.language) && LANGUAGES[b.language].offered, 'bad_language');
     for (const k of ['paused', 'jokes_off', 'memory_on', 'adult']) need(!has(k) || typeof b[k] === 'boolean', 'bad_setting');
     if (has('level')) {
       need([1, 2, 3].includes(b.level), 'bad_level');
@@ -86,7 +82,7 @@ const routes = {
     const p = await plan(ctx, { dream: text });
     if (p.mode === 'care') return care(c);
     const { id } = await store.addDream(c.user, { text, ...p }, c.day);
-    return { id, ...present(p, ctx.language) };
+    return { id, ...present(p, ctx) };
   },
   'PATCH /api/dreams/:id': async (c, b, id) => {
     need(b.status === undefined || ['active', 'paused', 'achieved'].includes(b.status), 'bad_status');
@@ -103,7 +99,7 @@ const routes = {
     const p = await plan(ctx, { dream: d.text, milestones: await store.milestones(id), done: await store.doneTitles(c.user, id) });
     if (p.mode === 'care') return care(c);
     const task = await store.addTask(c.user, { title: p.task, dream: id }, c.day);
-    return { task, ...present(p, ctx.language) };
+    return { task, ...present(p, ctx) };
   },
 
   'POST /api/tasks': async (c, b) => {
@@ -136,8 +132,8 @@ const routes = {
     const ask = l => ({ ask: { category: l.kind, question: l.question, answers: l.answers.map(({ id, text }) => ({ id, text })) }, lines: [] });
 
     const answer = b.answer === undefined ? null : need(lafda.answers?.find(a => a.id === b.answer), 'bad_answer');
-    if (answer?.stop) return present(serious(ctx, answer.stop), ctx.language);
-    if (safety(text) === 'serious') return present(await react(ctx, 'excuse', { excuse: text }), ctx.language);
+    if (answer?.stop) return present(serious(ctx, answer.stop), ctx);
+    if (safety(text) === 'serious') return present(await react(ctx, 'excuse', { excuse: text }), ctx);
     if (lafda.private && !answer) return ask(lafda);
 
     // Nothing is counted or remembered for a relationship or money unless there is a case file for it.
@@ -150,7 +146,7 @@ const routes = {
       older_excuses: ctx.memory && !lafda.private ? (await store.excuses(c.user)).map(e => e.text) : [],
     });
     if (r.mode === 'care') return care(c);
-    if (r.stop) return present(r, ctx.language); // illness, grief, money: not an excuse, not saved
+    if (r.stop) return present(r, ctx); // illness, grief, money: not an excuse, not saved
     const found = lafdaOf(r.kind || kind);
     if (found.private && !answer) return ask(found); // Sarvam saw a private matter that our list missed
 
@@ -163,7 +159,7 @@ const routes = {
       count: remember && known !== 'other' ? await store.sameExcuse(c.user, known, c.day) : 0, times: now?.times || 0,
       // The app may offer to remember this. It holds one of our own phrases, not their words.
       ask_to_remember: ctx.memory && found.private && !(await store.cases(c.user)).some(f => f.category === found.kind) ? { category: found.kind, answer: answer.id } : undefined,
-      ...present(r, ctx.language),
+      ...present(r, ctx),
     };
   },
 
@@ -189,17 +185,17 @@ const routes = {
     const ctx = await context(c);
     const r = await react(ctx, 'tempt', await facts(c, task));
     if (r.mode === 'care') return { task, now: Date.now(), ...await care(c) };
-    return { task, now: Date.now(), ...present(r, ctx.language) };
+    return { task, now: Date.now(), ...present(r, ctx) };
   },
   'POST /api/tasks/:id/finish': async (c, b, id) => {
     need(['done', 'started', 'postponed', 'rested'].includes(b.outcome), 'bad_outcome');
     const task = need(await store.finish(c.user, id, b.outcome, c.day), 'not_found');
     const ctx = await context(c);
     if (b.outcome === 'rested') {
-      return present({ mode: 'serious', fixed: true, lines: ctx.paused ? [] : plain(ctx, 'rested') }, ctx.language);
+      return present({ mode: 'serious', fixed: true, lines: ctx.paused ? [] : plain(ctx, 'rested') }, ctx);
     }
     const r = await react(ctx, b.outcome, await facts(c, task));
-    return r.mode === 'care' ? care(c) : present(r, ctx.language);
+    return r.mode === 'care' ? care(c) : present(r, ctx);
   },
   'GET /api/verdict': async c => {
     const counts = await store.counts(c.user, c.day);
@@ -207,7 +203,7 @@ const routes = {
     const ctx = await context(c);
     const dream = (await store.me(c.user, c.day)).dreams.find(d => d.status === 'active');
     const r = await react(ctx, 'verdict', { dream: dream?.text, short: dream?.short, counts });
-    return { counts, ...present(r, ctx.language) };
+    return { counts, ...present(r, ctx) };
   },
 
   'POST /api/feedback': async (c, b) => {
@@ -243,7 +239,7 @@ async function api(req, res, url) {
   const voice = url.pathname.match(/^\/api\/voice\/([0-9a-f-]{36})$/);
   if (voice && req.method === 'GET') {
     const v = need(voices.get(voice[1]), 'not_found');
-    v.audio ??= speak(ip, v.say, v.lang).catch(e => { v.audio = undefined; throw e; });
+    v.audio ??= speak(ip, v.say, v.lang, v.level).catch(e => { v.audio = undefined; throw e; });
     const audio = await v.audio;
     res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': audio.length, 'Cache-Control': 'private, max-age=3600' });
     return res.end(audio);
