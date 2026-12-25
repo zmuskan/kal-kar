@@ -125,7 +125,7 @@ Never promise results.${next ? ' The task must serve "current_milestone" and fol
     };
   } catch (e) {
     if (!e.code) throw e;
-    const short = str(dream.replace(/^\s*(i want to|i wanna|i'd like to|mujhe|my dream is to)\s+(be(come)? (an? )?)?/i, ''), 200).split(/\s+/).slice(0, 5).join(' ') || 'My dream';
+    const short = str(dream.replace(/^\s*(i want to|i wanna|i'd like to|mujhe|my dream is to)\s+(be(come)? (an? )?)?/i, '').replace(/ (in|within|by|before) .*/i, ''), 200).split(/\s+/).slice(0, 5).join(' ') || 'My dream';
     return {
       mode: 'aunty', backup: true, reason: e.code, short,
       milestones: next ? undefined : SAMPLE,

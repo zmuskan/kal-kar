@@ -19,7 +19,7 @@
     {"id": "tempt-2", "when": "tempt", "caption": "Phone dekho, kuch to aaya hoga. Nahi aaya? Phir bhi dekh lo.", "say": "Phone देखो, कुछ तो आया होगा। नहीं आया? फिर भी देख लो।"},
     {"id": "tempt-3", "when": "tempt", "caption": "Bas ho gaya beta, itna kaam kaafi hai. Aao, mere serial ka climax hai.", "say": "बस हो गया बेटा, इतना काम काफ़ी है। आओ, मेरे serial का climax है।"},
     {"id": "tempt-4", "when": "tempt", "caption": "Abhi bhi kar rahe? Mera BP badh raha hai. Lait jao, mere liye.", "say": "अभी भी कर रहे? मेरा BP बढ़ रहा है। लेट जाओ, मेरे लिए।"},
-    {"id": "done-1", "when": "done", "caption": "Kar diya? Sach mein? Haye, ab main kisko bolun kal kar lena? Kal to rest karoge na?", "say": "कर दिया? सच में? हाय, अब मैं किसको बोलूँ कल कर लेना? कल तो rest करोगे ना?"},
+    {"id": "done-1", "when": "done", "caption": "Kar diya? Sach mein? Haye, ab main kisko bolun kal kar lena? Kal to rest pakka na?", "say": "कर दिया? सच में? हाय, अब मैं किसको बोलूँ कल कर लेना? कल तो rest पक्का ना?"},
     {"id": "done-2", "when": "done", "caption": "{dream} ke itne kareeb? Mera dil toot gaya beta. Please, yahin ruk jao.", "say": "{dream} के इतने क़रीब? मेरा दिल टूट गया बेटा। Please, यहीं रुक जाओ।"},
     {"id": "started-1", "when": "started", "caption": "Dus minute kar liye? Bas, yahin rok do. Aage badhe to khatam ho jayega!", "say": "दस minute कर लिए? बस, यहीं रोक दो। आगे बढ़े तो ख़त्म हो जाएगा!"},
     {"id": "postponed-1", "when": "postponed", "caption": "Shabaash mera baccha! Kal bhi aisich karna. Main sabko phone karke batati hoon.", "say": "शाबाश मेरा बच्चा! कल भी ऐसिच करना। मैं सबको phone करके बताती हूँ।"},

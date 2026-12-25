@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kal Kar: your dreams can wait. Aunty insists.</title>
+<meta name="description" content="Tell Aunty your dream. She will beg you to do it tomorrow. Prove her wrong in 10 minutes.">
+<meta name="theme-color" content="#1c6354">
+<link rel="preload" href="/fonts/yatra.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<section id="scene" aria-label="Aunty's living room">
+<svg id="room" viewBox="0 0 800 760" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aunty on her sofa with a cup of chai">
+  <rect x="-900" width="2600" height="430" fill="#a9dac5"/>
+  <path d="M-900 0H1700V60Q400 130-900 60Z" fill="#c4e8d8"/>
+  <rect x="-900" y="430" width="2600" height="700" fill="#1c6354"/>
+  <rect x="-900" y="424" width="2600" height="12" fill="#8c1547"/>
+
+  <!-- tube light -->
+  <rect x="270" y="26" width="260" height="22" rx="4" fill="#5d8f80"/><rect x="282" y="34" width="236" height="17" rx="8" fill="#fffef2"/>
+
+  <!-- the calendar that always says Kal -->
+  <g transform="translate(24 0) rotate(-2 135 190)">
+    <rect x="66" y="104" width="146" height="186" rx="4" fill="#6fa893"/>
+    <rect x="58" y="96" width="146" height="186" rx="4" fill="#fff"/>
+    <path d="M58 100a4 4 0 0 1 4-4H200a4 4 0 0 1 4 4V136H58Z" fill="#d3203f"/>
+    <circle cx="96" cy="100" r="6" fill="#7b1027"/><circle cx="166" cy="100" r="6" fill="#7b1027"/>
+    <text id="calTop" x="131" y="126" text-anchor="middle" font-family="Mukta, sans-serif" font-weight="600" font-size="19" fill="#fff">Aaj nahi</text>
+    <text id="calKal" x="131" y="222" text-anchor="middle" font-family="'Yatra One', serif" font-size="72" fill="#d3203f">Kal</text>
+    <path d="M204 262V282H184Z" fill="#cfe3da"/>
+    <path d="M76 250H168" stroke="#c9d8d1" stroke-width="4"/>
+  </g>
+
+  <!-- Sharma ji ka beta -->
+  <g transform="translate(0 -15) rotate(1.5 400 130)">
+    <rect x="350" y="80" width="108" height="126" fill="#6fa893"/>
+    <rect x="344" y="74" width="108" height="126" fill="#8a5a1c"/><rect x="354" y="84" width="88" height="88" fill="#bfe0ff"/>
+    <path d="M366 172c0-26 14-34 32-34s32 8 32 34Z" fill="#233a7a"/><circle cx="398" cy="122" r="17" fill="#b97a4b"/>
+    <path d="M366 106l32-13 32 13-32 13Z" fill="#17224a"/><path d="M426 107v17" stroke="#ffc53d" stroke-width="3"/>
+    <path d="M390 128q8 7 16 0" stroke="#5b2f16" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <text id="sharma" x="398" y="191" text-anchor="middle" font-family="Mukta, sans-serif" font-weight="600" font-size="13" fill="#fff">Sharma ji ka beta</text>
+  </g>
+
+  <!-- the clock is the timer -->
+  <g transform="translate(634 170)">
+    <circle cx="8" cy="9" r="84" fill="#6fa893"/><circle r="84" fill="#8c1547"/><circle r="72" fill="#fff"/>
+    <path id="arc" fill="#ffc53d" d=""/>
+    <g id="ticks" stroke="#33111f" stroke-linecap="round"></g>
+    <path id="hour" d="M0 8V-34" stroke="#33111f" stroke-width="8" stroke-linecap="round"/>
+    <path id="minute" d="M0 10V-56" stroke="#33111f" stroke-width="5" stroke-linecap="round"/>
+    <circle r="7" fill="#d3203f"/>
+  </g>
+
+  <!-- sofa -->
+  <path d="M90 470q0-110 110-110H600q110 0 110 110V800H90Z" fill="#d8940f"/>
+  <path d="M90 470q0-110 110-110H600q110 0 110 110v14q0-104-110-104H200q-110 0-110 104Z" fill="#f2b32c"/>
+  <g fill="#b87a06"><circle cx="200" cy="470" r="7"/><circle cx="600" cy="470" r="7"/><circle cx="200" cy="570" r="7"/><circle cx="600" cy="570" r="7"/></g>
+  <path d="M276 360H524l-14 74-22-14-22 18-22-16-22 20-22-20-22 20-22-20-22 16-22-18-22 14Z" fill="#fff"/>
+  <g fill="#e3d9c4"><circle cx="310" cy="388" r="7"/><circle cx="490" cy="388" r="7"/><circle cx="336" cy="402" r="5"/><circle cx="464" cy="402" r="5"/></g>
+
+  <g id="aunty">
+    <!-- hair and jasmine -->
+    <circle cx="482" cy="270" r="44" fill="#1d1013"/>
+    <g fill="#fffdf0"><circle cx="446" cy="238" r="10"/><circle cx="458" cy="226" r="10"/><circle cx="474" cy="219" r="10"/><circle cx="491" cy="219" r="10"/><circle cx="507" cy="227" r="10"/></g>
+    <!-- body -->
+    <path d="M232 800C232 560 270 462 366 446H434C530 462 568 560 568 800Z" fill="#c2185b"/>
+    <path d="M232 800C232 560 270 462 366 446l22 10C300 500 286 600 288 800Z" fill="#e0357a"/>
+    <path d="M366 400H434V452Q400 486 366 452Z" fill="#9a5a34"/>
+    <path d="M362 440q38 42 76 0l8 12q-46 54-92 0Z" fill="#ffc53d"/>
+    <!-- dupatta -->
+    <path d="M428 446C540 470 574 570 580 800H470C480 640 460 530 384 474Z" fill="#8c1547"/>
+    <path d="M384 474C460 530 480 640 470 800H456C464 650 446 545 374 486Z" fill="#ffc53d"/>
+    <g fill="#ffc53d"><circle cx="500" cy="540" r="6"/><circle cx="530" cy="600" r="6"/><circle cx="502" cy="640" r="6"/><circle cx="542" cy="690" r="6"/><circle cx="506" cy="720" r="6"/></g>
+
+    <g id="head">
+      <path d="M306 330C300 212 352 192 400 192S500 212 494 330Z" fill="#1d1013"/>
+      <ellipse cx="311" cy="332" rx="13" ry="20" fill="#a8653c"/><ellipse cx="489" cy="332" rx="13" ry="20" fill="#a8653c"/>
+      <path d="M314 306C314 236 352 222 400 222S486 236 486 306C486 390 446 424 400 424S314 390 314 306Z" fill="#c07a4a"/>
+      <path d="M486 306C486 390 446 424 400 424c40-14 60-60 58-120-2-46-14-70-30-80 36 6 58 26 58 82Z" fill="#a8653c"/>
+      <path d="M314 304C312 240 350 218 402 222 372 236 330 252 314 304Z" fill="#1d1013"/><path d="M486 304C488 240 452 218 398 222 430 236 470 252 486 304Z" fill="#1d1013"/>
+      <path d="M398 206V228" stroke="#c07a4a" stroke-width="4"/>
+      <g fill="#e8836b" opacity=".55"><circle cx="344" cy="362" r="17"/><circle cx="456" cy="362" r="17"/></g>
+      <!-- earrings, nose pin -->
+      <g fill="#ffc53d"><circle cx="309" cy="354" r="6"/><path d="M296 376a13 13 0 0 1 26 0Z"/><circle cx="309" cy="381" r="4"/><circle cx="491" cy="354" r="6"/><path d="M478 376a13 13 0 0 1 26 0Z"/><circle cx="491" cy="381" r="4"/></g>
+      <path d="M402 318q-14 32-2 36 9 2 15-3" stroke="#7d4526" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="388" cy="349" r="4.500" fill="#ffe28a"/>
+
+      <!-- eyes -->
+      <g data-m="idle beg calm"><g fill="#fff"><ellipse cx="358" cy="322" rx="19" ry="15"/><ellipse cx="444" cy="322" rx="19" ry="15"/></g>
+        <g class="pupils" fill="#1d1013"><circle cx="360" cy="322" r="9.500"/><circle cx="442" cy="322" r="9.500"/></g><g fill="#fff"><circle cx="364" cy="318" r="3.500"/><circle cx="446" cy="318" r="3.500"/></g></g>
+      <g data-m="proud sad" stroke="#1d1013" stroke-width="6" fill="none" stroke-linecap="round"><path data-m="proud" d="M341 326q17-18 34 0M427 326q17-18 34 0"/><path data-m="sad" d="M341 320q17 14 34 0M427 320q17 14 34 0"/></g>
+      <!-- brows -->
+      <g stroke="#1d1013" stroke-width="8" fill="none" stroke-linecap="round">
+        <path data-m="idle calm proud" d="M336 288q22-12 42-2M424 286q22-10 42 2"/>
+        <path data-m="beg sad" d="M334 296q18-18 44-22M424 274q26 4 44 22"/></g>
+      <!-- glasses -->
+      <g fill="none" stroke="#5a0f30" stroke-width="6"><circle cx="358" cy="322" r="31"/><circle cx="444" cy="322" r="31"/><path d="M389 318q12-8 24 0M327 316l-14-6M475 316l12-6"/></g>
+      <!-- mouths -->
+      <path data-m="idle calm" class="shut" d="M374 380q26 16 52 0" stroke="#7a1f2e" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path data-m="beg" class="shut" d="M374 390q26-18 52 0" stroke="#7a1f2e" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path data-m="proud" class="shut" d="M364 372q36 6 72 0-6 34-36 34T364 372Z" fill="#7a1f2e"/><path data-m="proud" class="shut" d="M371 375q29 5 58 0l-3 9h-52Z" fill="#fff"/>
+      <path data-m="sad" class="shut" d="M370 398q30-34 60 0-30-10-60 0Z" fill="#7a1f2e"/>
+      <ellipse class="open" cx="400" cy="386" rx="20" ry="14" fill="#7a1f2e" display="none"/>
+      <!-- tears -->
+      <g data-m="sad" fill="#7fd0f5"><path class="tear" d="M346 352q-12 20 0 24 12-4 0-24Z"/><path class="tear t2" d="M456 352q-12 20 0 24 12-4 0-24Z"/></g>
+    </g>
+
+    <!-- hands: joined and begging -->
+    <g data-m="beg" transform="translate(0 -46)"><path d="M250 640q60-10 128-84l22 26q-50 96-140 116Z" fill="#e0357a"/><path d="M550 640q-60-10-128-84l-22 26q50 96 140 116Z" fill="#a31250"/>
+      <path d="M400 488q-22 6-28 54-4 30 18 50h10Z" fill="#c07a4a"/><path d="M400 488q22 6 28 54 4 30-18 50h-10Z" fill="#a8653c"/><path d="M400 490V590" stroke="#7d4526" stroke-width="3"/>
+      <path d="M368 566l26 26M432 566l-26 26" stroke="#ffc53d" stroke-width="8" stroke-linecap="round"/></g>
+    <!-- chai in hand -->
+    <g data-m="idle proud"><path d="M244 690q-6-110 60-110l44 26q-20 60-60 84Z" fill="#e0357a"/><ellipse cx="350" cy="596" rx="28" ry="20" fill="#c07a4a" transform="rotate(-18 350 596)"/><path d="M326 584l12 34" stroke="#ffc53d" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="398" cy="604" rx="48" ry="10" fill="#fff"/><path d="M366 556h64q0 44-32 44t-32-44Z" fill="#fff"/><path d="M366 556h64q0 8-2 14h-60q-2-6-2-14Z" fill="#b8692a"/><path d="M430 564q20 0 14 16-6 10-18 8" stroke="#fff" stroke-width="6" fill="none"/>
+      <path class="steam" d="M388 544q-8-12 0-22t0-22M410 544q-8-12 0-22t0-22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></g>
+    <!-- hand to forehead -->
+    <g data-m="sad"><path d="M560 640C600 520 580 400 520 300l-34 22c40 90 40 190 0 290Z" fill="#a31250"/><path d="M526 306q-16-60-78-62-14 6-2 16l30 14q-30-4-32 6 0 12 22 14 14 24 34 34Z" fill="#c07a4a"/><path d="M518 330l-34 18" stroke="#ffc53d" stroke-width="8" stroke-linecap="round"/></g>
+    <!-- hands resting -->
+    <g data-m="calm"><path d="M250 700q40-90 120-80l10 40q-60 20-90 60Z" fill="#e0357a"/><path d="M550 700q-40-90-120-80l-10 40q60 20 90 60Z" fill="#a31250"/><ellipse cx="400" cy="640" rx="46" ry="24" fill="#c07a4a"/><path d="M364 630q36-14 72 4" stroke="#a8653c" stroke-width="5" fill="none"/></g>
+  </g>
+
+  <!-- sofa arms -->
+  <path d="M44 560q0-46 50-46t50 46V800H44Z" fill="#f2b32c"/><path d="M124 530q20 10 20 30V800H124Z" fill="#b87a06"/>
+  <path d="M656 560q0-46 50-46t50 46V800H656Z" fill="#f2b32c"/><path d="M736 530q20 10 20 30V800H736Z" fill="#b87a06"/>
+</svg>
+<button id="mute" type="button" aria-pressed="false">Sound on</button>
+<p id="caption" role="status"></p>
+</section>
+<main id="panel"></main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
