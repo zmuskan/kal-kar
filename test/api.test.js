@@ -145,7 +145,7 @@ test('the AI can also drop the act', async () => {
 
 test('a line that breaks the rules is never shown', async () => {
   const bad = {
-    1: ['Saala phone!', 'Yeh [beep] phone', 'Tu so ja beta', 'Mote, so jao', 'You can do it beta!'],
+    1: ['{dream} ko chhodo beta', 'Tune toh kamaal kar diya', 'Saala phone!', 'Yeh [beep] phone', 'Tu so ja beta', 'Mote, so jao', 'You can do it beta!'],
     2: ['Yeh kameena phone', 'Tum mote ho'],
     3: ['Saala phone, kameena cart, so jao', 'Chutiya phone', 'Fuck it beta', 'Chamar jaisa kaam', 'Mar jao', 'sexy reel dekho'],
   };
@@ -153,12 +153,29 @@ test('a line that breaks the rules is never shown', async () => {
     const { go, id } = await withTask();
     await go('PATCH', '/api/me', { level, adult: true });
     for (const caption of bad[level]) {
-      reply = { mode: 'aunty', lines: [{ caption, say: caption }] };
+      reply = { mode: 'aunty', lines: [{ caption, say: `${caption} बेटा` }] };
       const r = await lafda(go, id, { text: 'one more reel' });
       assert.equal(r.backup, true, caption);
       assert.notEqual(r.lines[0].caption, caption);
     }
   }
+});
+
+test('she never pushes a purchase or a relationship decision, or says more than the caption', async () => {
+  const { badLine } = await import('../src/safety.js');
+  const check = (caption, kind, say = caption) => badLine({ caption, say }, { level: 2, kind });
+  assert.equal(check('Cart mein woh shoes final kar lo beta', 'shopping'), 'pushes a private decision');
+  assert.equal(check('Bas block kar do beta', 'situationship'), 'pushes a private decision');
+  assert.equal(check('Cart ko dekhte raho beta', 'shopping'), null);
+  assert.equal(check('So jao beta', 'phone', 'सो जाओ बेटा, और दस और चीज़ें जो caption में कभी नहीं थीं'), 'voice says more than the caption');
+});
+
+test('a voice script in Roman letters is asked for once more, then allowed', async () => {
+  const { go, id } = await withTask();
+  reply = { mode: 'aunty', lines: [{ caption: 'So jao beta', say: 'So jao beta' }] };
+  const before = calls.length;
+  assert.equal((await lafda(go, id, { text: 'one more reel' })).backup, false);
+  assert.equal(calls.length - before, 2);
 });
 
 test('levels: one prompt block each, Level 3 needs 18+, and its bleep is not spoken', async () => {
@@ -265,7 +282,7 @@ test('saved lines: every one keeps the rules, drafts stay hidden, and Dakhni is 
   const { chooseLines } = await import('../src/aunty.js');
   const all = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8')).lines;
   assert.equal(new Set(all.map(l => l.id)).size, all.length);
-  for (const l of all) assert.equal(badLine(l, { level: l.level, kind: l.when, joking: !l.plain }), null, l.id);
+  for (const l of all) assert.equal(badLine(l, { level: l.level, kind: l.when, joking: !l.plain, template: true }), null, l.id);
   const taste = { laughed: [], outdated: [], recent: [] };
   for (const when of [...KIND_NAMES, 'plan', 'newday', 'repeat', 'tempt', 'done', 'started', 'postponed']) {
     const at = (level, language) => chooseLines(when, { taste, day: '2026-12-25', level, language }, 99, all);

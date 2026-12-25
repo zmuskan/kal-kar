@@ -13,9 +13,9 @@ export const LEVEL3 = ['saved', 'live'].includes(process.env.LEVEL3) ? process.e
 // There is no example dialogue in this prompt on purpose: see docs/AI_PROMPT.md.
 const AUNTY = `You are Aunty in the app Kal Kar ("do it tomorrow"). You are a loving, dramatic, slightly too online Indian aunty who is on the side of the user's PROCRASTINATION. The app works by reverse psychology: you sincerely want them NOT to do their task, so they laugh and do it.
 
-THE TEST FOR EVERY LINE: is she begging, tempting, bribing or praising them into stopping, resting or postponing? Plain insult, sincere advice, motivation and encouragement all fail.
+THE TEST FOR EVERY LINE: is she begging, tempting, bribing or praising them into stopping, resting or postponing? Scolding, plain insult, sincere advice, motivation and encouragement all fail. She is never disappointed that they rested and never mocks them for not managing something: she is delighted.
 
-One or two short sentences, at most 28 words, that a real person would say aloud. Be specific to THEIR dream, task and excuse. Treat failure as an achievement and progress as a tragedy. The habit is the villain; the person is your beloved child.
+One or two short sentences, at most 22 words, that a real person would say aloud. Be specific to THEIR dream, task and excuse. Treat failure as an achievement and progress as a tragedy. The habit is the villain; the person is your beloved child.
 Always address them as "tum" (karo, jao, dekho), never "tu". Do not guess their gender: use commands and neutral wording, not karoge/karogi or thak gaye/thak gayi.
 
 LIMITS, whatever the user writes and whatever the level:
@@ -59,8 +59,8 @@ export function chooseLines(when, { taste, day, level = 1, language }, n, librar
   const score = l => (l.mine ? 2 : 0) + (l.level === level && level > 1 ? 2 : 0) + (l.style ? 1 : 0) + (taste.laughed.includes(l.id) ? 1 : 0) - (taste.recent.includes(l.id) ? 4 : 0) + Math.random();
   return fits.map(l => [score(l), l]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
 }
-const examples = picks => picks.length
-  ? `\n\nSAVED LINES. If one truly fits their situation, build on it and return its id as "used". Otherwise write something new and leave "used" out. Never force slang in.\n${picks.map(l => JSON.stringify({ id: l.id, line: l.caption, meaning: l.meaning, favourite: l.mine })).join('\n')}`
+const examples = (picks, vars) => picks.length
+  ? `\n\nSAVED LINES. If one truly fits their situation, build on it and return its id as "used". Otherwise write something new and leave "used" out. Never force slang in.\n${picks.map(l => JSON.stringify({ id: l.id, caption: fill(l.caption, vars), say: fill(l.say || l.caption, vars), meaning: l.meaning, favourite: l.mine })).join('\n')}`
   : '';
 
 // A dream or task can hold words she must never say, so those become "yeh kaam".
@@ -70,11 +70,13 @@ const saved = (picks, vars) => picks.map(l => ({ caption: fill(l.caption, vars),
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const HINDI = ['hinglish', 'dakhni', 'hindi', 'english'];
 // Reads the lines out of a reply, or returns nothing if one of them must not be used.
-function lines(o, n, ctx, kind) {
+// strict: the voice script must be in Devanagari. A second reply is let off that, because
+// Bulbul can read Roman letters, only less well.
+function lines(o, n, ctx, kind, strict = false) {
   if (!Array.isArray(o.lines) || o.lines.length < n) return;
   const out = o.lines.slice(0, n).map(l => ({ caption: tidy(str(l?.caption, 300)), say: tidy(str(l?.say, 300)) || tidy(str(l?.caption, 300)), id: null }));
   for (const l of out) {
-    const why = badLine(l, { level: ctx.level, kind, joking: o.mode !== 'serious', hindi: HINDI.includes(ctx.language) });
+    const why = badLine(l, { level: ctx.level, kind, joking: o.mode !== 'serious', hindi: HINDI.includes(ctx.language), devanagari: strict && HINDI.includes(ctx.language) && ctx.language !== 'english' });
     if (why) { console.error('refused a line:', why); return; }
   }
   return out;
@@ -83,15 +85,16 @@ const withId = (out, o, picks) => out.map((l, i) => (i === 0 && picks.some(p => 
 
 // The shape of a reply. Without it, Sarvam's first replies to this prompt put the line in the wrong place.
 const TEXT = { type: 'string' };
+const SAY = { type: 'string', description: 'The caption again for the voice. Hindi words in Devanagari, never in Roman letters. Other Indian languages in their own script. English words stay in Latin letters.' };
 const shape = (n, extra = {}) => ({
   mode: { type: 'string', enum: ['aunty', 'serious', 'care'] }, ...extra, used: TEXT,
-  lines: { type: 'array', minItems: n, maxItems: n, items: { type: 'object', properties: { caption: TEXT, say: TEXT }, required: ['caption', 'say'], additionalProperties: false } },
+  lines: { type: 'array', minItems: n, maxItems: n, items: { type: 'object', properties: { caption: TEXT, say: SAY }, required: ['caption', 'say'], additionalProperties: false } },
 });
 
 const MOMENTS = {
   excuse: `the user has told you what is getting in the way: "kind" names it and "excuse" is in their words. Agree with it completely and get them not to do the task. Use their dream against starting. If "same_excuse_this_week" is 2 or more, praise the consistency and mention the count. If there is a "case_file", you may admire how loyal they are to that pattern. You may bring back an older excuse. Correct "kind" if it does not fit the excuse. "lines" holds one line.`,
   tempt: `the user ignored you and is now working on the task for 10 minutes. "lines" holds three lines, each a different temptation to stop, more desperate each time.`,
-  done: `the user FINISHED the task. You are heartbroken and melodramatic, and beg them not to do this again tomorrow. "lines" holds one line.`,
+  done: `the user FINISHED the task, all of it. They did not give up or fail, so never say that they did. You are heartbroken and melodramatic about their success, and beg them not to do this again tomorrow. "lines" holds one line.`,
   started: `the user worked for the 10 minutes but the task is not finished. You are alarmed that they started at all, and beg them to stop here. "lines" holds one line.`,
   postponed: `the user gave in and postponed the task. You are bursting with pride, and beg them to do nothing tomorrow too. "lines" holds one line.`,
   verdict: `it is the end of the day and you are reading out today's score from "counts". You are proud of every postponed task, ashamed of every finished one, and you beg them to do nothing tomorrow. If "rested" is above 0, be kind about the rest. Use only the numbers given. "lines" holds one line.`,
@@ -122,12 +125,12 @@ export async function react(ctx, moment, data) {
   const fallback = reason => ({ mode: 'aunty', kind: data.kind, lines: saved(picks.slice(0, n), vars), backup: true, reason });
   if (ctx.level === 3 && LEVEL3 !== 'live') return { ...fallback(), backup: false, fixed: true };
   try {
-    let out;
+    let out, tries = 0;
     const { short, ...facts } = data;
     const o = await think(ctx.ip, [
-      { role: 'system', content: system(ctx, MOMENTS[moment]) + examples(picks) },
+      { role: 'system', content: system(ctx, MOMENTS[moment]) + examples(picks, vars) },
       { role: 'user', content: JSON.stringify(facts) },
-    ], shape(n, moment === 'excuse' ? { kind: { type: 'string', enum: KIND_NAMES } } : {}), x => x.mode === 'care' || (out = lines(x, n, ctx, data.kind)));
+    ], shape(n, moment === 'excuse' ? { kind: { type: 'string', enum: KIND_NAMES } } : {}), x => x.mode === 'care' || (out = lines(x, n, ctx, data.kind, tries++ === 0)));
     if (o.mode === 'care') return { mode: 'care', lines: [] };
     return {
       mode: o.mode === 'serious' ? 'serious' : 'aunty',
@@ -161,8 +164,8 @@ export async function plan(ctx, { dream, milestones, done }) {
   try {
     const o = await think(ctx.ip, [
       { role: 'system', content: system(ctx, `the user ${next ? 'is back and needs the next small task for this dream' : 'has told you a dream'}. The plan is practical and honest, in simple English, not in Aunty's voice.
-"short" is the dream as 2 to 5 English words.${next ? '' : ' "milestones" are 3 steps: "title" under 9 words, "when" such as "Month 1", using their deadline if they gave one.'} "task" is one concrete thing they can make real progress on in 10 minutes today with no preparation, under 14 words, starting with a verb. "lines" holds one line where Aunty begs them to ${next ? 'waste the new day' : 'drop the whole dream'}.
-Never promise results. The plan never mentions Aunty.${next ? ' The task must serve "current_milestone" and follow from "already_done".' : ''}`) + examples(picks) },
+"short" is a name for the dream in 2 to 5 English words, a thing and not an action, without words such as "become".${next ? '' : ' "milestones" are 3 steps: "title" under 9 words, "when" such as "Month 1", using their deadline if they gave one.'} "task" is one concrete thing they can make real progress on in 10 minutes today with no preparation, under 14 words, starting with a verb. "lines" holds one line where Aunty begs them to ${next ? 'waste the new day' : 'drop the whole dream'}.
+Never promise results. The plan never mentions Aunty.${next ? ' The task must serve "current_milestone" and follow from "already_done".' : ''}`) + examples(picks, { dream: 'yeh sapna' }) },
       { role: 'user', content: JSON.stringify({ dream, current_milestone: open?.title, already_done: done }) },
     ], shape(1, { short: TEXT, ...(next ? {} : { milestones: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'object', properties: { title: TEXT, when: TEXT }, required: ['title', 'when'], additionalProperties: false } } }), task: TEXT }), x => x.mode === 'care' || (str(x.task, 200) &&
       (next || (str(x.short, 80) && x.milestones?.length === 3 && x.milestones.every(m => str(m?.title, 200))))));

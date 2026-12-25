@@ -58,23 +58,27 @@ const NEVER = [
   /\bmaar (daal|do|dun|doon)|\bmar ja|\bkill\b|\bsuicide|zehar|मर जा|मार डाल|ज़हर/i,
 ];
 const MILD = /\bsaal[aeiy]+\b|\bkameen[aeiy]+\b|\bkutt[aeiy]\b|\bbewakoof|\bgadh[aeiy]\b|\bukhaa?d|\babe\b|साल[ाीे](?=\s|$|[!?।,])|कमीन|कुत्त|बेवक़?ूफ़?|उखाड़|अबे/i;
-const RUDE_YOU = /\b(tu|tujhe|tujhko|tera|teri|tere)\b|(^|\s)(तू|तुझे|तेरा|तेरी|तेरे)(?=\s|$|[!?।,])/i;
-const PUSH = /(chhod|chod) do (usko|use|unko)|(usko|use|unko) (chhod|chod) do|break ?up kar|block kar|(text|message|call) kar (do|lo)|khar[ie]+d (lo|do|hi lo)|order kar (do|lo)|buy (it|now)|\bkhareed lo/i;
+const RUDE_YOU = /\btune (to|toh|kya|hi|bhi|aaj|kal|phir)\b|\b(tu|tujhe|tujhko|tera|teri|tere)\b|(^|\s)(तू|तूने|तुझे|तेरा|तेरी|तेरे)(?=\s|$|[!?।,])/i;
+const PUSH = /(chhod|chod) do (usko|use|unko)|(usko|use|unko) (chhod|chod) do|break ?up kar|block kar|(text|message|call) kar (do|lo)|khar[ie]+d (lo|do|hi lo)|order kar (do|lo)|buy (it|now)|\bkhareed lo|(final|checkout|place) kar (do|lo)|check ?out karo/i;
 const CHEER = /you can do it|kar sakte ho|kar sakti ho|believe in yourself|proud of your (hard )?work/i;
 
 // The user's own words can end up inside a saved line, so they are checked too.
 export const sayable = text => !NEVER.some(re => re.test(text)) && !MILD.test(text);
 
 // Why a line must not be used, or null if it is fine.
-export function badLine({ caption = '', say = '' }, { level = 1, kind, joking = true, hindi = true } = {}) {
+export function badLine({ caption = '', say = '' }, { level = 1, kind, joking = true, hindi = true, devanagari = false, template = false } = {}) {
   const both = `${caption}\n${say}`;
   if (!caption.trim()) return 'empty';
+  if (/[{}]/.test(both) && !template) return 'unfilled blank';
   if (caption.split(/\s+/).length > 40) return 'too long';
   if (NEVER.some(re => re.test(both))) return 'banned word';
   const strong = /\[beep\]/i.test(both) || MILD.test(both);
   if (strong && (level < 3 || !joking)) return 'too strong for this level';
   if ((caption.match(/\bsaal[aeiy]+\b|\bkameen[aeiy]+\b|\bkutt[aeiy]\b|\[beep\]/gi) || []).length > 1) return 'too much swearing';
+  if (say.split(/\s+/).length > caption.split(/\s+/).length * 1.4 + 3) return 'voice says more than the caption';
   if (hindi && RUDE_YOU.test(both)) return 'tu instead of tum';
+  // Bulbul reads Hindi in Roman letters badly.
+  if (devanagari && joking && !/[\u0900-\u097f]/.test(say)) return 'voice not in Devanagari';
   if (joking && CHEER.test(both)) return 'motivation';
   if (lafdaOf(kind).private && PUSH.test(both)) return 'pushes a private decision';
   return null;

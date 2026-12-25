@@ -212,7 +212,7 @@ const routes = {
 
   'POST /api/feedback': async (c, b) => {
     need(['laughed', 'outdated'].includes(b.type), 'bad_type');
-    if (await store.user(c.user)) await store.feedback(c.user, b.type, { line: str(b.line_id, 40) || null, text: str(b.text, 300) }, c.day);
+    if (await store.user(c.user)) await store.feedback(c.user, b.type, { line: str(b.line_id, 40) || null }, c.day);
   },
 };
 

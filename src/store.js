@@ -130,7 +130,7 @@ export function makeStore(db) {
        ON CONFLICT (day) DO UPDATE SET rupees = s.rupees + excluded.rupees WHERE s.rupees + excluded.rupees <= $3::float8
        RETURNING rupees`, day, rupees, limit),
 
-    feedback: (user, type, { line, text }, day) => log(user, type, day, { line, text }),
+    feedback: (user, type, { line }, day) => log(user, type, day, { line }),
     async taste(user) {
       const rows = await all(
         `SELECT type, line_id FROM events WHERE user_id = $1 AND line_id IS NOT NULL AND type IN ('laughed', 'outdated', 'excuse') ORDER BY id DESC LIMIT 200`, user);

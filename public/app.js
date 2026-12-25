@@ -416,9 +416,9 @@ const actions = {
   worked: el => finish(el.dataset.id, 'started', 'beg'),
   giveup: el => finish(el.dataset.id, 'postponed', 'proud'),
   rest: el => finish(el.dataset.id, 'rested', 'calm'),
-  async laughed(el) { await api('POST', '/api/feedback', { type: 'laughed', line_id: last.lines[0].id, text: last.lines[0].caption }); el.parentElement.innerHTML = '<p class="small">Noted. Aunty will be unbearable now.</p>'; },
+  async laughed(el) { await api('POST', '/api/feedback', { type: 'laughed', line_id: last.lines[0].id }); el.parentElement.innerHTML = '<p class="small">Noted. Aunty will be unbearable now.</p>'; },
   async outdated(el) {
-    await api('POST', '/api/feedback', { type: 'outdated', line_id: last.lines[0].id, text: last.lines[0].caption });
+    await api('POST', '/api/feedback', { type: 'outdated', line_id: last.lines[0].id });
     el.parentElement.innerHTML = '<p class="small">She won\'t use that one on you again.</p>';
     say({ caption: 'Outdated? Main?! Beta, main khud trend hoon.', say: 'Outdated? मैं?! बेटा, मैं ख़ुद trend हूँ।' }, 'sad');
   },
