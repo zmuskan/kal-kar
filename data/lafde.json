@@ -1,8 +1,8 @@
 {
-  "about": "What gets in the way. kind is the id used in the code and in data/lines.json. A private one asks a question before any joke, and is remembered only if the user says yes. An answer with stop switches the jokes off.",
+  "about": "What gets in the way. kind is the id used in the code and in data/lines.json. A private one asks a question before any joke, and is remembered only if the user says yes. An answer with stop switches the jokes off. when and then are the two halves of an if-then plan: then is only a suggestion the user can change.",
   "lafde": [
-    { "kind": "phone", "name": "Doomscrolling", "action": "Phone face down. 10 minutes on this task." },
-    { "kind": "situationship", "name": "Situationship", "action": "Leave the chat closed for 10 minutes.", "private": true,
+    { "kind": "phone", "when": "I start scrolling", "then": "put the phone face down and do my task for 2 minutes first", "name": "Doomscrolling", "action": "Phone face down. 10 minutes on this task." },
+    { "kind": "situationship", "when": "I catch myself waiting for a message", "then": "close the chat and do 10 minutes of my own work", "name": "Situationship", "action": "Leave the chat closed for 10 minutes.", "private": true,
       "question": "Kya chal raha hai, beta?",
       "answers": [
         { "id": "waiting", "text": "Waiting for a reply" },
@@ -10,7 +10,7 @@
         { "id": "replaying", "text": "Replaying a conversation" },
         { "id": "hurting", "text": "Something is hurting me", "stop": "hurt" }
       ] },
-    { "kind": "draining", "name": "Draining people", "action": "Take 10 minutes for something that is yours.", "private": true,
+    { "kind": "draining", "when": "someone else's drama takes over", "then": "do 10 minutes for myself before I answer", "name": "Draining people", "action": "Take 10 minutes for something that is yours.", "private": true,
       "question": "Kya ho raha hai, beta?",
       "answers": [
         { "id": "fixing", "text": "I keep fixing their problems" },
@@ -18,7 +18,7 @@
         { "id": "saying-yes", "text": "I can't say no" },
         { "id": "hurting", "text": "Something is hurting me", "stop": "hurt" }
       ] },
-    { "kind": "shopping", "name": "Shopping impulse", "action": "Leave the cart for 10 minutes, then decide.", "private": true,
+    { "kind": "shopping", "when": "I open a shopping cart", "then": "leave it for 10 minutes and do my task first", "name": "Shopping impulse", "action": "Leave the cart for 10 minutes, then decide.", "private": true,
       "question": "Cart mein kya chal raha hai, beta?",
       "answers": [
         { "id": "want", "text": "I just want it" },
@@ -26,10 +26,10 @@
         { "id": "sale", "text": "It's on sale" },
         { "id": "worry", "text": "Money is a real worry", "stop": "money" }
       ] },
-    { "kind": "comparison", "name": "Comparing myself", "action": "One small step on your own plan." },
-    { "kind": "overthinking", "name": "Overthinking", "action": "Write two options and one next step." },
-    { "kind": "validation", "name": "Checking likes", "action": "10 minutes on work nobody has seen yet." },
-    { "kind": "avoidance", "name": "I'll do it later", "action": "Do only the smallest piece of it." }
+    { "kind": "comparison", "when": "I start comparing myself", "then": "do one step from my own plan", "name": "Comparing myself", "action": "One small step on your own plan." },
+    { "kind": "overthinking", "when": "I keep going round in circles", "then": "write two options and start the smaller one", "name": "Overthinking", "action": "Write two options and one next step." },
+    { "kind": "validation", "when": "I keep checking for likes", "then": "do 10 minutes of work nobody has seen", "name": "Checking likes", "action": "10 minutes on work nobody has seen yet." },
+    { "kind": "avoidance", "when": "I tell myself I'll do it later", "then": "do only the first 2 minutes", "name": "I'll do it later", "action": "Do only the smallest piece of it." }
   ],
   "avoidance_kinds": ["tired", "food", "busy", "scared", "mood", "later", "other"]
 }

@@ -299,7 +299,7 @@ test('first conversation and later ones: she recalls how the excuse ended, and c
 
   reply = { mode: 'aunty', kind: 'mood', lines: [line] };
   const three = await newTask(go), third = await say(three, 'mood off hai');
-  assert.match(third.data.last_time.what_happened, /started the 10 minutes, then stopped/);
+  assert.match(third.data.last_time.what_happened, /started the challenge, then stopped/);
   assert.match(third.system, /APPROACH, reverse psychology/, 'scolding failed, so she tries something else');
   const won = await go('POST', `/api/tasks/${three}/finish`, { outcome: 'done' });
   assert.deepEqual(won.beaten, { said: 'mood off hai' });
@@ -321,6 +321,33 @@ test('her saved lines remember too, and never claim an approach they do not use'
   broken = false;
   assert.match(r.lines[0].id, /^repeat-postponed-/);
   assert.equal(r.recall.approach, 'scold');
+});
+
+test('an if-then plan comes back when the same thing gets in the way', async () => {
+  const { go, id } = await withTask();
+  assert.equal((await go('POST', '/api/plans', { category: 'nope', then: 'x' })).status, 400);
+  await go('POST', '/api/plans', { category: 'phone', then: 'write one line first' });
+  const { plan } = await go('POST', '/api/plans', { category: 'phone', then: 'put it in the kitchen' });
+  reply = { mode: 'aunty', kind: 'phone', lines: [line] };
+  const r = await lafda(go, id, { text: 'one more reel' });
+  assert.equal(r.plan, 'put it in the kitchen', 'one rule for each lafda');
+  assert.equal(promptOf(calls.at(-1)).data.their_plan, 'put it in the kitchen');
+  assert.equal((await person()('DELETE', `/api/plans/${plan.id}`)).status, 404, "someone else's plan");
+  await go('DELETE', `/api/plans/${plan.id}`);
+  assert.deepEqual((await go('GET', '/api/me')).plans, []);
+  assert.equal((await go('POST', '/api/plans', { category: 'phone', then: 'I want to die' })).mode, 'care');
+});
+
+test('a challenge can be made smaller, paused and resumed', async () => {
+  const { go, id } = await withTask();
+  assert.equal((await go('PATCH', `/api/tasks/${id}`, { minutes: 500 })).status, 400);
+  await go('PATCH', `/api/tasks/${id}`, { minutes: 2 });
+  reply = { mode: 'aunty', lines: [line, line, line] };
+  assert.equal((await go('POST', `/api/tasks/${id}/challenge`, {})).task.minutes, 2);
+  assert.equal(promptOf(calls.at(-1)).data.minutes, 2);
+  assert.ok((await go('POST', `/api/tasks/${id}/pause`, { paused: true })).task.challenge_paused_at);
+  assert.equal((await go('POST', `/api/tasks/${id}/pause`, { paused: false })).task.challenge_paused_at, null);
+  assert.equal((await go('POST', `/api/tasks/${id}/pause`, {})).status, 400);
 });
 
 test('a muted or forgotten case is not brought up or added to', async () => {

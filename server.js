@@ -26,7 +26,7 @@ function present(result, ctx) {
   const lang = result.backup || result.fixed ? 'hinglish' : ctx.language;
   const level = result.mode === 'aunty' ? ctx.level : 'calm';
   return {
-    mode: result.mode, backup: result.backup, reason: result.reason,
+    mode: result.mode, approach: result.approach, backup: result.backup, reason: result.reason,
     lines: result.lines.map(({ caption, say, id }) => {
       const key = randomUUID();
       voices.set(key, { say, lang, level });
@@ -48,7 +48,7 @@ const care = async c => {
 };
 const facts = async (c, task) => {
   const dream = task.dream_id && await store.dream(c.user, task.dream_id);
-  return { dream: dream?.text, short: dream?.short || task.title, task: task.title, times_postponed: task.times_moved };
+  return { dream: dream?.text, short: dream?.short || task.title, task: task.title, times_postponed: task.times_moved, minutes: task.minutes };
 };
 const kindsOf = category => (category === 'avoidance' ? LAFDE.avoidance_kinds : [category]);
 // What she may bring up: nothing when memory is off, and nothing from a muted case file.
@@ -59,9 +59,9 @@ async function memoryOf(c, ctx) {
 }
 const ENDED = {
   done: 'they gave this excuse, then finished the task anyway',
-  started: 'they gave this excuse, then worked on the task for 10 minutes, but did not finish it',
+  started: 'they gave this excuse, then worked on the task, but did not finish it',
   postponed: 'they gave this excuse and postponed the task',
-  tried: 'they gave this excuse, started the 10 minutes, then stopped and postponed the task',
+  tried: 'they gave this excuse, started the challenge, then stopped and postponed the task',
 };
 const daysAgo = (day, now) => { const n = Math.round((Date.parse(now) - Date.parse(day)) / 864e5); return n < 1 ? 'earlier today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 const openTask = async (c, id) => {
@@ -77,6 +77,8 @@ const routes = {
     for (const f of me.cases) {
       const tasks = outcome => new Set(past.filter(p => lafdaOf(p.kind).kind === f.category && p.outcome === outcome).map(p => p.task_id)).size;
       Object.assign(f, { done: tasks('done'), started: tasks('started'), postponed: tasks('postponed') });
+      // The evidence: the last few times, in the order they happened.
+      f.trail = past.filter(p => lafdaOf(p.kind).kind === f.category).slice(0, 4).map(p => ({ day: p.day, said: p.text, ended: p.outcome === 'postponed' && p.tried ? 'tried' : p.outcome, approach: p.approach }));
     }
     return { live, voice: voiceOn, level3: LEVEL3 !== 'off', lafde: LAFDE.lafde, languages: Object.entries(LANGUAGES).filter(([, l]) => l.offered).map(([id, l]) => ({ id, name: l.name })), now: Date.now(), ...me };
   },
@@ -108,7 +110,7 @@ const routes = {
   },
   'PATCH /api/dreams/:id': async (c, b, id) => {
     need(b.status === undefined || ['active', 'paused', 'achieved'].includes(b.status), 'bad_status');
-    need(await store.updateDream(c.user, id, { short: str(b.short, 60) || null, status: b.status }), 'not_found');
+    need(await store.updateDream(c.user, id, { short: str(b.short, 60) || null, status: b.status, outcome: safety(str(b.outcome, 120)) === 'care' ? null : str(b.outcome, 120) || null }), 'not_found');
   },
   'DELETE /api/dreams/:id': async (c, b, id) => { need(await store.deleteDream(c.user, id), 'not_found'); },
   'PATCH /api/milestones/:id': async (c, b, id) => {
@@ -133,6 +135,10 @@ const routes = {
     return { task: await store.addTask(c.user, { title, dream: b.dream_id }, c.day) };
   },
   'PATCH /api/tasks/:id': async (c, b, id) => {
+    if (b.minutes !== undefined) {
+      need([10, 5, 2].includes(b.minutes), 'bad_minutes');
+      return void need(await store.setMinutes(c.user, id, b.minutes), 'not_found');
+    }
     if (b.today) return void need(await store.pullToToday(c.user, id, c.day), 'not_found');
     if (safety(str(b.title, 140)) === 'care') return care(c);
     need(await store.renameTask(c.user, id, need(str(b.title, 140), 'no_text')), 'not_found');
@@ -166,11 +172,12 @@ const routes = {
     // How she answers is decided here, from what happened after the same excuse before.
     const { approach, last } = chooseApproach(counts ? past.filter(p => p.kind === kind) : [], kind, ctx.level);
     const ended = last && (last.outcome === 'postponed' && last.tried ? 'tried' : last.outcome);
+    const plans = await store.plans(c.user), planFor = category => plans.find(p => p.category === category)?.then_do;
     const r = await react(ctx, 'excuse', {
       ...await facts(c, task), excuse: text || answer?.text || lafda.name, kind, situation: answer?.text,
       same_excuse_this_week: counts ? await store.sameExcuse(c.user, kind, c.day) + 1 : 1,
       case_file: file ? { pattern: file.pattern, times: file.times + 1 } : undefined,
-      approach,
+      approach, their_plan: lafda.private ? undefined : planFor(lafda.kind),
       last_time: last && { outcome: last.outcome, when: daysAgo(last.day, c.day), their_task_then: last.task || undefined, they_said: last.text || undefined, what_happened: ENDED[ended] },
       older_excuses: lafda.private ? [] : past.filter(p => p.text).slice(0, 5).map(p => p.text),
     });
@@ -184,7 +191,7 @@ const routes = {
     await store.addExcuse(c.user, id, { kind: remember ? known : null, text: remember && !found.private ? text || null : null, line: r.lines[0]?.id, approach: r.mode === 'aunty' ? r.approach : null }, c.day);
     const now = ctx.memory && await store.countCase(c.user, { category: found.kind, pattern: answer?.text || found.name, create: !found.private }, c.day);
     return {
-      category: found.kind, name: found.name, action: found.action,
+      category: found.kind, name: found.name, action: found.action, when: found.when, plan: planFor(found.kind),
       count: remember && known !== 'other' ? await store.sameExcuse(c.user, known, c.day) : 0, times: now?.times || 0,
       // Shown on screen, so that people can see what she remembers and why she changed her tune.
       recall: r.mode === 'aunty' && last && known === kind && kind !== 'tired' ? { day: last.day, said: last.text, ended, approach: r.approach } : undefined,
@@ -193,6 +200,16 @@ const routes = {
       ...present(r, ctx),
     };
   },
+
+  // "When this gets in the way, I will do that."
+  'POST /api/plans': async (c, b) => {
+    const lafda = need(LAFDE.lafde.find(l => l.kind === b.category), 'bad_category');
+    const then = need(str(b.then, 140), 'no_text');
+    if (safety(then) === 'care') return care(c);
+    await store.ensureUser(c.user);
+    return { plan: await store.setPlan(c.user, lafda.kind, then) };
+  },
+  'DELETE /api/plans/:id': async (c, b, id) => { need(await store.deletePlan(c.user, id), 'not_found'); },
 
   // "Yes, remember this", for a relationship or money pattern.
   'POST /api/cases': async (c, b) => {
@@ -217,6 +234,10 @@ const routes = {
     const r = await react(ctx, 'tempt', await facts(c, task));
     if (r.mode === 'care') return { task, now: Date.now(), ...await care(c) };
     return { task, now: Date.now(), ...present(r, ctx) };
+  },
+  'POST /api/tasks/:id/pause': async (c, b, id) => {
+    need(typeof b.paused === 'boolean', 'bad_setting');
+    return { task: need(await store.pauseChallenge(c.user, id, b.paused), 'not_found'), now: Date.now() };
   },
   'POST /api/tasks/:id/finish': async (c, b, id) => {
     need(['done', 'started', 'postponed', 'rested'].includes(b.outcome), 'bad_outcome');
@@ -254,7 +275,7 @@ const readBody = async (req, max) => {
   }
   return Buffer.concat(parts);
 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json' };
 
 async function api(req, res, url) {
   const ip = String((process.env.TRUST_PROXY && req.headers['x-forwarded-for']) || req.socket.remoteAddress).split(',')[0].trim();
@@ -305,7 +326,7 @@ async function handle(req, res) {
   if (!file.startsWith(PUBLIC + path.sep)) throw new Fail(404, 'not_found');
   let data;
   try { data = await readFile(file); } catch { throw new Fail(404, 'not_found'); }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': name.startsWith('/fonts') ? 'max-age=604800' : 'no-cache' });
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': /^\/(fonts|aunty)/.test(name) ? 'max-age=604800' : 'no-cache' });
   res.end(data);
 }
 

@@ -117,3 +117,31 @@ test('an older database keeps its data when the new columns arrive', async () =>
   const me = await s.me(u, D1);
   assert.deepEqual([me.dreams.length, me.level, me.memory_on], [1, 2, true]);
 });
+
+test('a paused challenge does not lose time, and a smaller one stays small tomorrow', async () => {
+  const u = await start();
+  const { tasks: [t] } = await s.me(u, D1);
+  await s.setMinutes(u, t.id, 2);
+  await s.startChallenge(u, t.id, D1);
+  await db.query(`UPDATE tasks SET challenge_started_at = now() - interval '60 seconds' WHERE id = $1`, [t.id]);
+  await s.pauseChallenge(u, t.id, true);
+  await db.query(`UPDATE tasks SET challenge_paused_at = challenge_paused_at - interval '30 seconds' WHERE id = $1`, [t.id]);
+  const on = await s.pauseChallenge(u, t.id, false);
+  assert.equal(on.challenge_paused_at, null);
+  assert.ok(Math.abs(Date.now() - on.challenge_started_at - 30_000) < 3000, '30 seconds were used, not 60');
+  await s.finish(u, t.id, 'postponed', D1);
+  assert.equal((await s.me(u, D1)).tomorrow[0].minutes, 2);
+  assert.equal(await s.pauseChallenge(u, t.id, true), undefined, 'a closed task has no clock');
+});
+
+test('the week and the proof count only what really happened', async () => {
+  const u = await start();
+  const { tasks: [t] } = await s.me(u, D1);
+  await s.startChallenge(u, t.id, D1);
+  await s.finish(u, t.id, 'done', D1);
+  const me = await s.me(u, D3);
+  assert.equal(me.week.length, 7);
+  assert.deepEqual(me.week.find(d => d.day === D1), { day: D1, done: 1, tried: 1 });
+  assert.deepEqual(me.week.at(-1), { day: D3, done: 0, tried: 0 }, 'a missed day is only empty');
+  assert.deepEqual(me.proof, { done: 1, tried: 1, last_day: D1 });
+});

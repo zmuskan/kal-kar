@@ -75,5 +75,20 @@ CREATE TABLE IF NOT EXISTS case_files (
   UNIQUE (user_id, category)
 );
 
+-- What the user stands to gain (the O in WOOP), a smaller challenge, and a pause in it.
+ALTER TABLE dreams ADD COLUMN IF NOT EXISTS outcome text;
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS minutes int NOT NULL DEFAULT 10;
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS challenge_paused_at timestamptz;
+
+-- "When this gets in the way, I will do that." One rule per kind of lafda, in the
+-- user's own words. The "when" half is our phrase from data/lafde.json.
+CREATE TABLE IF NOT EXISTS plans (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  category text NOT NULL,
+  then_do text NOT NULL,
+  UNIQUE (user_id, category)
+);
+
 -- Estimated rupees spent on Sarvam each day, so a restart does not reset the limit.
 CREATE TABLE IF NOT EXISTS api_spend (day date PRIMARY KEY, rupees float8 NOT NULL);

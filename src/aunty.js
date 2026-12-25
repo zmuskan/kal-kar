@@ -108,9 +108,9 @@ const shape = (n, extra = {}) => ({
 });
 
 const MOMENTS = {
-  excuse: `the user has told you what is getting in the way: "kind" names it and "excuse" is in their words. Answer that excuse. Follow the APPROACH below. If there is a "last_time", they have given this kind of excuse before: bring up what they said or what happened then, and make it the heart of your line. If "same_excuse_this_week" is 2 or more, you may catch them out with the count. Use only the facts given and never invent a past event. Correct "kind" if it does not fit the excuse. "lines" holds one line.`,
-  tempt: `the user has started, and is working on the task for 10 minutes. "lines" holds three short lines, said a few minutes apart, that keep them going by reverse psychology: tempt them away with something she would really offer, dare them by doubting they will last, and last of all let slip that she is impressed.`,
-  started: `the user worked for the whole 10 minutes, and the task is not finished yet. You are surprised and a little impressed, and you want 10 more. "lines" holds one line.`,
+  excuse: `the user has told you what is getting in the way: "kind" names it and "excuse" is in their words. Answer that excuse. Follow the APPROACH below. If there is a "last_time", they have given this kind of excuse before: bring up what they said or what happened then, and make it the heart of your line. If "same_excuse_this_week" is 2 or more, you may catch them out with the count. If there is "their_plan", it is the rule they made for exactly this moment: you may hold them to it. Use only the facts given and never invent a past event. Correct "kind" if it does not fit the excuse. "lines" holds one line.`,
+  tempt: `the user has started, and is working on the task for the number of "minutes" given. "lines" holds three short lines, said a few minutes apart, that keep them going by reverse psychology: tempt them away with something she would really offer, dare them by doubting they will last, and last of all let slip that she is impressed.`,
+  started: `the user worked on the task, and it is not finished yet. You are surprised and a little impressed, and you want a little more. "lines" holds one line.`,
   postponed: `the user has moved the task to tomorrow. Give them one sarcastic line about "kal", let them off for today, and warn them that you will remember. "lines" holds one line.`,
   verdict: `it is the end of the day and you are reading out today's score from "counts". Taunt the postponed tasks, give honest credit for the finished ones, and be kind about "rested". Use only the numbers given. "lines" holds one line.`,
 };
@@ -132,7 +132,7 @@ export async function react(ctx, moment, data) {
   const n = moment === 'tempt' ? 3 : 1;
   const vars = { dream: data.short, task: data.task, count: String(data.same_excuse_this_week || '') };
   let when = moment;
-  if (moment === 'verdict') when = data.counts.done > data.counts.postponed ? 'done' : 'postponed';
+  if (moment === 'verdict') when = data.counts.done && data.counts.done >= data.counts.postponed ? 'done' : 'postponed';
   if (moment === 'excuse') when = data.same_excuse_this_week >= 2 && data.kind !== 'tired' && !lafdaOf(data.kind).private ? 'repeat' : data.kind;
   // She remembers how this excuse ended last time, so the saved lines do too.
   const recalled = moment === 'excuse' && data.last_time && data.kind !== 'tired' && !lafdaOf(data.kind).private;

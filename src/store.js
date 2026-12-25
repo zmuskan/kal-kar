@@ -20,7 +20,8 @@ export async function openDb(url, dir) {
   return db;
 }
 
-const TASK = `id, dream_id, title, day::text AS day, status, times_moved,
+const TASK = `id, dream_id, title, day::text AS day, status, times_moved, minutes,
+  (extract(epoch FROM challenge_paused_at) * 1000)::float8 AS challenge_paused_at,
   (extract(epoch FROM challenge_started_at) * 1000)::float8 AS challenge_started_at`;
 
 export const NEW_USER = { language: 'hinglish', level: 2, adult: false, paused: false, jokes_off: false, memory_on: true };
@@ -54,9 +55,9 @@ export function makeStore(db) {
       user, text, short, milestones.map(m => m.title), milestones.map(m => m.when), task, day),
     dream: (user, id) => one(`SELECT id, text, short, status FROM dreams WHERE user_id = $1 AND id = $2`, user, id),
     milestones: dream => all(`SELECT id, title, when_label AS when, done_at IS NOT NULL AS done FROM milestones WHERE dream_id = $1 ORDER BY position`, dream),
-    updateDream: (user, id, { short, status }) => one(
-      `UPDATE dreams SET short = coalesce($3, short), status = coalesce($4, status) WHERE user_id = $1 AND id = $2 RETURNING id`,
-      user, id, short ?? null, status ?? null),
+    updateDream: (user, id, { short, status, outcome }) => one(
+      `UPDATE dreams SET short = coalesce($3, short), status = coalesce($4, status), outcome = coalesce($5, outcome) WHERE user_id = $1 AND id = $2 RETURNING id`,
+      user, id, short ?? null, status ?? null, outcome ?? null),
     deleteDream: (user, id) => one(`DELETE FROM dreams WHERE user_id = $1 AND id = $2 RETURNING id`, user, id),
     updateMilestone: (user, id, { title, when, done }) => one(
       `UPDATE milestones m SET title = coalesce($3, m.title), when_label = coalesce($4, m.when_label),
@@ -68,6 +69,14 @@ export function makeStore(db) {
     addTask: (user, { title, dream }, day) => one(
       `INSERT INTO tasks (user_id, dream_id, title, day) VALUES ($1, $2, $3, $4) RETURNING ${TASK}`, user, dream ?? null, title, day),
     renameTask: (user, id, title) => one(`UPDATE tasks SET title = $3 WHERE user_id = $1 AND id = $2 RETURNING id`, user, id, title),
+    // A smaller challenge is still a challenge.
+    setMinutes: (user, id, minutes) => one(`UPDATE tasks SET minutes = $3 WHERE user_id = $1 AND id = $2 AND status = 'planned' RETURNING id`, user, id, minutes),
+    // While paused the clock stands still. Carrying on moves the start forward by the length of the pause.
+    pauseChallenge: (user, id, paused) => one(
+      paused
+        ? `UPDATE tasks SET challenge_paused_at = coalesce(challenge_paused_at, now()) WHERE user_id = $1 AND id = $2 AND status = 'planned' AND challenge_started_at IS NOT NULL RETURNING ${TASK}`
+        : `UPDATE tasks SET challenge_started_at = challenge_started_at + (now() - coalesce(challenge_paused_at, now())), challenge_paused_at = NULL
+           WHERE user_id = $1 AND id = $2 AND status = 'planned' AND challenge_started_at IS NOT NULL RETURNING ${TASK}`, user, id),
     // "Do it today instead", for a task waiting tomorrow.
     pullToToday: (user, id, day) => one(
       `UPDATE tasks SET day = $3 WHERE user_id = $1 AND id = $2 AND status = 'planned' AND day > $3 RETURNING id`, user, id, day),
@@ -77,7 +86,7 @@ export function makeStore(db) {
 
     async startChallenge(user, id, day) {
       const t = await one(
-        `UPDATE tasks SET challenge_started_at = now() WHERE user_id = $1 AND id = $2 AND status = 'planned' RETURNING ${TASK}`, user, id);
+        `UPDATE tasks SET challenge_started_at = now(), challenge_paused_at = NULL WHERE user_id = $1 AND id = $2 AND status = 'planned' RETURNING ${TASK}`, user, id);
       if (t) await log(user, 'defied', day, { task: id });
       return t;
     },
@@ -85,22 +94,22 @@ export function makeStore(db) {
     // outcome: done | started (worked, not finished) | postponed | rested
     async finish(user, id, outcome, day) {
       const t = outcome === 'started'
-        ? await one(`UPDATE tasks SET challenge_started_at = NULL WHERE user_id = $1 AND id = $2 AND status = 'planned' RETURNING ${TASK}`, user, id)
-        : await one(`UPDATE tasks SET status = $3, challenge_started_at = NULL WHERE user_id = $1 AND id = $2 AND status = 'planned' RETURNING ${TASK}`, user, id, outcome);
+        ? await one(`UPDATE tasks SET challenge_started_at = NULL, challenge_paused_at = NULL WHERE user_id = $1 AND id = $2 AND status = 'planned' RETURNING ${TASK}`, user, id)
+        : await one(`UPDATE tasks SET status = $3, challenge_started_at = NULL, challenge_paused_at = NULL WHERE user_id = $1 AND id = $2 AND status = 'planned' RETURNING ${TASK}`, user, id, outcome);
       if (!t) return;
       await log(user, outcome, day, { task: id });
       if (outcome === 'postponed' || outcome === 'rested')
-        await all(`INSERT INTO tasks (user_id, dream_id, title, day, times_moved) VALUES ($1, $2, $3, $4, $5)`,
-          user, t.dream_id, t.title, addDays(day, 1), t.times_moved + (outcome === 'postponed' ? 1 : 0));
+        await all(`INSERT INTO tasks (user_id, dream_id, title, day, times_moved, minutes) VALUES ($1, $2, $3, $4, $5, $6)`,
+          user, t.dream_id, t.title, addDays(day, 1), t.times_moved + (outcome === 'postponed' ? 1 : 0), t.minutes);
       return t;
     },
 
     // Tasks left untouched on an earlier day were postponed, whether or not anyone said so.
     rollover: (user, day) => all(
-      `WITH old AS (UPDATE tasks SET status = 'postponed', challenge_started_at = NULL
-         WHERE user_id = $1 AND status = 'planned' AND day < $2 RETURNING id, dream_id, title, day, times_moved),
+      `WITH old AS (UPDATE tasks SET status = 'postponed', challenge_started_at = NULL, challenge_paused_at = NULL
+         WHERE user_id = $1 AND status = 'planned' AND day < $2 RETURNING id, dream_id, title, day, times_moved, minutes),
        e AS (INSERT INTO events (user_id, task_id, type, day) SELECT $1, id, 'postponed', day FROM old)
-       INSERT INTO tasks (user_id, dream_id, title, day, times_moved) SELECT $1, dream_id, title, $2, times_moved + 1 FROM old`, user, day),
+       INSERT INTO tasks (user_id, dream_id, title, day, times_moved, minutes) SELECT $1, dream_id, title, $2, times_moved + 1, minutes FROM old`, user, day),
 
     // An excuse with no kind and no text only records that she begged.
     addExcuse: (user, task, { text, kind, line, approach }, day) => log(user, 'excuse', day, { task, text, kind, line, approach }),
@@ -133,6 +142,21 @@ export function makeStore(db) {
     forgetExcuses: (user, kinds) => all(
       `UPDATE events SET kind = NULL, text = NULL, approach = NULL WHERE user_id = $1 AND type = 'excuse' AND kind = ANY($2::text[])`, user, kinds),
 
+    plans: user => all(`SELECT id, category, then_do FROM plans WHERE user_id = $1 ORDER BY category`, user),
+    setPlan: (user, category, then_do) => one(
+      `INSERT INTO plans (user_id, category, then_do) VALUES ($1, $2, $3) ON CONFLICT (user_id, category) DO UPDATE SET then_do = excluded.then_do RETURNING id, category, then_do`, user, category, then_do),
+    deletePlan: (user, id) => one(`DELETE FROM plans WHERE user_id = $1 AND id = $2 RETURNING id`, user, id),
+
+    // What really happened on each of the last 7 days: finished, tried (started the clock), or neither.
+    week: (user, day) => all(
+      `SELECT d::date::text AS day, count(e.id) FILTER (WHERE e.type = 'done')::int AS done, count(e.id) FILTER (WHERE e.type = 'defied')::int AS tried
+       FROM generate_series($2::date - 6, $2::date, interval '1 day') d LEFT JOIN events e ON e.user_id = $1 AND e.day = d::date AND e.type IN ('done', 'defied')
+       GROUP BY d ORDER BY d`, user, day),
+    // Everything ever finished or tried, as proof on a bad day.
+    proof: user => one(
+      `SELECT count(*) FILTER (WHERE type = 'done')::int AS done, count(*) FILTER (WHERE type = 'defied')::int AS tried,
+         (max(day) FILTER (WHERE type IN ('done', 'defied', 'excuse')))::text AS last_day FROM events WHERE user_id = $1`, user),
+
     // Adds to today's bill, or returns nothing if that would pass the limit.
     spend: (day, rupees, limit) => one(
       `INSERT INTO api_spend AS s (day, rupees) SELECT $1::date, $2::float8 WHERE $2::float8 <= $3::float8
@@ -164,12 +188,12 @@ export function makeStore(db) {
 
     async me(user, day) {
       const u = await store.user(user);
-      if (!u) return { ...NEW_USER, day, dreams: [], tasks: [], tomorrow: [], cases: [], counts: null };
+      if (!u) return { ...NEW_USER, day, dreams: [], tasks: [], tomorrow: [], cases: [], plans: [], week: [], proof: { done: 0, tried: 0, last_day: null }, counts: null };
       await store.rollover(user, day);
-      const dreams = await all(`SELECT id, text, short, status FROM dreams WHERE user_id = $1 ORDER BY created_at`, user);
+      const dreams = await all(`SELECT id, text, short, status, outcome FROM dreams WHERE user_id = $1 ORDER BY created_at`, user);
       for (const d of dreams) d.milestones = await store.milestones(d.id);
       return {
-        ...u, id: undefined, day, dreams, cases: await store.cases(user),
+        ...u, id: undefined, day, dreams, cases: await store.cases(user), plans: await store.plans(user), week: await store.week(user, day), proof: await store.proof(user),
         tasks: await all(`SELECT ${TASK} FROM tasks WHERE user_id = $1 AND day = $2 ORDER BY created_at`, user, day),
         tomorrow: await all(`SELECT ${TASK} FROM tasks WHERE user_id = $1 AND day > $2 ORDER BY created_at`, user, day),
         counts: await store.counts(user, day),
