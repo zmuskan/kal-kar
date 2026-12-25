@@ -1,6 +1,8 @@
 # Product spec
 
-**Kal Kar** knows what you want from life, notices the *lafda* getting in the way, and turns that moment into 10 minutes of action. A 75-year-old Indian aunty taunts, scolds, dares and now and then encourages you until you get up and do it.
+**Your excuses have met their match.**
+
+**Kal Kar** is a personalised accountability character. It knows what you want from life, notices the *lafda* getting in the way, and turns that moment into 10 minutes of action. An Indian aunty, 75 and insisting she is 45, taunts, scolds, dares and now and then encourages you until you get up and do it.
 
 Status words used in every document here:
 
@@ -31,6 +33,32 @@ How a change gets made is in [DECISIONS.md](DECISIONS.md).
 | 7. Verdict | Today's real counts, her reaction, a share image | Built |
 
 Every line from Aunty must lead to one small action. The roast gets someone to open the app; the action is the point.
+
+## What makes it different (Built)
+
+Aunty recognises an excuse, recalls how it ended last time, answers differently because of that, sets a 10-minute challenge, and remembers the result.
+
+It is not a motivational chatbot, a task planner, a voice assistant, a quote generator or a tool that diagnoses anyone.
+
+| Capability | How it works |
+| --- | --- |
+| **Case Files** | For each repeated excuse: how often, what the user said, and whether that task was then finished, started or postponed. Shown to the user, who can mute or delete it |
+| **Reverse psychology engine** | Code picks one of five approaches from that history, before Sarvam writes a word. Sarvam writes the line in that approach |
+| **Defiance Mode** | 10 minutes on one small task. The user reports finished, started or stopped, and the report changes the next conversation |
+
+How the approach is chosen, in [`src/approach.js`](../src/approach.js):
+
+| Last time, after this same excuse | Approach now |
+| --- | --- |
+| never used before | teasing, or encouragement for a fear of failing |
+| they finished the task | encouragement, with that as the proof |
+| they worked on it but did not finish | reverse psychology: a bet that they will stop again |
+| they postponed it | scolding first. Then whatever has worked on them before, or else something not just tried: reverse psychology, then savage humour |
+| they rested | nothing. Rest is never held against anyone |
+
+Relationships and money only ever get teasing or encouragement. Level 1 never gets savage humour. The app tells the user what she remembered and which approach she is using.
+
+**The demo:** give the same excuse twice. The first time she teases. The second time she quotes the first and has changed her approach.
 
 ## Life Ke Lafde (Built)
 

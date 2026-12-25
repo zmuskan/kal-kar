@@ -49,8 +49,13 @@ All dates are 25 December 2026.
 | D30 | "Bhutiya" may describe a plan, never a person | Claude's reading of two instructions that pull apart |
 | D31 | Level 3 opens with only muskan's own saved lines. Replaces D20 | They wrote them. Live replies still wait for the safety tests |
 | D32 | Finished tasks and tiredness use saved lines only | Real replies got both wrong |
+| D33 | Positioning: a personalised accountability character. "Your excuses have met their match." replaces "Your dreams can wait. Aunty insists." | muskan |
+| D34 | She is 75 and insists she is 45. Adds to D24, and settles the "45-year-old" in a later brief | muskan |
+| D35 | Code, not Sarvam, chooses her approach, from what happened after the same excuse | It can be tested and explained, and it adapts even with saved lines |
+| D36 | The app shows what she remembered and which approach she chose | Memory should be visible, and it makes the difference clear in a demo |
+| D37 | Muting a case also stops her quoting it. Before, only the count stopped | A bug found in the audit |
 
-D19 to D23 and D30 to D32 were made by Claude, within muskan's direction. muskan can reverse any of them.
+D19 to D23, D30 to D32 and D35 to D37 were made by Claude, within muskan's direction. muskan can reverse any of them.
 
 ## Open
 

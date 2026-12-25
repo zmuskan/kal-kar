@@ -1,8 +1,8 @@
 # Kal Kar
 
-**Your dreams can wait. Aunty insists.**
+**Your excuses have met their match.**
 
-Tell Aunty what you want from your life. She turns it into three steps and one small task for today. Then tell her what is in the way, from doomscrolling to a situationship. She is 75, she has heard every excuse, and she will taunt, scold and dare you until you do 10 minutes of it. She remembers your excuses.
+Tell Aunty what you want from your life. She turns it into three steps and one small task for today. Then tell her what is in the way, from doomscrolling to a situationship. She is 75, insists she is 45, has heard every excuse, and she will taunt, scold and dare you until you do 10 minutes of it. She remembers your excuses.
 
 Built for the Sarvam AI Year-End Hackathon.
 

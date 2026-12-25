@@ -22,7 +22,7 @@ There is one Aunty and one prompt. Categories and levels are settings, not separ
 
 | Part | Content | Status |
 | --- | --- | --- |
-| 1. Character | 75, from UP, sharp, loving, unimpressed. How her age should and should not show | Built |
+| 1. Character | 75 and insisting on 45, from UP, sharp, loving, unimpressed. How her age should and should not show | Built |
 | 2. Job and method | get them to do one small thing; understand, react, taunt, encourage if true, step. What she believes | Built |
 | 3. Limits | length, no guessing gender, banned topics | Built |
 | 4. Drop the act | when to answer `serious` or `care` | Built |
@@ -31,11 +31,13 @@ There is one Aunty and one prompt. Categories and levels are settings, not separ
 | 7. Language | one block for the chosen language | Built |
 | 8. Level | one block for the chosen level | Built |
 | 9. Moment | what just happened and what to return | Built |
-| 10. Saved lines | up to 4 fitting lines chosen by code from `data/lines.json` | Built |
+| 10. Approach | for an excuse: one of teasing, scolding, savage humour, reverse psychology or encouragement, chosen by code from what happened last time | Built |
+| 11. Age joke | allowed for about one line in six, otherwise ruled out | Built |
+| 12. Saved lines | up to 4 fitting lines chosen by code from `data/lines.json` | Built |
 
 ## What the user message carries
 
-A JSON object with only what this moment needs: dream, task, excuse, excuse type, times used this week, and up to 8 older excuses. No name, ID, address or cookie.
+A JSON object with only what this moment needs: dream, task, excuse, excuse type, times used this week, up to 5 older excuses, and `last_time`: when they last gave this excuse, for which task, what they said and what happened after. Nothing from a muted case, and never their words about a relationship or money. No name, ID, address or cookie.
 
 ## Moments
 
@@ -84,7 +86,16 @@ After the change to a Hindi-first, 75-year-old Aunty (13 more real replies):
 | Tired people were pushed | saved lines only |
 | Lines kept opening with "AI engineer banne ka sapna" | the prompt says not to. Better, not gone |
 
-Still open: her live lines are less funny than muskan's own, she sometimes guesses a gender, and Dakhni phrasing needs a native speaker.
+After history was added (30 more real replies):
+
+| Problem seen | Fix |
+| --- | --- |
+| She mixed up last time's task with today's | the earlier task is now named |
+| "Reverse psychology" still ended by telling them to start | the approach rules that out, and nothing else asks for a step |
+| Left to choose, she mentioned her age in about half her lines, and once called the user 45 | code decides when, and a check refuses the rest |
+| Captions for a postponed task came back in Devanagari | the Roman letters rule is repeated at the end. 2 of 2 were right afterwards |
+
+Still open: after a task is postponed she sometimes still tells them to start today. Her live lines are less funny than muskan's own, she sometimes guesses a gender, and Dakhni phrasing needs a native speaker.
 
 ## Changing the prompt
 

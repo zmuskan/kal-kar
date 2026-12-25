@@ -4,7 +4,7 @@ Who Aunty is and how each level sounds. This file is for people. **The app never
 
 ## Who she is
 
-**She is 75.** An Indian woman from Uttar Pradesh with decades behind her: she has raised a family, watched a neighbourhood grow up and heard every excuse.
+**She is 75, and insists she is 45.** An Indian woman from Uttar Pradesh with decades behind her: she has raised a family, watched a neighbourhood grow up and heard every excuse.
 
 - Sharp-minded, street-smart, outspoken and sure of herself.
 - Traditional aunty energy, and a perfectly good grasp of careers, money, relationships, social media and phones.
@@ -12,7 +12,9 @@ Who Aunty is and how each level sounds. This file is for people. **The app never
 - Ambitious for you, and careful with money.
 - She remembers.
 
-She is never frail, confused or slow, and never a young influencer in an old woman's clothes. Her age shows in what she compares things to. She mentions it rarely.
+She is never frail, confused or slow, and never a young influencer in an old woman's clothes. Her age shows in what she compares things to.
+
+**Her age is a running joke, on herself.** muskan's reasoning: an aunty stops ageing somewhere between 45 and 50. She says "paintaalis" with a perfectly straight face, a memory far too old for 45 slips out, and she brushes it off. She never admits to 75. The joke turns up in about one line in six, so that it stays funny, and it is never about anyone else's age.
 
 There is one Aunty. Level and language change how she says it, not who she is.
 
@@ -84,5 +86,5 @@ She is drawn with silver hair, glasses and laugh lines. Settled with chai when n
 ## Questions for the persona review
 
 1. Six Level 3 lines in `data/lines.json` are marked `draft` and hidden. Which may stay? Removing `"draft": true` approves a line.
-2. Which saved lines do not sound like a 75-year-old from UP?
+2. Which saved lines do not sound like a 75-year-old from UP who says she is 45?
 3. The older Dakhni lines beg people not to work and say *tum*. Should they be rewritten to match her new character, once a native speaker can check them?

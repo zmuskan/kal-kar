@@ -107,6 +107,6 @@ In 4 of 4 real replies about a finished task, she told the person to start it, o
 - The API key is read only by the server. It is never in browser code, Git, logs or chat.
 - Users are anonymous: a random ID in a cookie, no name or email.
 - The app tells users that their messages are processed by Sarvam.
-- Everyday excuses are stored so Aunty can remember them. For relationships and money, only our own label and a count are stored, and only after a yes.
+- Everyday excuses are stored so Aunty can remember them, with how she answered and what happened to the task. A muted case is not brought up or added to. For relationships and money, only our own label and a count are stored, and only after a yes.
 - Distress, illness and money worry are never stored.
 - The user can mute or delete a case, switch memory off, or delete everything.
