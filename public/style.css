@@ -1,78 +1,175 @@
 @font-face{font-family:"Yatra One";src:url(/fonts/yatra.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Mukta;src:url(/fonts/mukta-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Mukta;src:url(/fonts/mukta-600.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{color-scheme:dark;--rani:#7d1040;--deep:#5e0a2f;--line:#a83a68;--mustard:#ffc53d;--ink:#33111f;--soft:#ffd9e6;--mint:#a9dac5}
+:root{--burgundy:#3c0a22;--rani:#8a1048;--mustard:#ffc53d;--emerald:#0f4636;--cream:#fdf1d8;--terracotta:#a8482a;--ink:#33111f}
+/* Every screen is a thing in Aunty's house. A set changes the material, never the layout rules. */
+body{--bg:var(--rani);--fg:#fff;--soft:#ffdbe8;--line:#c04a7f;--well:#650a35;--go:var(--mustard);--gofg:var(--ink);--mark:var(--mustard)}
+[data-set=talk]{--bg:#5d0b32;--line:#a83a68;--well:#43061f}
+[data-set=calm],[data-set=restart]{--bg:var(--emerald);--soft:#d3ebdf;--line:#3f7d68;--well:#0a3327}
+[data-set=win]{--bg:#a3154f;--line:#d8628f;--well:#780c38}
+[data-set=clock]{--bg:#f3b52f;--fg:var(--ink);--soft:#4c1a2c;--line:#a96503;--well:#ffd673;--go:#7d1040;--gofg:#fff;--mark:#7d1040}
+[data-set=diary],[data-set=ledger]{--bg:var(--cream);--fg:var(--ink);--soft:#6b3a4c;--line:#d5bf95;--well:#f5e2b8;--go:var(--rani);--gofg:#fff;--mark:#b01550}
+[data-set=board]{--bg:#123f33;--soft:#d3ebdf;--line:#3f7d68;--well:#0b2e25}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--rani);color:#fff;font:400 17px/1.5 Mukta,system-ui,sans-serif;display:grid;grid-template-rows:max(290px,46svh) auto;overflow-x:clip}
-h1,h2{font-family:"Yatra One",Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,8vw,46px)}h2{font-size:24px}
-h1:focus{outline:none}
-p{margin:0}
-#scene{position:relative;overflow:hidden;background:#1c6354}
-#room{position:absolute;inset:0;width:100%;height:100%;display:block}
-#caption{position:absolute;left:0;right:0;bottom:14px;margin:auto;width:fit-content;max-width:min(92%,620px);padding:7px 14px;background:rgb(20 6 12/.86);color:#fff;font-weight:600;font-size:clamp(17px,4.6vw,23px);line-height:1.35;text-align:center;border-radius:4px;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.5 Mukta,system-ui,sans-serif;display:grid;grid-template-rows:52px max(280px,42svh) auto;overflow-x:clip;transition:background-color .5s}
+body:is([data-set=diary],[data-set=board],[data-set=ledger]){grid-template-rows:52px max(190px,27svh) auto}
+h1,h2,h3{font-family:"Yatra One",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,9.500vw,54px)}h2{font-size:25px}h3{font-size:20px}
+h1:focus{outline:none}p{margin:0}ul,ol{list-style:none;margin:0;padding:0}
+
+#bar{display:flex;align-items:center;gap:6px;padding:0 10px 0 16px;background:var(--burgundy);color:#fff;border-bottom:3px solid var(--mustard);position:sticky;top:0;z-index:5}
+#bar b{font:400 26px/1 "Yatra One",Georgia,serif;color:var(--mustard);margin-right:auto;white-space:nowrap}
+#bar button{min-height:44px;padding:0 10px;border:0;background:none;color:#fff;font-size:15px}
+#tone::after{content:" ▾";color:var(--mustard)}
+
+#scene{position:relative;overflow:hidden;background:#14513f}
+#scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgb(36 4 18/.5));transition:opacity .6s}
+#photo.talk image:not(.talking){animation:alive .5s infinite alternate ease-in-out}
+#caption{position:absolute;z-index:1;left:0;right:0;bottom:12px;margin:auto;width:fit-content;max-width:min(94%,640px);padding:6px 14px;background:rgb(20 6 12/.88);color:#fff;font-weight:600;font-size:clamp(17px,4.500vw,24px);line-height:1.35;text-align:center;text-wrap:balance}
 #caption:empty{display:none}
 #caption.long{font-size:clamp(15px,4vw,20px);line-height:1.3;text-wrap:wrap}
-#controls{position:absolute;top:44%;right:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-#controls button{min-height:44px;padding:0 14px;background:rgb(20 6 12/.72);border:0;color:#fff;font-size:15px}
-.level{display:grid;gap:4px;text-align:left}.level small{font-weight:400;font-size:15px;color:var(--soft)}.level[aria-pressed=true]{background:var(--mustard);border-color:var(--mustard);color:var(--ink)}.level[aria-pressed=true] small{color:var(--ink)}
-.action{border-left:4px solid var(--mustard);padding-left:12px}
-select{background:var(--deep);width:100%}
-.note .row{margin-top:10px}
-#panel{padding:24px max(18px,env(safe-area-inset-left)) 28px;display:flex;flex-direction:column;gap:18px;width:100%;max-width:640px;margin:0 auto}
-.lead{color:var(--soft);max-width:54ch}
-button,select{font:600 17px/1.2 Mukta,system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
-button:hover{background:rgb(255 255 255/.12)}
-button.go{background:var(--mustard);border-color:var(--mustard);color:var(--ink);font-size:20px;min-height:58px}
-button.go:hover{background:#ffd566}
+#caption.wait::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.4em;border-radius:50%;background:var(--mustard);animation:blip .7s infinite alternate}
+
+#panel{overflow-x:clip;padding:26px max(20px,env(safe-area-inset-left)) 24px;display:flex;flex-direction:column;gap:18px;width:100%;max-width:660px;margin:0 auto}
+.lead{color:var(--soft);max-width:54ch;font-size:18px}
+button,select{font:600 17px/1.2 Mukta,system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:4px;border:2px solid var(--fg);background:transparent;color:var(--fg);cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--fg) 12%,transparent)}
+button.go{background:var(--go);border-color:var(--go);color:var(--gofg);font-size:20px;min-height:60px;box-shadow:0 5px 0 color-mix(in srgb,var(--go) 62%,#000);transition:transform .1s,box-shadow .1s}
+button.go:hover{background:color-mix(in srgb,var(--go) 88%,#fff)}
+button.go:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--go) 62%,#000)}
 button.text{border:0;padding:8px 0;min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px;color:var(--soft);background:none}
 button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
-input,textarea{font:400 18px/1.4 Mukta,system-ui,sans-serif;width:100%;padding:12px 14px;border:0;border-radius:8px;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+input:not([type=radio],[type=checkbox]),textarea,select{font:400 18px/1.4 Mukta,system-ui,sans-serif;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:4px;background:#fffdf7;color:var(--ink)}
 textarea{resize:vertical;min-height:88px;display:block}
 ::placeholder{color:#7b5a67;opacity:1}
-label{font-weight:600;display:block;margin-bottom:6px}
+label,legend{font-weight:600;display:block;margin-bottom:6px;padding:0}
+fieldset{border:0;margin:0;padding:0}
 form,.stack{display:flex;flex-direction:column;gap:14px}
-.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 .row .go{flex:1 1 200px}
 .mic.on{background:#fff;color:#b3123c}
-.quick{display:flex;flex-wrap:wrap;gap:8px}.quick button{min-height:44px;padding:6px 14px;font-size:16px;border-width:1.500px;border-color:var(--line);background:var(--deep)}
-ul,ol{list-style:none;margin:0;padding:0}
-.tasks li{padding:16px 0;border-top:1.500px solid var(--line);display:grid;gap:10px}
-.tasks li:last-child{border-bottom:1.500px solid var(--line)}
-.tasks b{font-weight:600;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
-.tasks small,.small{font-size:15px;color:var(--soft)}
-.closed b{font-weight:400;font-size:18px}
-nav{display:flex;gap:4px;border-top:1.500px solid var(--line);margin-top:auto;padding-top:10px}
-nav button{flex:1;border:0;padding:8px 4px;color:var(--soft)}nav button[aria-current]{color:var(--mustard);text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:3px}
-.time{font:400 clamp(72px,24vw,120px)/1 "Yatra One",Georgia,serif;font-variant-numeric:tabular-nums;color:var(--mustard)}
-.score{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.score div{background:var(--deep);border-radius:8px;padding:16px}
-.score strong{display:block;font:400 60px/1 "Yatra One",Georgia,serif;color:var(--mustard)}
-.dream{display:grid;gap:12px;padding-bottom:22px;border-bottom:1.500px solid var(--line)}
-.dream label{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:0;padding:8px 0;min-height:44px;cursor:pointer}
-.dream input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--mustard);margin:1px 0 0}
-.dream label:has(:checked) span{text-decoration:line-through;color:var(--soft)}
-.dream small{display:block;color:var(--soft);font-size:15px}
-.note{background:var(--deep);border-radius:8px;padding:12px 14px;font-size:16px}
-.note:empty{display:none}
+small,.small{font-size:15px;color:var(--soft)}
+.note{background:var(--well);padding:12px 14px;font-size:16px;border-left:4px solid var(--mark)}
+.note:empty{display:none}.note .row{margin-top:10px}
+
+nav{display:flex;position:sticky;bottom:0;margin:auto -20px -24px;padding:4px 6px max(4px,env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);z-index:3}
+nav button{flex:1;border:0;padding:8px 2px;color:var(--soft);font-size:16px;white-space:nowrap}
+nav button[aria-current]{color:var(--fg);box-shadow:inset 0 -4px 0 var(--mark)}
+
+/* today: one thing, big */
+.one{display:grid;gap:14px}.one h2{font-size:clamp(28px,7.500vw,42px);line-height:1.15;overflow-wrap:anywhere}
+.seg{display:flex;gap:0;align-items:center;flex-wrap:wrap}.seg span{margin-right:12px;color:var(--soft)}
+.seg button{min-width:64px;padding:8px 10px;margin-left:-2px}.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.tasks li{padding:14px 0;border-top:2px solid var(--line);display:grid;gap:8px}
+.tasks b{font-weight:600;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.closed b{font-weight:400}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.week i{display:block;height:34px;border:2px solid var(--line);font:400 20px/30px "Yatra One";color:var(--ink);margin-bottom:3px}
+.week .tried i{background:linear-gradient(135deg,var(--mustard) 50%,transparent 50%)}
+.week .done i{background:var(--mustard);border-color:var(--mustard)}
+.week small{font-size:13px}
+
+/* conversation */
+.said{align-self:flex-end;max-width:88%;background:var(--cream);color:var(--ink);padding:10px 16px;font-size:18px;position:relative;margin-bottom:6px;overflow-wrap:anywhere}
+.said::after{content:"";position:absolute;right:22px;bottom:-12px;border:solid transparent;border-width:12px 12px 0 0;border-top-color:var(--cream)}
+.quick{display:flex;flex-wrap:wrap;gap:8px}.quick button,.pick span{min-height:44px;padding:8px 14px;font-size:16px;border:2px solid var(--line);background:var(--well)}
+.rule{border:2px dashed var(--mark);padding:12px 16px;font-size:18px}.rule b{color:var(--mark)}
+/* a file slides out of the cabinet */
+.file{background:#e9c98b;color:var(--ink);padding:14px 16px;position:relative;margin-top:22px;box-shadow:0 8px 0 rgb(0 0 0/.25)}
+.file::before{content:"Case file";position:absolute;left:0;top:-24px;height:24px;padding:0 14px;background:#e9c98b;font:600 14px/26px Mukta}
+.file p+p{margin-top:6px}.file b{color:#8a1048}
+
+/* the clock */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#big{width:min(74vw,330px);align-self:center;display:block;filter:drop-shadow(6px 9px 0 rgb(80 40 0/.35))}
+.one .task{font-size:clamp(30px,8.500vw,48px);line-height:1.14;overflow-wrap:anywhere}
+.time{text-align:center;font:400 clamp(72px,22vw,120px)/.9 "Yatra One",Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* the diary */
+[data-set=diary] body,body[data-set=diary]{background-image:repeating-linear-gradient(transparent 0 33px,#ecd9b0 33px 35px)}
+.dream{display:grid;gap:14px;padding:4px 0 26px 22px;border-left:3px solid #e07a8f;border-bottom:2px solid var(--line)}
+.dream h2{font-size:32px}
+.wish{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}.wish dt{font-weight:600;color:var(--mark)}.wish dd{margin:0;overflow-wrap:anywhere}
+.path label{display:flex;gap:14px;align-items:flex-start;font-weight:400;margin:0;padding:8px 0;min-height:48px;cursor:pointer;position:relative}
+.path label+label::before{content:"";position:absolute;left:13px;top:-14px;height:20px;border-left:3px dotted var(--mark)}
+.path input{appearance:none;width:28px;height:28px;flex:none;margin:0;border:3px solid var(--mark);border-radius:50%;background:var(--cream);z-index:1;display:grid;place-items:center;cursor:pointer}
+.path input:checked{background:var(--mark)}.path input:checked::after{content:"✓";color:#fff;font:600 17px/1 Mukta}
+.path small{display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{margin:0;cursor:pointer}.pick input{position:absolute;opacity:0}.pick span{display:block}
+.pick input:checked+span{background:var(--mark);border-color:var(--mark);color:#fff}.pick input:focus-visible+span{outline:3px solid var(--fg);outline-offset:3px}
+
+/* the evidence board */
+body[data-set=board]{background-image:radial-gradient(rgb(255 255 255/.07) 1px,transparent 1.500px);background-size:9px 9px}
+.board{display:grid;gap:34px;position:relative;padding:12px 0}
+.board::before{content:"";position:absolute;left:50%;top:20px;bottom:40px;border-left:3px solid #e33d5c;transform:rotate(3deg)}
+.pin{background:var(--cream);color:var(--ink);padding:20px 18px 12px;position:relative;box-shadow:4px 8px 0 rgb(0 0 0/.28);--fg:var(--ink);--soft:#6b3a4c;--line:#d5bf95}
+.pin:nth-child(odd){transform:rotate(-1deg)}.pin:nth-child(even){transform:rotate(1.200deg);background:#f7dfa9}
+.pin::before{content:"";position:absolute;top:-9px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fa3,#c3253f 55%);box-shadow:2px 5px 3px rgb(0 0 0/.35)}
+.pin.muted{opacity:.7}
+.pin header{display:flex;gap:14px;align-items:baseline;justify-content:space-between}.pin header strong{font:400 40px/1 "Yatra One";color:#b01550;white-space:nowrap}
+.trail{margin:12px 0 4px;border-left:3px solid #b01550;padding-left:16px;display:grid;gap:10px}
+.trail li{position:relative}.trail li::before{content:"";position:absolute;left:-23px;top:8px;width:11px;height:11px;border-radius:50%;background:#b01550}
+.trail .done::before{background:#1f7a55}.trail q{font-weight:600}
+
+/* the ledger */
+body[data-set=ledger] #panel{border-left:10px solid #a3154f}
+.score{display:grid;grid-template-columns:1fr 1fr;border:solid var(--fg);border-width:3px 0}
+.score div{padding:12px 0}.score div+div{border-left:2px solid var(--fg);padding-left:18px}
+.score strong{display:block;font:400 72px/1 "Yatra One",Georgia,serif;color:var(--mark)}
+.accounts li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1.500px solid var(--line)}.accounts span:first-child{overflow-wrap:anywhere}.accounts b{white-space:nowrap}
+.stamp{justify-self:end;align-self:flex-end;font:400 30px/1 "Yatra One";padding:10px 16px 8px;border:4px double currentColor;color:#b01550;transform:rotate(-7deg);margin:-6px 6px 0 0}
+.stamp.good{color:#1a6b4a}
+
+.level{display:grid;gap:4px;text-align:left}.level small{font-weight:400}.level[aria-pressed=true]{background:var(--mustard);border-color:var(--mustard);color:var(--ink)}.level[aria-pressed=true] small{color:var(--ink)}
 .calls a{color:var(--mustard);font-weight:600;font-size:20px}
-.talk .shut{display:none}.talk .open{display:inline;transform-box:fill-box;transform-origin:center;animation:talk .22s infinite alternate}
-#head{transform-origin:400px 430px}
-.talk #head{animation:nod .9s infinite alternate ease-in-out}
-.tear{animation:tear 1.600s infinite ease-in}.t2{animation-delay:.7s}
-.steam{animation:steam 2.500s infinite alternate ease-in-out}
-.drama{transform-origin:50% 42%;animation:drama 1.500s}
-@keyframes talk{from{transform:scale(.7,.3)}to{transform:scale(1)}}
-@keyframes nod{from{transform:rotate(-2deg)}to{transform:rotate(2.500deg)}}
-@keyframes tear{from{transform:translateY(-4px);opacity:1}to{transform:translateY(48px);opacity:0}}
-@keyframes steam{from{transform:translateY(4px)}to{transform:translateY(-5px)}}
-/* the triple zoom every serial uses for terrible news */
-@keyframes drama{0%,20%{transform:scale(1)}26%,46%{transform:scale(1.250)}52%,72%{transform:scale(1.550)}78%,92%{transform:scale(1.900)}100%{transform:scale(1)}}
+
+/* --- Aunty: app.js picks the expression from real app state. --- */
+#photo{position:absolute;inset:0;width:100%;height:100%;display:block}
+#her{transform-origin:880px 941px;animation:alive 4.500s infinite alternate ease-in-out}
+#her .face,#her .whole{opacity:0;transition:opacity .28s}#her .mouth{opacity:0;transition:opacity .07s}#her .on{opacity:1}
+.talk #her{animation:speak 1.100s infinite alternate ease-in-out}
+[data-mood=laughing]:not(.talk) #her{animation:laugh .34s 6 alternate ease-in-out}
+[data-mood=disappointed]:not(.talk) #her{animation:shake 1.800s 1}
+
+/* --- scenes --- */
+#panel>*{animation:enter .42s backwards cubic-bezier(.2,.8,.3,1)}#panel>:nth-child(2){animation-delay:.05s}#panel>:nth-child(3){animation-delay:.1s}#panel>:nth-child(n+4){animation-delay:.15s}
+#panel.still>*,#panel>nav{animation:none}
+#panel .file{animation:slide .55s .55s backwards cubic-bezier(.2,.9,.3,1.150)}
+#panel .stamp{animation:stamp .4s .7s backwards cubic-bezier(.3,1.600,.5,1)}
+#panel .pin{animation:pinned .4s backwards}.pin:nth-child(2){animation-delay:.12s}.pin:nth-child(3){animation-delay:.24s}.pin:nth-child(n+4){animation-delay:.36s}
+.petals{width:auto!important;max-width:none!important;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4;margin:0}
+.petals i{position:absolute;top:-30px;width:16px;height:20px;background:#ff9d1c;border-radius:80% 10% 80% 10%;animation:fall 3.400s linear both}.petals i:nth-child(3n){background:#ffd23f}.petals i:nth-child(4n){background:#fffdf0}
+#intro{display:none}
+.open #intro{display:block;position:fixed;inset:0;z-index:20;animation:gone 2.700s forwards}
+#intro i{position:absolute;top:0;bottom:0;width:51%;left:0;background:repeating-linear-gradient(90deg,#6d0d35 0 22px,#8a1048 22px 44px,#4d0826 44px 60px);animation:left 1.200s 1.400s forwards cubic-bezier(.7,0,.3,1)}#intro i+i{left:auto;right:0;animation-name:right}
+#intro p{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(84px,25vw,240px)/1 "Yatra One";color:var(--mustard);text-shadow:0 6px 0 #33111f;animation:title 1.700s forwards}
+
+@keyframes alive{to{transform:scale(1.012)}}@keyframes speak{from{transform:rotate(-.35deg)}to{transform:rotate(.45deg) scale(1.012)}}@keyframes laugh{to{transform:translateY(-7px) rotate(.5deg)}}@keyframes shake{20%,60%{transform:translateX(-5px) rotate(-.4deg)}40%,80%{transform:translateX(5px) rotate(.4deg)}}
+@keyframes left{to{transform:translateX(-101%)}}@keyframes right{to{transform:translateX(101%)}}
+@keyframes title{0%{transform:scale(1.900);opacity:0}25%,70%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:0}}
+@keyframes gone{99%{visibility:visible}100%{visibility:hidden}}
+@keyframes enter{from{transform:translateY(18px);opacity:0}}@keyframes slide{from{transform:translateX(105%) rotate(4deg)}}@keyframes pinned{from{translate:0 -26px;opacity:0}}
+@keyframes stamp{from{transform:rotate(-7deg) scale(2.600);opacity:0}}@keyframes blip{to{opacity:.2}}
+@keyframes fall{to{transform:translate(var(--x),108vh) rotate(700deg)}}
+
+
+
+
+
+
+
 @media(min-width:900px){
-  body{grid-template:100%/minmax(0,1.250fr) minmax(420px,1fr);height:100vh}
-  #panel{overflow-y:auto;height:100vh;padding:48px 44px 28px}
-  #caption{bottom:40px}h1{font-size:46px}
+  body,body[data-set]{grid-template:60px minmax(0,1fr)/minmax(0,1.250fr) minmax(430px,1fr);height:100vh;overflow:hidden}
+  #bar{grid-column:1/-1;padding:0 24px}#bar b{font-size:32px}
+  #panel{overflow-y:auto;height:100%;max-width:none;padding:44px 48px 24px}#panel>*{max-width:620px;width:100%}#panel>.stamp,#panel>.said{width:auto}
+  #caption{bottom:44px}nav{margin-inline:-48px;padding-inline:40px;max-width:none!important;width:auto!important}
+  .time{font-size:110px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.petals,#intro{display:none!important}}
+/* Later rules, kept together: small fixes found by testing on a phone and a laptop. */
+#panel svg#big{flex:none}
+@media(min-width:900px){#panel svg#big{width:min(100%,34vh)}}
+body[data-set=board] .rule{--mark:#a3154f;background:#fff8e6}
+.accounts b{flex:none}

@@ -1,8 +1,9 @@
 const $ = s => document.querySelector(s);
-const panel = $('#panel'), room = $('#room'), caption = $('#caption');
+const panel = $('#panel'), photo = $('#photo'), caption = $('#caption');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const FAST = new URLSearchParams(location.search).has('fast'); // a 40-second timer, for filming a demo
-const LENGTH = FAST ? 40_000 : 600_000;
+const lengthOf = t => FAST ? 40_000 : (t?.minutes || 10) * 60_000;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let me, clockGap = 0, view, task, last = {}, tempts = [], ticker, heard = '';
 
@@ -28,25 +29,87 @@ const LEVELS = { 1: ['Sanskaari Aunty', 'Mild taunts, light sarcasm and a kind w
 const joking = () => !me.jokes_off && !me.paused;
 
 // --- Aunty ------------------------------------------------------------------
-function mood(m) {
-  for (const el of room.querySelectorAll('[data-m]')) el.setAttribute('display', el.dataset.m.split(' ').includes(m) ? 'inline' : 'none');
-  room.classList.remove('drama');
-  if (m === 'sad') { void room.getBoundingClientRect(); room.classList.add('drama'); }
+// Seven expressions. Each one is set by something that really
+// happened: see docs/FRONTEND_EXPERIENCE.md for the full table.
+const APPROACH_MOOD = { tease: 'sarcastic', scold: 'angry', savage: 'laughing', reverse: 'sarcastic', encourage: 'proud' };
+// Aunty is one still photo with her face laid over it, so the room never moves when her
+// expression does. faces.json says where each piece goes: see docs/DESIGN_SYSTEM.md.
+const FACES = await fetch('/aunty/faces.json').then(r => r.json()).catch(() => ({}));
+const FACE_OF = { suspicious: 'eyebrow', angry: 'scolding', idle: 'neutral', calm: 'neutral' };
+const faceOf = m => FACE_OF[m] || m;
+const layers = {};
+function layer(name) {
+  if (layers[name]) return layers[name];
+  const [x, y, width, height] = FACES[name] || [0, 0, 1672, 941]; // the entrance is a whole picture
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+  for (const [k, v] of Object.entries({ href: `/aunty/${name}.webp`, x, y, width, height, class: name.includes('-') ? 'mouth' : name === 'entrance' ? 'whole' : 'face' })) el.setAttribute(k, v);
+  $('#her').append(el);
+  return layers[name] = el;
 }
+let feeling = 'idle', later;
+function mood(m, then, wait = 1100) {
+  clearTimeout(later);
+  feeling = m; photo.dataset.mood = m;
+  const name = faceOf(m);
+  if (FACES[name]) layer(name);
+  for (const [n, el] of Object.entries(layers)) if (n !== 'entrance') el.classList.toggle('on', n === name);
+  if (then) later = setTimeout(() => mood(then), wait);
+}
+// She talks by swapping her mouth between shut, half open and open. A laugh is already open.
+let mouthing, mouthEnd;
+function talk(on, forMs) {
+  clearInterval(mouthing); clearTimeout(mouthEnd);
+  for (const [n, el] of Object.entries(layers)) if (n.includes('-')) el.classList.remove('on');
+  photo.classList.toggle('talk', on);
+  if (!on || still.matches) return;
+  let last = '';
+  mouthing = setInterval(() => {
+    const face = faceOf(feeling), next = ['', 'half', 'open', 'half'].filter(x => x !== last)[Math.floor(Math.random() * 3)];
+    for (const [n, el] of Object.entries(layers)) if (n.includes('-')) el.classList.toggle('on', n === `${face}-${next}`);
+    if (next && FACES[`${face}-${next}`]) layer(`${face}-${next}`).classList.add('on');
+    last = next;
+  }, 125);
+  if (forMs) mouthEnd = setTimeout(() => talk(false), forMs);
+}
+// The camera: what it must keep in view, as centre x, centre y, width, height.
+const SHOTS = { room: [870, 470, 1040, 900], talk: [880, 400, 800, 740], close: [880, 330, 620, 560], short: [880, 455, 900, 640], away: [240, 250, 460, 440] };
+let shot = 'room', frame;
+function aim(name = shot, cut) {
+  shot = name;
+  const box = $('#scene').getBoundingClientRect();
+  if (!box.width) return;
+  const [x, y, w, h] = SHOTS[name], ratio = box.height / box.width, W = Math.min(Math.max(w, h / ratio), 1671, 941 / ratio), H = W * ratio;
+  const fit = (v, size, max) => Math.min(Math.max(v, 0), max - size);
+  const to = [fit(x - W / 2, W, 1671), fit(y - H / 2, H, 941), W, H], from = photo.getAttribute('viewBox').split(' ').map(Number);
+  cancelAnimationFrame(frame);
+  if (cut || still.matches) return photo.setAttribute('viewBox', to.join(' '));
+  const start = performance.now();
+  const step = now => {
+    const p = Math.min((now - start) / 750, 1), e = 1 - (1 - p) ** 3;
+    photo.setAttribute('viewBox', to.map((v, i) => from[i] + (v - from[i]) * e).join(' '));
+    if (p < 1) frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+}
+new ResizeObserver(() => aim(shot, true)).observe($('#scene'));
+// Her answer: a raised eyebrow first if she has heard this one before.
+const answer = r => r.mode !== 'aunty' ? mood('calm') : r.recall ? mood('suspicious', APPROACH_MOOD[r.approach] || 'sarcastic') : mood(APPROACH_MOOD[r.approach] || 'sarcastic');
 const player = new Audio();
 let muted = false, turn = 0;
 try { muted = localStorage.kkMuted === '1'; } catch {}
 // Phones only allow sound that began with a touch, so wake the player on the first one.
 addEventListener('pointerdown', () => { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; player.play().catch(() => {}); }, { once: true });
-const hush = () => { turn++; player.pause(); globalThis.speechSynthesis?.cancel(); room.classList.remove('talk'); };
+const hush = () => { turn++; player.pause(); globalThis.speechSynthesis?.cancel(); talk(false); caption.classList.remove('wait'); };
 
 function say(line, m) {
   hush();
   if (m) mood(m);
   caption.textContent = line?.caption || '';
   caption.classList.toggle('long', caption.textContent.length > 110);
-  if (!line || muted) return;
-  const mine = turn, stop = () => mine === turn && room.classList.remove('talk'), start = () => mine === turn && room.classList.add('talk');
+  if (!line) return;
+  const silent = () => talk(true, Math.min(900 + caption.textContent.length * 55, 9000)); // no sound: she mouths the subtitle
+  if (muted) return silent();
+  const mine = turn, stop = () => mine === turn && talk(false), start = () => mine === turn && talk(true);
   if (line.voice) {
     player.src = line.voice;
     player.onplaying = start;
@@ -54,38 +117,29 @@ function say(line, m) {
     player.play().catch(stop);
   } else if (!me?.voice && globalThis.speechSynthesis) {
     const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-') === 'hi-IN');
-    if (!v) return;
+    if (!v) return silent();
     const u = new SpeechSynthesisUtterance(line.say || line.caption);
     Object.assign(u, { voice: v, lang: 'hi-IN', pitch: 0.9, onstart: start, onend: stop, onerror: stop });
     speechSynthesis.speak(u);
-  }
+  } else silent();
 }
 const WAITING = ['Ruk beta, soch rahi hoon…', 'One moment…'];
-const think = () => { hush(); caption.textContent = me?.paused ? '' : WAITING[joking() ? 0 : 1]; };
+const think = () => { hush(); caption.textContent = me?.paused ? '' : WAITING[joking() ? 0 : 1]; if (me?.paused) return; caption.classList.add('wait'); if (joking()) mood('suspicious'); };
 $('#mute').onclick = () => { muted = !muted; try { localStorage.kkMuted = muted ? '1' : ''; } catch {} if (muted) hush(); showMute(); };
 const showMute = () => { $('#mute').textContent = muted ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', muted); };
 
-// --- the wall clock -----------------------------------------------------------
-$('#ticks').innerHTML = [...Array(12)].map((_, i) => `<path d="M0-64V-${i % 3 ? 59 : 53}" stroke-width="${i % 3 ? 3 : 6}" transform="rotate(${i * 30})"/>`).join('');
-function drawClock(left) {
-  const now = new Date(), turnBy = (id, deg) => $(id).setAttribute('transform', `rotate(${deg})`);
-  if (left == null) {
-    $('#arc').setAttribute('d', '');
-    $('#hour').setAttribute('display', 'inline');
-    turnBy('#hour', (now.getHours() % 12) * 30 + now.getMinutes() / 2);
-    return turnBy('#minute', now.getMinutes() * 6);
-  }
-  const f = Math.min(left / LENGTH, .9999), a = f * 2 * Math.PI;
-  $('#hour').setAttribute('display', 'none');
-  turnBy('#minute', f * 360);
-  $('#arc').setAttribute('d', f > 0 ? `M0 0V-72A72 72 0 ${a > Math.PI ? 1 : 0} 1 ${72 * Math.sin(a)} ${-72 * Math.cos(a)}Z` : '');
+// --- the clock ------------------------------------------------------------------
+const TICKS = [...Array(12)].map((_, i) => `<path d="M0-64V-${i % 3 ? 59 : 53}" stroke-width="${i % 3 ? 3 : 6}" transform="rotate(${i * 30})"/>`).join('');
+const wedge = f => { const a = Math.min(f, .9999) * 2 * Math.PI; return f > 0 ? `M0 0V-72A72 72 0 ${a > Math.PI ? 1 : 0} 1 ${72 * Math.sin(a)} ${-72 * Math.cos(a)}Z` : ''; };
+function drawClock(left, length) {
+  const turnBy = (id, deg) => $(id)?.setAttribute('transform', `rotate(${deg})`);
+  $('#bigArc')?.setAttribute('d', wedge(left / length)); turnBy('#bigMinute', left / length * 360); turnBy('#bigSecond', -Math.ceil(left / 1000) * 6);
 }
-setInterval(() => view !== 'challenge' && drawClock(), 20_000);
 
 // --- views --------------------------------------------------------------------
 const micButton = '<button type="button" class="mic" data-do="mic">Speak it</button>';
 const dreamOf = t => me.dreams.find(d => d.id === t.dream_id);
-const nav = on => me.dreams.length || me.tasks.length ? `<nav aria-label="Main">${[['today', 'Today'], ['dreams', 'My dreams'], ['cases', 'Case Files'], ['verdict', 'Verdict']]
+const nav = on => me.dreams.length || me.tasks.length ? `<nav aria-label="Main">${[['today', 'Today'], ['dreams', 'Dreams'], ['cases', 'Case Files'], ['verdict', 'Verdict']]
   .map(([v, n]) => `<button type="button" data-do="nav" data-to="${v}" ${v === on ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>` : '';
 const noVoice = () => me.live ? '' : '<p class="note">Aunty is using her saved lines. Her own words start once a Sarvam key is added.</p>';
 const backupNote = r => r?.backup && me.live ? `<p class="note">${esc(PROBLEMS[r.reason] || 'Aunty\'s line to Sarvam dropped, so this is one of her saved lines.')}</p>` : '';
@@ -96,15 +150,28 @@ const remember = () => last.ask_to_remember ? `<div class="note" id="remember"><
 
 // What she remembers about this excuse, and how that changed her answer.
 const HOW = { tease: 'teasing you', scold: 'scolding you', savage: 'being savage', reverse: 'using reverse psychology', encourage: 'reminding you that you can' };
-const ENDED = { done: 'finished the task anyway', started: 'worked on it for 10 minutes', postponed: 'postponed the task', tried: 'started, then stopped and postponed it' };
-const dayName = day => day === me.day ? 'earlier today' : `on ${new Date(day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`;
-const recall = r => r ? `<div class="note" id="recall"><p><b>From your case file</b></p>
-  <p>Last time, ${dayName(r.day)}, ${r.said ? `you said “${esc(r.said)}” and` : 'you had this same excuse and you'} ${ENDED[r.ended]}.${r.approach ? ` So this time Aunty is ${HOW[r.approach]}.` : ''}</p></div>` : '';
+const ENDED = { done: 'finished the task anyway', started: 'worked on it', postponed: 'postponed the task', tried: 'started, then stopped and postponed it', rested: 'took the day to rest' };
+const nice = day => new Date(day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const dayName = day => day === me.day ? 'earlier today' : `on ${nice(day)}`;
+const recall = r => r ? `<div class="file" id="recall"><p>Last time, ${dayName(r.day)}, ${r.said ? `you said “${esc(r.said)}” and` : 'you had this same excuse and you'} ${ENDED[r.ended]}.</p>${last.count > 1 ? `<p>${last.count} times in the last week.</p>` : ''}${r.approach ? `<p><b>So this time Aunty is ${HOW[r.approach]}.</b></p>` : ''}</div>`
+  : last.count > 1 ? `<div class="file"><p>You have given her this kind of excuse ${last.count} times in the last week.</p></div>` : '';
+const lafdaName = kind => me.lafde.find(l => l.kind === kind);
+const ruleOf = kind => me.plans.find(p => p.category === kind);
+const rule = (kind, then) => `<p class="rule">When <b>${esc(lafdaName(kind).when)}</b>, I will <b>${esc(then)}</b>.</p>`;
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+// Proof, not praise: only what the database says really happened.
+const proof = () => me.proof.done ? `You have finished ${plural(me.proof.done, 'task')} here so far.` : me.proof.tried ? `You have started ${plural(me.proof.tried, 'challenge')} here so far. Starting counts.` : '';
+const week = () => me.week.some(d => d.done || d.tried) ? `<div class="stack"><h3>Your last 7 days</h3><ol class="week">${me.week.map(d => `<li class="${d.done ? 'done' : d.tried ? 'tried' : ''}"><i aria-hidden="true">${d.done || ''}</i><small>${new Date(d.day).toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })}</small><span class="sr">${d.done ? `${d.done} finished` : d.tried ? 'tried' : 'nothing yet'}</span></li>`).join('')}</ol><p class="small">Filled: finished something. Half: gave it a try. An empty day is only an empty day.</p></div>` : '';
+const size = t => `<div class="seg" role="group" aria-label="Length of the challenge"><span>Make it smaller:</span>${[10, 5, 2].map(n => `<button type="button" data-do="minutes" data-id="${t.id}" data-to="${n}" aria-pressed="${t.minutes === n}">${n} min</button>`).join('')}</div>`;
+
+// Which thing in the house each screen is. The CSS changes the material; the camera follows.
+const SETS = { today: 'today', welcome: 'title', lafda: 'talk', ask: 'talk', beg: 'talk', challenge: 'clock', dreams: 'diary', woop: 'diary', cases: 'board', verdict: 'ledger', edit: 'calm', tone: 'calm', adult: 'calm', care: 'calm' };
+const CAMERA = { talk: 'talk', clock: 'close', win: 'talk', restart: 'talk', diary: 'short', board: 'short', ledger: 'short' };
 
 const views = {
   welcome: () => `
     <h1 tabindex="-1">What do you want from your life?</h1>
-    <p class="lead">Tell Aunty one dream. She is 75, will tell you she is 45, has heard every excuse, and she will want to know what you are doing about it today.</p>
+    <p class="lead">Tell Aunty one dream. She says she is 45. She has heard fifty years of excuses, and yours have met their match.</p>
     <form data-do="dream"><div><label for="text">Your dream</label>
       <textarea id="text" maxlength="300" required placeholder="I want to become an AI engineer in six months"></textarea></div>
       <div class="row"><button class="go">Tell Aunty</button>${micButton}</div><p class="note" id="problem"></p></form>
@@ -112,15 +179,18 @@ const views = {
 
   today() {
     const open = me.tasks.filter(t => t.status === 'planned'), closed = me.tasks.filter(t => t.status !== 'planned');
-    const active = me.dreams.filter(d => d.status === 'active');
-    const label = { done: joking() ? 'Finished. Aunty has no taunt left.' : 'Finished.', postponed: joking() ? 'Postponed. Aunty has noted it.' : 'Moved to tomorrow.', rested: 'You rested. That counts as looking after yourself.' };
-    return `
-    <h1 tabindex="-1">${open.length ? 'Just this, today' : closed.length ? 'Nothing left for today' : 'Pick something small'}</h1>
-    ${backupNote(last)}
-    <ul class="tasks">${open.map(t => `<li><div><b>${esc(t.title)}</b><br><small>${esc([dreamOf(t)?.short, t.times_moved && `postponed ${t.times_moved} ${t.times_moved > 1 ? 'times' : 'time'}`].filter(Boolean).join(', '))}</small></div>
-      <div class="row"><button type="button" class="go" data-do="lafda" data-id="${t.id}">Something's in the way</button><button type="button" data-do="start" data-id="${t.id}">Start 10 minutes</button></div>
-      <div class="row"><button type="button" class="text" data-do="done" data-id="${t.id}">Already done</button><button type="button" class="text" data-do="edit" data-id="${t.id}">Change it</button><button type="button" class="text" data-do="drop" data-id="${t.id}">Remove</button></div></li>`).join('')}
-      ${closed.map(t => `<li class="closed"><div><b>${esc(t.title)}</b><br><small>${label[t.status]}</small></div></li>`).join('')}</ul>
+    const one = open.find(t => t.id === chosen) || open[0], active = me.dreams.filter(d => d.status === 'active');
+    const label = { done: 'Finished', postponed: 'Moved to tomorrow', rested: 'You rested. That counts as looking after yourself.' };
+    const slipped = one?.times_moved && !closed.some(t => t.status === 'done');
+    return `${one ? `<section class="one"><p class="small">${esc([dreamOf(one)?.short && `For: ${dreamOf(one).short}`, 'Just this, today'].filter(Boolean).join('. '))}</p><h1 tabindex="-1" class="task">${esc(one.title)}</h1>
+      ${slipped ? `<p class="note" id="restart">It slipped once before. That is one day, not who you are. ${proof()} ${one.minutes > 2 ? 'Start again with just 2 minutes if that is easier.' : ''}</p>` : ''}
+      <button type="button" class="go" data-do="start" data-id="${one.id}">Start ${one.minutes} minutes</button>
+      <button type="button" data-do="lafda" data-id="${one.id}">Something's in the way</button>${size(one)}
+      <div class="row"><button type="button" class="text" data-do="done" data-id="${one.id}">Already done</button><button type="button" class="text" data-do="edit" data-id="${one.id}">Change it</button><button type="button" class="text" data-do="drop" data-id="${one.id}">Remove</button></div></section>`
+      : `<h1 tabindex="-1">${closed.length ? 'Nothing left for today' : 'Pick something small'}</h1>`}
+    ${backupNote(last)}${week()}
+    ${open.length > 1 || closed.length ? `<ul class="tasks">${open.filter(t => t !== one).map(t => `<li><b>${esc(t.title)}</b><div><button type="button" class="text" data-do="choose" data-id="${t.id}">Do this one instead</button></div></li>`).join('')}
+      ${closed.map(t => `<li class="closed"><b>${esc(t.title)}</b><small>${label[t.status]}</small></li>`).join('')}</ul>` : ''}
     ${me.tomorrow.length ? `<div class="stack"><h2>Waiting for kal</h2><ul class="tasks">${me.tomorrow.map(t => `<li class="closed"><b>${esc(t.title)}</b><button type="button" data-do="pull" data-id="${t.id}">Do it today instead</button></li>`).join('')}</ul></div>` : ''}
     ${active.length ? `<div class="row">${active.map(d => `<button type="button" data-do="next" data-id="${d.id}">Next small task for ${esc(d.short)}</button>`).join('')}</div>` : ''}
     <form data-do="add"><div><label for="text">Add your own task</label><input id="text" maxlength="140" required placeholder="Apply to one internship" autocomplete="off"></div>
@@ -145,61 +215,90 @@ const views = {
     <button type="button" class="text" data-do="nav" data-to="today">Back</button>`,
 
   beg() {
-    const action = last.action ? `<p class="action"><b>One small thing:</b> ${esc(last.action)}</p>` : '';
+    const mine = last.plan ? `<div><p class="small">You made this rule for exactly this moment:</p>${rule(last.category, last.plan)}</div>` : last.action ? `<p class="rule"><b>One small thing:</b> ${esc(last.action)}</p>` : '';
+    const bubble = told?.text || lafdaName(told?.category)?.name;
     const start = text => `<button type="button" class="go" data-do="start" data-id="${task.id}">${text}</button>`;
     if (last.mode !== 'aunty') return `
-    <h1 tabindex="-1">${last.mode === 'paused' ? 'Aunty is paused' : last.stop || !me.jokes_off ? 'Aunty has stopped joking' : 'Your choice, no jokes'}</h1><p class="lead">${esc(task.title)}</p>${action}
-    <div class="stack">${last.action ? start('Start 10 minutes') : ''}<button type="button" class="${last.action ? '' : 'go'}" data-do="rest" data-id="${task.id}">I need to rest today</button>
+    <h1 tabindex="-1">${last.mode === 'paused' ? 'Aunty is paused' : last.stop || !me.jokes_off ? 'Aunty has stopped joking' : 'Your choice, no jokes'}</h1><p class="lead">${esc(task.title)}</p>${mine}
+    <div class="stack">${last.action ? start(`Start ${task.minutes} minutes`) : ''}<button type="button" class="${last.action ? '' : 'go'}" data-do="rest" data-id="${task.id}">I need to rest today</button>
     ${last.action ? `<button type="button" data-do="giveup" data-id="${task.id}">Move it to tomorrow</button>` : `<button type="button" data-do="start" data-id="${task.id}">I'm okay to do it now</button>`}</div>${remember()}`;
-    return `
-    <h1 tabindex="-1">Sun liya, beta?</h1><p class="lead">${esc(task.title)}</p>
-    ${last.count > 1 ? `<p>You have given her this kind of excuse ${last.count} times in the last week.</p>` : ''}${recall(last.recall)}${backupNote(last)}${action}
+    return `${bubble ? `<p class="said">${esc(bubble)}</p>` : ''}
+    <h1 tabindex="-1">Sun liya, beta?</h1>${recall(last.recall)}${backupNote(last)}${mine}<p class="lead">${esc(task.title)}</p>
     <div class="stack">${start("Dekh lena aunty, I'm doing it")}
-    <button type="button" data-do="giveup" data-id="${task.id}">Kal pakka, aunty</button></div>
-    ${remember()}${jokes(last)}<button type="button" class="text" data-do="rest" data-id="${task.id}">I really do need rest today</button>`;
+    <button type="button" data-do="giveup" data-id="${task.id}">Kal pakka, aunty</button>${size(task)}</div>
+    <div class="row"><button type="button" class="text" data-do="notNow">Not right now</button><button type="button" class="text" data-do="straight">Be serious with me</button><button type="button" class="text" data-do="rest" data-id="${task.id}">I really do need rest today</button></div>
+    ${remember()}${jokes(last)}`;
   },
 
   challenge: () => `
-    <h1 tabindex="-1">${esc(task.title)}</h1><p class="time" id="time" role="timer"></p>
-    <p class="lead" id="cheer">${FAST ? 'Demo speed: 40 seconds in place of 10 minutes.' : joking() && !tempts.calm ? 'Only until the clock runs out. Aunty doesn\'t think you\'ll last.' : 'Only until the clock runs out. Stop whenever you need to.'}</p>
+    <h1 tabindex="-1">${esc(task.title)}</h1>
+    <svg id="big" viewBox="-92 -92 184 184" aria-hidden="true"><circle r="90" fill="#6d0d35"/><circle r="82" fill="#ffc53d"/><circle r="74" fill="#fffaf0"/><path id="bigArc" fill="#e2487f"/><g stroke="#33111f" stroke-linecap="round">${TICKS}</g><path id="bigMinute" d="M0 12V-56" stroke="#33111f" stroke-width="6" stroke-linecap="round"/><path id="bigSecond" d="M0 16V-64" stroke="#d3203f" stroke-width="2.500" stroke-linecap="round"/><circle r="7" fill="#d3203f"/></svg>
+    <p class="time" id="time" role="timer"></p>
+    <p class="lead" id="cheer">${FAST ? `Demo speed: 40 seconds in place of ${task.minutes} minutes.` : joking() && !tempts.calm ? 'Aunty doesn\'t think you\'ll last.' : 'Only until the clock runs out. Stop whenever you need to.'}</p>
     <div class="stack"><button type="button" class="go" data-do="done" data-id="${task.id}">It's done</button>
-    <button type="button" data-do="worked" data-id="${task.id}" id="worked" hidden>I started, but there's more to do</button>
+    <div class="row"><button type="button" data-do="hold" id="hold">Pause the clock</button><button type="button" data-do="worked" data-id="${task.id}">I did some of it</button></div>
     <button type="button" class="text" data-do="giveup" data-id="${task.id}">${joking() ? 'Aunty was right, I\'m stopping' : 'Stop for today'}</button></div>`,
 
-  result: () => `
-    <h1 tabindex="-1">${(last.mode === 'aunty' ? { done: 'Aunty is speechless', started: 'She didn\'t expect that', postponed: 'Kal, again', rested: 'Rest well' } : { done: 'You finished it', started: 'You made a start', postponed: 'Tomorrow, then', rested: 'Rest well' })[last.outcome]}</h1>
-    <p class="lead">${{ done: 'Finished:', started: 'You gave it real time today:', postponed: 'Moved to tomorrow:', rested: 'It will be here tomorrow:' }[last.outcome]} ${esc(task.title)}</p>${last.beaten ? `<p class="note" id="beaten">${last.beaten.said ? `You said “${esc(last.beaten.said)}” and did it anyway.` : 'You had an excuse, and did it anyway.'} That is in your case file now.</p>` : ''}${backupNote(last)}
-    <div class="stack">${last.outcome === 'started' ? `<button type="button" class="go" data-do="start" data-id="${task.id}">10 more minutes</button>` : `<button type="button" class="go" data-do="nav" data-to="verdict">See today's verdict</button>`}
-    <button type="button" data-do="nav" data-to="today">Back to today</button></div>${jokes(last)}`,
+  result() {
+    const o = last.outcome, fun = last.mode === 'aunty', kind = told && lafdaName(told.kind);
+    const title = (fun ? { done: 'Aunty is speechless', started: 'She didn\'t expect that', postponed: 'Kal, again', rested: 'Rest well' } : { done: 'You finished it', started: 'You made a start', postponed: 'Tomorrow, then', rested: 'Rest well' })[o];
+    const what = { done: 'Finished:', started: 'You gave it real time today:', postponed: 'Moved to tomorrow:', rested: 'It will be here tomorrow:' }[o];
+    const again = o === 'postponed' && me.tomorrow.find(t => t.title === task.title);
+    return `${o === 'done' ? `<p class="petals" aria-hidden="true">${[...Array(18)].map((_, i) => `<i style="left:${(i * 37) % 100}%;--x:${(i * 53) % 120 - 60}px;animation-delay:${(i % 7) * .22}s"></i>`).join('')}</p>` : ''}
+    <h1 tabindex="-1">${title}</h1><p class="lead">${what} ${esc(task.title)}</p>
+    ${last.beaten ? `<div class="file" id="beaten"><p>${last.beaten.said ? `You said “${esc(last.beaten.said)}” and did it anyway.` : 'You had an excuse, and did it anyway.'} <b>That is evidence now.</b></p></div>` : ''}
+    ${['done', 'started'].includes(o) && proof() ? `<p class="note">${proof()}</p>` : ''}${o === 'postponed' ? `<p class="note">One missed day doesn't undo anything. ${proof()} It can come back smaller.</p>` : ''}${backupNote(last)}
+    <div class="stack">${o === 'started' ? `<button type="button" class="go" data-do="start" data-id="${task.id}">Go again</button>` : o === 'done' ? '<button type="button" class="go" data-do="nav" data-to="verdict">See today\'s verdict</button>' : again ? `<button type="button" class="go" data-do="tiny" data-id="${again.id}">Try just 2 minutes today</button>` : ''}
+    ${o !== 'rested' && kind && !ruleOf(kind.kind) ? '<button type="button" data-do="planFor">Make a plan for next time</button>' : ''}
+    <button type="button" data-do="nav" data-to="today">Back to today</button></div>${jokes(last)}`;
+  },
 
   verdict() {
-    const c = last.counts;
-    if (!c?.planned) return `<h1 tabindex="-1">Aaj ka hisaab</h1><p class="lead">No tasks today yet, so there is nothing to judge.</p>${nav('verdict')}`;
+    const c = last.counts, fun = last.mode === 'aunty';
+    if (!c?.planned) return `<h1 tabindex="-1">Aaj ka hisaab</h1><p class="lead">No tasks today yet, so there is nothing to add up.</p>${week()}${nav('verdict')}`;
+    const mark = { done: 'Finished', postponed: 'Kal', rested: 'Rested', planned: 'Still open' };
     return `<h1 tabindex="-1">Aaj ka hisaab</h1>
-    <div class="score"><div><strong>${c.postponed}</strong>postponed.${last.mode === 'aunty' ? '<br>Aunty has noted it.' : ''}</div><div><strong>${c.done}</strong>finished.${last.mode === 'aunty' ? '<br>Aunty has no taunt left.' : ''}</div></div>
-    ${c.open || c.rested ? `<p>${[c.open && `${c.open} still open today`, c.rested && `${c.rested} set aside so you could rest`].filter(Boolean).join(', ')}.</p>` : ''}
-    ${c.begged ? `<p>You gave her excuses for <b>${c.begged}</b> ${c.begged > 1 ? 'tasks' : 'task'} so far, and started <b>${c.defied}</b> of them after hearing her.</p>` : ''}
-    ${backupNote(last)}${last.mode === 'aunty' ? '<div class="row"><button type="button" class="go" data-do="share">Share her verdict</button></div>' : ''}<p class="note" id="problem"></p>${jokes(last)}${nav('verdict')}`;
+    ${fun ? `<p class="stamp ${c.done ? 'good' : ''}">${c.done > c.postponed ? 'Shabaash' : c.done ? 'Chalega' : c.postponed ? 'Kal phir' : 'Dekhte hain'}</p>` : ''}
+    <div class="score"><div><strong>${c.done}</strong>finished</div><div><strong>${c.postponed}</strong>postponed</div></div>
+    <ul class="accounts">${me.tasks.map(t => `<li><span>${esc(t.title)}</span><b>${mark[t.status]}</b></li>`).join('')}</ul>
+    ${c.begged ? `<p>You gave her excuses for <b>${plural(c.begged, 'task')}</b> so far, and started <b>${c.defied}</b> of them anyway.</p>` : ''}
+    ${week()}${backupNote(last)}${fun ? '<div class="row"><button type="button" class="go" data-do="share">Share her verdict</button></div>' : ''}<p class="note" id="problem"></p>${jokes(last)}${nav('verdict')}`;
+  },
+
+  // Wish, outcome, obstacle, plan. The wish is the dream they just gave.
+  woop() {
+    const d = me.dreams.find(x => x.id === view.dream), picked = view.kind || 'phone';
+    return `<h1 tabindex="-1">${d ? 'Now be honest, beta' : 'A plan for next time'}</h1><p class="lead">${d ? `You want <b>${esc(d.short)}</b>. A dream gets further when you know what will get in its way.` : 'Decide now, so you don\'t have to decide in the moment.'}</p>
+    <form data-do="woop" class="woop">${d ? `<div><label for="outcome">What would be the best thing about getting there?</label><input id="outcome" maxlength="120" placeholder="My own salary, my own rules" autocomplete="off"></div>` : ''}
+      <fieldset><legend>What usually gets in the way?</legend><div class="pick">${me.lafde.map(l => `<label><input type="radio" name="kind" value="${l.kind}" ${l.kind === picked ? 'checked' : ''}><span>${esc(l.name)}</span></label>`).join('')}</div></fieldset>
+      <div><label for="then" id="when">When ${esc(lafdaName(picked).when)}, I will</label><textarea id="then" maxlength="140" required>${esc(ruleOf(picked)?.then_do || lafdaName(picked).then)}</textarea></div>
+      <button class="go">Write it in the diary</button><p class="note" id="problem"></p></form>
+    <button type="button" class="text" data-do="nav" data-to="${d ? 'dreams' : 'today'}">Skip this</button>`;
   },
 
   dreams: () => `
-    <h1 tabindex="-1">My dreams</h1>${last.fresh && last.backup ? '<p class="note">This is a simple starter roadmap, because Sarvam wasn\'t available to write yours. Change any step below.</p>' : ''}
-    ${me.dreams.map(d => `<section class="dream"><div><h2>${esc(d.short)}</h2><p class="small">${esc(d.text)}${d.status !== 'active' ? ` (${d.status})` : ''}</p></div>
+    <h1 tabindex="-1">Dream diary</h1>${last.fresh && last.backup ? '<p class="note">This is a simple starter roadmap, because Sarvam wasn\'t available to write yours. Change any step below.</p>' : ''}
+    ${me.dreams.map(d => `<section class="dream"><h2>${esc(d.short)}</h2><dl class="wish"><dt>Wish</dt><dd>${esc(d.text)}${d.status !== 'active' ? ` (${d.status})` : ''}</dd>${d.outcome ? `<dt>Because</dt><dd>${esc(d.outcome)}</dd>` : ''}</dl>
       ${view.editing === d.id ? `<form data-do="saveDream" data-id="${d.id}"><div><label for="short">Short name</label><input id="short" maxlength="60" required value="${esc(d.short)}"></div>
         ${d.milestones.map((m, i) => `<div><label for="m${i}">Step ${i + 1}: ${esc(m.when)}</label><input id="m${i}" data-m-id="${m.id}" maxlength="100" required value="${esc(m.title)}"></div>`).join('')}
         <div class="row"><button class="go">Save</button><button type="button" data-do="editDream" data-id="">Cancel</button></div><p class="note" id="problem"></p></form>` : `
-      <div>${d.milestones.map(m => `<label><input type="checkbox" data-do="tick" data-id="${m.id}" ${m.done ? 'checked' : ''}><span>${esc(m.title)}<small>${esc(m.when)}</small></span></label>`).join('')}</div>
+      <div class="path">${d.milestones.map(m => `<label><input type="checkbox" data-do="tick" data-id="${m.id}" ${m.done ? 'checked' : ''}><span>${esc(m.title)}<small>${esc(m.when)}</small></span></label>`).join('')}</div>
       <div class="row"><button type="button" class="text" data-do="editDream" data-id="${d.id}">Edit</button>
         <button type="button" class="text" data-do="status" data-id="${d.id}" data-to="${d.status === 'active' ? 'paused' : 'active'}">${d.status === 'active' ? 'Pause' : 'Make active'}</button>
         ${d.status !== 'achieved' ? `<button type="button" class="text" data-do="status" data-id="${d.id}" data-to="achieved">I achieved it</button>` : ''}
         <button type="button" class="text" data-do="sure" data-what="dropDream" data-id="${d.id}">Remove</button></div>`}</section>`).join('')}
+    ${me.plans.length || me.dreams.length ? `<section class="stack"><h2>When life gets in the way</h2>${me.plans.map(p => `<div>${rule(p.category, p.then_do)}<div class="row"><button type="button" class="text" data-do="planFor" data-kind="${p.category}">Change it</button><button type="button" class="text" data-do="sure" data-what="dropPlan" data-id="${p.id}">Remove</button></div></div>`).join('')}<div class="row"><button type="button" data-do="planFor">Add a plan</button></div></section>` : ''}
     <div class="row"><button type="button" class="${last.fresh ? '' : 'go'}" data-do="nav" data-to="welcome">Add another dream</button>${last.fresh ? '<button type="button" class="go" data-do="nav" data-to="today">See today\'s task</button>' : ''}</div>
     ${nav('dreams')}`,
 
   cases: () => `
     <h1 tabindex="-1">Aunty's Case Files</h1><p class="lead">This is everything she remembers about what gets in your way.</p>
     ${me.memory_on ? '' : '<p class="note">Memory is off. She is not adding to these or bringing them up.</p>'}
-    ${me.cases.length ? `<ul class="tasks">${me.cases.map(c => { const name = me.lafde.find(l => l.kind === c.category)?.name || c.category; return `<li><div><b>${esc(name)}</b><br><small>${esc([c.pattern !== name && c.pattern, `${c.times} ${c.times > 1 ? 'times' : 'time'}, last on ${new Date(c.last_day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`, c.status === 'muted' && 'muted'].filter(Boolean).join('. '))}${c.done || c.started || c.postponed ? `<br>Afterwards you ${esc([c.done && `finished ${c.done}`, c.started && `made a start on ${c.started}`, c.postponed && `postponed ${c.postponed}`].filter(Boolean).join(', '))}.` : ''}</small></div>
+    ${me.cases.length ? `<ul class="board">${me.cases.map(c => { const name = lafdaName(c.category)?.name || c.category; return `<li class="pin ${c.status}"><header><h2>${esc(name)}</h2><strong>${c.times}×</strong></header>
+      <p class="small">${esc([c.pattern !== name && c.pattern, `last on ${nice(c.last_day)}`, c.status === 'muted' && 'muted'].filter(Boolean).join('. '))}</p>
+      ${c.done || c.started || c.postponed ? `<p>Afterwards you ${esc([c.done && `finished ${c.done}`, c.started && `made a start on ${c.started}`, c.postponed && `postponed ${c.postponed}`].filter(Boolean).join(', '))}.</p>` : ''}
+      ${c.trail.length ? `<ol class="trail">${c.trail.map(e => `<li class="${e.ended || ''}">${e.said ? `<q>${esc(e.said)}</q><br>` : ''}<small>${nice(e.day)}: you ${ENDED[e.ended] || 'have not decided yet'}</small></li>`).join('')}</ol>` : ''}
+      ${ruleOf(c.category) ? rule(c.category, ruleOf(c.category).then_do) : ''}
       <div class="row"><button type="button" class="text" data-do="muteCase" data-id="${c.id}" data-to="${c.status === 'muted' ? 'active' : 'muted'}">${c.status === 'muted' ? 'Unmute' : 'Mute'}</button><button type="button" class="text" data-do="sure" data-what="dropCase" data-id="${c.id}">Forget this</button></div></li>`; }).join('')}</ul>` : '<p>Nothing yet. She opens a file when you tell her what is in the way.</p>'}
     <p class="small">For everyday excuses she also keeps your words, so she can bring them up, along with whether you did the task and how she answered. For relationships and money she keeps only a label and a count, and only if you say yes. Illness and distress are never kept.</p>
     <button type="button" data-do="set" data-key="memory_on" data-to="${!me.memory_on}">${me.memory_on ? 'Turn memory off' : 'Turn memory on'}</button>
@@ -230,33 +329,41 @@ const views = {
     <button type="button" data-do="nav" data-to="today">Go back</button>`,
 };
 
+let chosen;
 function show(name, opts = {}) {
   clearInterval(ticker);
-  view = Object.assign(new String(name), opts);
   if (name === 'today' && !me.dreams.length && !me.tasks.length && !me.tomorrow.length) name = 'welcome';
+  view = Object.assign(new String(name), opts);
+  const set = SETS[name] || { done: 'win', started: 'win', postponed: 'restart' }[last.outcome] || 'calm';
+  document.body.dataset.set = set;
+  panel.classList.toggle('still', !!opts.quiet);
   panel.innerHTML = views[name]();
-  if (name !== 'challenge') drawClock();
+  aim(name === 'care' ? 'away' : CAMERA[set] || 'room');
+  if (name === 'welcome') layer('entrance');
+  layers.entrance?.classList.toggle('on', name === 'welcome');
   if (!opts.quiet) { panel.scrollTop = 0; if (innerWidth < 900) scrollTo(0, 0); panel.querySelector('h1')?.focus({ preventScroll: true }); }
 }
 const care = async () => { say(null, 'calm'); show('care'); await reload(); };
-const react = (r, m) => say(r.lines[0], r.mode === 'aunty' ? m : 'calm');
+const react = (r, m) => { say(r.lines[0]); if (m) mood(r.mode === 'aunty' ? m : 'calm'); else answer(r); };
 
 // --- the 10 minutes -------------------------------------------------------------
 function runChallenge() {
   show('challenge');
-  const end = task.challenge_started_at - clockGap + LENGTH;
-  let said = Math.floor((1 - (end - Date.now()) / LENGTH) * 4), over = false;
+  const length = lengthOf(task), end = task.challenge_started_at - clockGap + length;
+  const held = task.challenge_paused_at && task.challenge_paused_at - clockGap;
+  if (held) { $('#hold').textContent = 'Carry on'; $('#cheer').textContent = 'The clock is stopped. Carry on when you are ready.'; }
+  let said = Math.floor((1 - (end - Date.now()) / length) * 4), over = false;
   const tick = () => {
-    const left = Math.max(0, end - Date.now()), s = Math.ceil(left / 1000);
+    const left = Math.max(0, end - (held || Date.now())), s = Math.ceil(left / 1000);
     $('#time').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    drawClock(left);
-    const quarter = Math.floor((1 - left / LENGTH) * 4);
-    if (quarter > said && left) { said = quarter; if (tempts[quarter - 1]) say(tempts[quarter - 1], tempts.calm ? 'calm' : 'beg'); }
+    drawClock(left, length);
+    if (held) return clearInterval(ticker);
+    const quarter = Math.floor((1 - left / length) * 4);
+    if (quarter > said && left) { said = quarter; if (tempts[quarter - 1]) say(tempts[quarter - 1], tempts.calm ? 'calm' : ['sarcastic', 'suspicious', 'laughing'][quarter - 1]); }
     if (!left && !over) {
       over = true; clearInterval(ticker);
-      $('#cheer').textContent = 'Time\'s up. You kept going the whole way.';
-      $('#worked').hidden = false;
-      if (!tempts.calm) say({ caption: 'Hey bhagwan! Poore das minute kaam kiya?', say: 'हे भगवान! पूरे दस मिनट काम किया?' }, 'sad');
+      $('#cheer').textContent = 'Time\'s up. You kept going the whole way.'; $('#hold').hidden = true;
+      if (!tempts.calm) say({ caption: 'Hey bhagwan! Poora time tik gaye?', say: 'हे भगवान! पूरा time टिक गए?' }, 'proud');
     }
   };
   ticker = setInterval(tick, 250); tick();
@@ -297,17 +404,10 @@ async function mic(button) {
 async function shareImage() {
   const W = 1080, H = 1350, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
   await Promise.all(['72px "Yatra One"', '600 40px Mukta', '40px Mukta'].map(f => document.fonts.load(f)));
-  const copy = room.cloneNode(true);
-  copy.setAttribute('width', 1080); copy.setAttribute('height', 1026); copy.removeAttribute('class');
-  const labels = ['calTop', 'calKal', 'sharma'].map(id => copy.querySelector('#' + id));
-  labels.forEach(l => l.remove()); // an SVG image can't use our fonts, so these are drawn below
-  const img = new Image();
-  img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
-  await img.decode();
-  g.drawImage(img, 0, 0, 1080, 1026);
+  const picture = async (name, [x, y, w, h]) => { const img = new Image(); img.src = `/aunty/${name}.webp`; await img.decode(); g.drawImage(img, (x - 375) * 1.09, (y + 30) * 1.09, w * 1.09, h * 1.09); };
+  await picture('neutral', [0, 0, 1671, 941]);
+  if (FACES[faceOf(feeling)]) await picture(faceOf(feeling), FACES[faceOf(feeling)]);
   g.textAlign = 'center';
-  const put = (text, x, y, font, colour, rot = 0) => { g.save(); g.translate(x * 1.35, y * 1.35); g.rotate(rot * Math.PI / 180); g.font = font; g.fillStyle = colour; g.fillText(text, 0, 0); g.restore(); };
-  put('Aaj nahi', 153, 126, '600 25px Mukta', '#fff', -2); put('Kal', 156, 222, '97px "Yatra One"', '#d3203f', -2); put('Sharma ji ka beta', 397, 176, '600 17px Mukta', '#fff', 1.5);
   g.fillStyle = '#7d1040'; g.fillRect(0, 960, W, H - 960);
   g.fillStyle = '#fff';
   const words = heard.split(' '); let size = 50, rows;
@@ -345,7 +445,8 @@ async function finish(id, outcome, m) {
   pick(id); think();
   last = { ...await api('POST', `/api/tasks/${id}/finish`, { outcome }), outcome };
   tempts = [];
-  react(last, m); await reload(); pick(id); show('result');
+  react(last, m); if (outcome === 'done' && last.mode === 'aunty') mood('suspicious', 'laughing', 1500);
+  await reload(); pick(id); show('result');
 }
 let told;
 async function tell(what) {
@@ -353,7 +454,8 @@ async function tell(what) {
   last = await api('POST', `/api/tasks/${task.id}/lafda`, what);
   if (last.mode === 'care') return care();
   if (last.ask) { say(null, joking() ? 'idle' : 'calm'); return show('ask'); }
-  react(last, 'beg'); show('beg');
+  told.kind = last.category;
+  react(last); await reload(); pick(task.id); show('beg');
 }
 
 const actions = {
@@ -361,7 +463,7 @@ const actions = {
   async nav(el) {
     const to = el.dataset.to;
     if (to === 'today' && view == 'tone') { await reload(); if (resume()) return; }
-    if (to === 'verdict') { think(); last = await api('GET', '/api/verdict'); heard = last.lines[0]?.caption || ''; say(last.lines[0], last.mode !== 'aunty' ? 'calm' : last.counts.done > last.counts.postponed ? 'sad' : 'proud'); }
+    if (to === 'verdict') { think(); last = await api('GET', '/api/verdict'); heard = last.lines[0]?.caption || ''; say(last.lines[0], last.mode !== 'aunty' ? 'calm' : last.counts.done && last.counts.done >= last.counts.postponed ? 'proud' : last.counts.postponed ? 'disappointed' : 'suspicious'); await reload(); }
     else { last = {}; await reload(); say(null, joking() ? 'idle' : 'calm'); }
     show(to);
   },
@@ -370,19 +472,38 @@ const actions = {
     const r = await api('POST', '/api/dreams', { text: $('#text').value });
     if (r.mode === 'care') return care();
     last = { ...r, fresh: true };
-    await reload(); react(r, 'beg'); show('dreams');
+    await reload(); react(r, 'sarcastic'); show('woop', { dream: r.id });
   },
   async next(el) {
     think();
     const r = await api('POST', `/api/dreams/${el.dataset.id}/next-task`, {});
     if (r.mode === 'care') return care();
-    last = r; await reload(); react(r, 'beg'); show('today');
+    last = r; await reload(); react(r, 'sarcastic'); show('today');
   },
   async add() {
     const r = await api('POST', '/api/tasks', { title: $('#text').value });
     if (r.mode === 'care') return care();
     await reload(); show('today');
   },
+  choose(el) { chosen = el.dataset.id; show('today'); },
+  async minutes(el) { await api('PATCH', `/api/tasks/${el.dataset.id}`, { minutes: +el.dataset.to }); await reload(); pick(el.dataset.id); const key = view == 'beg' ? 'beg' : 'today'; show(key, { quiet: true }); panel.querySelector('.seg [aria-pressed=true]')?.focus(); },
+  async tiny(el) { await api('PATCH', `/api/tasks/${el.dataset.id}`, { minutes: 2 }); await api('PATCH', `/api/tasks/${el.dataset.id}`, { today: true }); await reload(); return actions.start(el); },
+  notNow() { say(null, joking() ? 'idle' : 'calm'); last = {}; show('today'); },
+  async straight() { await api('PATCH', '/api/me', { jokes_off: true }); await reload(); return tell(told); },
+  async hold() {
+    const { task: t, now } = await api('POST', `/api/tasks/${task.id}/pause`, { paused: !task.challenge_paused_at });
+    task = t; clockGap = now - Date.now();
+    if (!tempts.calm) say(t.challenge_paused_at ? { caption: 'Break? Theek hai. Meri chai aadhi hui hai, tab tak aa jaana.', say: 'Break? ठीक है। मेरी चाय आधी हुई है, तब तक आ जाना।' } : null, t.challenge_paused_at ? 'suspicious' : 'sarcastic');
+    runChallenge();
+  },
+  planFor(el) { show('woop', { kind: el.dataset.kind || told?.kind || 'phone' }); },
+  async woop(el) {
+    const kind = el.querySelector('[name=kind]:checked').value, outcome = $('#outcome')?.value;
+    if ((await api('POST', '/api/plans', { category: kind, then: $('#then').value })).mode === 'care') return care();
+    if (outcome) await api('PATCH', `/api/dreams/${view.dream}`, { outcome });
+    await reload(); mood(joking() ? 'proud' : 'calm'); show('dreams');
+  },
+  async dropPlan(el) { await api('DELETE', `/api/plans/${el.dataset.id}`); await reload(); show('dreams', { quiet: true }); },
   edit(el) { pick(el.dataset.id); show('edit'); },
   async rename() { await api('PATCH', `/api/tasks/${task.id}`, { title: $('#text').value }); await reload(); show('today'); },
   async drop(el) { await api('DELETE', `/api/tasks/${el.dataset.id}`); await reload(); show('today'); },
@@ -398,18 +519,18 @@ const actions = {
     if (r.mode === 'care') { await api('POST', `/api/tasks/${el.dataset.id}/finish`, { outcome: 'rested' }); return care(); }
     task = r.task; clockGap = r.now - Date.now();
     tempts = r.lines; tempts.calm = r.mode !== 'aunty';
-    say(tempts.calm ? r.lines[0] : { caption: 'Oho! Das minute? Chashma pehen leti hoon, yeh toh dekhna padega.', say: 'ओहो! दस मिनट? चश्मा पहन लेती हूँ, यह तो देखना पड़ेगा।' }, tempts.calm ? 'calm' : 'beg');
+    say(tempts.calm ? r.lines[0] : { caption: 'Oho! Sach mein? Kursi khiskaati hoon, yeh toh dekhna padega.', say: 'ओहो! सच में? कुर्सी खिसकाती हूँ, यह तो देखना पड़ेगा।' }, tempts.calm ? 'calm' : 'suspicious');
     runChallenge();
   },
-  done: el => finish(el.dataset.id, 'done', 'sad'),
-  worked: el => finish(el.dataset.id, 'started', 'beg'),
-  giveup: el => finish(el.dataset.id, 'postponed', 'proud'),
+  done: el => finish(el.dataset.id, 'done', 'laughing'),
+  worked: el => finish(el.dataset.id, 'started', 'proud'),
+  giveup: el => finish(el.dataset.id, 'postponed', 'disappointed'),
   rest: el => finish(el.dataset.id, 'rested', 'calm'),
-  async laughed(el) { await api('POST', '/api/feedback', { type: 'laughed', line_id: last.lines[0].id }); el.parentElement.innerHTML = '<p class="small">Noted. Aunty will be unbearable now.</p>'; },
+  async laughed(el) { await api('POST', '/api/feedback', { type: 'laughed', line_id: last.lines[0].id }); el.parentElement.innerHTML = '<p class="small">Noted. Aunty will be unbearable now.</p>'; mood('laughing', 'sarcastic', 2600); },
   async outdated(el) {
     await api('POST', '/api/feedback', { type: 'outdated', line_id: last.lines[0].id });
     el.parentElement.innerHTML = '<p class="small">She won\'t use that one on you again.</p>';
-    say({ caption: 'Outdated? Main? Paintaalis ki umar mein koi outdated hota hai? Abhi toh jawaani hai.', say: 'Outdated? मैं? पैंतालीस की उमर में कोई outdated होता है? अभी तो जवानी है।' }, 'sad');
+    say({ caption: 'Outdated? Main? Paintaalis ki umar mein koi outdated hota hai? Abhi toh jawaani hai.', say: 'Outdated? मैं? पैंतालीस की उमर में कोई outdated होता है? अभी तो जवानी है।' }, 'angry');
   },
   share: () => shareImage(),
   editDream(el) { show('dreams', { editing: el.dataset.id, quiet: true }); $('#short')?.focus(); },
@@ -445,6 +566,11 @@ panel.addEventListener('click', e => {
 panel.addEventListener('submit', e => { e.preventDefault(); const f = e.target; busy(f.querySelector('button:not([type])'), async () => actions[f.dataset.do](f), WAIT[f.dataset.do]); });
 panel.addEventListener('change', e => {
   const el = e.target;
+  if (el.name === 'kind') {
+    const suggested = me.lafde.map(l => ruleOf(l.kind)?.then_do || l.then), l = lafdaName(el.value);
+    $('#when').textContent = `When ${l.when}, I will`;
+    if (!$('#then').value.trim() || suggested.includes($('#then').value)) $('#then').value = ruleOf(l.kind)?.then_do || l.then;
+  }
   if (el.dataset.do === 'tick') busy(null, async () => { await api('PATCH', `/api/milestones/${el.dataset.id}`, { done: el.checked }); await reload(); });
   if (el.dataset.do === 'language') busy(null, async () => { await api('PATCH', '/api/me', { language: el.value }); await reload(); });
 });
@@ -455,11 +581,20 @@ $('#panel').addEventListener('click', e => { if (e.target.closest('[data-retry]'
 function resume() {
   const running = me.tasks.find(t => t.status === 'planned' && t.challenge_started_at);
   if (!running) return false;
-  task = running; tempts.calm ||= !joking(); mood(tempts.calm ? 'calm' : 'beg'); runChallenge();
+  task = running; tempts.calm ||= !joking(); mood(tempts.calm ? 'calm' : 'suspicious'); runChallenge();
   return true;
 }
-showMute(); mood('idle'); drawClock();
+showMute(); mood('idle');
+// The curtain opens once a visit. Any touch or key skips it, and reduced motion never sees it.
+try {
+  if (!sessionStorage.kkSeen && !still.matches) {
+    sessionStorage.kkSeen = '1'; document.body.classList.add('open');
+    const shut = () => document.body.classList.remove('open');
+    setTimeout(shut, 2700); addEventListener('pointerdown', shut, { once: true }); addEventListener('keydown', shut, { once: true });
+  }
+} catch {}
 try {
   await reload();
   if (!resume()) { mood(joking() ? 'idle' : 'calm'); show('today'); }
+  if (joking() && !me.tasks.some(t => t.challenge_started_at)) mood('suspicious', 'idle', 3200);
 } catch (e) { panel.innerHTML = `<h1>Aunty isn't answering</h1><p class="lead">${esc(e.message)}</p><button type="button" data-retry>Try again</button>`; }
