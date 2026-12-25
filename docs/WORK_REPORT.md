@@ -1,8 +1,51 @@
 # Work report, 25 December 2026
 
+Nothing has been deployed.
+
+## Session 2: Hindi-first Aunty, 75 years old
+
+### Changed
+
+- **Character:** 75, from UP, sharp and confident. She taunts, scolds, dares and sometimes encourages, then gives one small step.
+- **Language:** two modes, Hindi Aunty (default) and Hindi + Dakhni Aunty. Same Aunty, levels, memory and safety rules.
+- **Levels:** Taana Specialist is the default. Besharam Aunty is open to adults with muskan's own lines, and has no swearing or bleeps.
+- **Saved lines:** the Hindi ones are rewritten. The Dakhni ones are unchanged.
+- **Look:** silver hair, laugh lines, and new wording on the screens.
+- **Voice:** paused. The app cannot call Bulbul unless `VOICE=on`. What cloning would need is in [VOICE.md](VOICE.md).
+
+### Commits
+
+- [`704cb9a`](https://github.com/zmuskan/kal-kar/commit/704cb9a784bb67cffd71c375122306f78d89b5d4) Make Aunty 75 and Hindi-first, with two language modes and voice switched off
+- [`a05ef2e`](https://github.com/zmuskan/kal-kar/commit/a05ef2e747cbff835ab62567e97750ab48f89832) Draw Aunty at 75 and update the words on every screen
+- [`51f5d9e`](https://github.com/zmuskan/kal-kar/commit/51f5d9e19071fd2a030d893fb3fd6f0c31a32cbc) Update the shared documents for the new direction, and add VOICE.md
+
+### Tests
+
+- `npm test`: 33 of 33 pass, with no Sarvam calls. They cover both modes at all three levels, muskan's own examples, and the voice switch.
+- Browser run on a phone-sized screen with saved lines: no page errors.
+- Security checks: no secrets in Git history.
+
+### Real Sarvam calls: 17
+
+- 13 text calls, to check the new character. They led to the fixes in [AI_PROMPT.md](AI_PROMPT.md).
+- 4 voice samples, made just before the pause on voice was read. None since.
+- Estimated cost: about ₹1 at list prices.
+
+### Still open
+
+- No voice is approved. The microphone has not been tried by a person.
+- Real safety tests (192 text calls, about ₹12) wait for muskan's approval. Live Level 3 replies wait for them.
+- Live lines are less funny than muskan's own.
+- No native speaker has checked the Dakhni. The older Dakhni lines still follow the earlier "begging" character.
+- No public link yet.
+
+## Session 1: lafde, levels, memory, safety and first voice test
+
+Parts of this were changed by session 2.
+
 Autonomous session by Claude Code. Nothing was deployed.
 
-## Built
+### Built
 
 - **Life Ke Lafde:** 8 categories, each with one small action. Relationships and shopping get one question first.
 - **Levels:** 1 and 2 work. Level 3 is built, with an 18+ check and bleeps, but is switched off.
@@ -11,7 +54,7 @@ Autonomous session by Claude Code. Nothing was deployed.
 - **Languages:** Hinglish (default), Dakhni, Hindi and Indian English are separate.
 - **Sarvam:** text, voice and speech-to-text all ran for real through the app's code.
 
-## Commits
+### Commits
 
 - [`8a114c4`](https://github.com/zmuskan/kal-kar/commit/8a114c4a861d071c1b39775abd2c14e8480c2f48) Track dreams, tasks, excuses and progress in a database
 - [`e7cf9fd`](https://github.com/zmuskan/kal-kar/commit/e7cf9fd35201e66ebbfb5fcff0337b64556aa06c) Add Aunty: roadmaps, replies, voice, safety and a daily spending limit
@@ -25,13 +68,13 @@ Autonomous session by Claude Code. Nothing was deployed.
 - [`20272d1`](https://github.com/zmuskan/kal-kar/commit/20272d1d4561e8e8b8f55c3cce7d8d5683c507f3) Fix what real replies got wrong: placeholders, Roman voice scripts, pushing a purchase
 - [`14d9dd2`](https://github.com/zmuskan/kal-kar/commit/14d9dd26d2be92aff7beb5bb8f02387053200720) Bring the shared documents up to date with the code
 
-## Tests
+### Tests
 
 - `npm test`: 29 of 29 pass, with no Sarvam calls.
 - Browser run on a phone-sized screen, using saved lines: dream, lafda, question, challenge, verdict, Case Files, levels, pause and the distress screen all worked, with no page errors.
 - Security review by Claude: no secrets in Git history, no known package vulnerabilities, private files not reachable, database queries use parameters, stricter browser headers added. It was not an independent audit.
 
-## Real Sarvam calls: 28
+### Real Sarvam calls: 28
 
 | Product | Calls | What happened |
 | --- | --- | --- |
@@ -41,7 +84,7 @@ Autonomous session by Claude Code. Nothing was deployed.
 
 Estimated cost: about ₹1 at list prices. This excludes the first real call made earlier in the day.
 
-## Not tested, and known problems
+### Not tested, and known problems
 
 - Nobody has listened to her voice yet.
 - The microphone has not been tried by a person on a real phone.
@@ -52,7 +95,7 @@ Estimated cost: about ₹1 at list prices. This excludes the first real call mad
 - A few of her fixed lines, such as when the timer starts, have captions but no Sarvam voice.
 - Level 3's 24 lines are drafts, so it cannot be opened yet.
 
-## Next
+### Next
 
 1. muskan listens to the two voice samples and picks or rejects the voice.
 2. muskan approves the public link, so friends can try it.
