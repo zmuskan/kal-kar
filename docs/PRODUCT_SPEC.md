@@ -25,11 +25,12 @@ How a change gets made is in [DECISIONS.md](DECISIONS.md).
 | Step | What happens | Status |
 | --- | --- | --- |
 | 1. Dream | The user says or types what they want from life | Built |
+| 1b. Honest questions | The best thing about getting there, what gets in the way, and an if-then plan. Can be skipped | Built |
 | 2. Roadmap | Three milestones and one task small enough for 10 minutes | Built |
 | 3. Lafda | The user picks one of 8 categories, or says it in their own words | Built |
 | 4. Aunty | She answers that exact excuse with a taunt, a scolding or a dare, and one small step | Built |
-| 5. Defiance | "Dekh lena aunty, I'm doing it" starts 10 minutes while she teases and dares them | Built |
-| 6. Result | Finished: her best taunt is wasted, and her pride slips out. Postponed: she has noted it | Built |
+| 5. Defiance | "Dekh lena aunty, I'm doing it" starts 10, 5 or 2 minutes, with a pause, while she teases and dares them | Built |
+| 6. Result | Finished: her best taunt is wasted, and her pride slips out. Postponed: she has noted it, and offers 2 minutes today | Built |
 | 7. Verdict | Today's real counts, her reaction, a share image | Built |
 
 Every line from Aunty must lead to one small action. The roast gets someone to open the app; the action is the point.

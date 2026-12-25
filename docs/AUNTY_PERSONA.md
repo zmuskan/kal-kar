@@ -74,7 +74,7 @@ She says **tu**, as an elder does with her own child, and never mixes it with *t
 
 ## Moods on screen
 
-She is drawn with silver hair, glasses and laugh lines. Settled with chai when nothing is happening, hands joined for an excuse, beaming at "kal", theatrical shock with a triple zoom when you finish, and calm for serious matters.
+She is a photorealistic, fictional character: silver-white curls, dark-brown skin, green nose stud, gold earrings, blue patterned sari. Seven expressions, each set by what the user just did. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and [FRONTEND_EXPERIENCE.md](FRONTEND_EXPERIENCE.md).
 
 ## Avoid
 
