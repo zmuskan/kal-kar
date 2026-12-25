@@ -72,16 +72,17 @@ const post = (route, body) =>
   call(route, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 // schema: the fields the reply must have, as JSON Schema properties. Sarvam holds the model to it.
-export async function think(ip, messages, properties, valid) {
+// small: a short, steady answer, for sorting a message and not for writing a line.
+export async function think(ip, messages, properties, valid, small = false) {
   if (!KEY) throw new Fail(503, 'no_key');
   for (let attempt = 0; attempt < 2; attempt++) {
-    await spend(ip, 0.06);
+    await spend(ip, small ? 0.02 : 0.06);
     const out = await post('/v2/chat/completions', {
       model: env.CHAT_MODEL || 'sarvam-105b',
       messages,
       reasoning_effort: 'none',
-      temperature: 0.8,
-      max_tokens: 1200,
+      temperature: small ? 0.01 : 0.8,
+      max_tokens: small ? 60 : 1200,
       response_format: { type: 'json_schema', json_schema: { name: 'aunty', schema: {
         type: 'object', properties, required: Object.keys(properties).filter(k => k !== 'used'), additionalProperties: false,
       } } },

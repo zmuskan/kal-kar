@@ -39,6 +39,10 @@ There is one Aunty and one prompt. Categories and levels are settings, not separ
 
 A JSON object with only what this moment needs: dream, task, excuse, excuse type, times used this week, up to 5 older excuses, and `last_time`: when they last gave this excuse, for which task, what they said and what happened after. Nothing from a muted case, and never their words about a relationship or money. No name, ID, address or cookie.
 
+## Sorted first
+
+Before any joke is shown, a separate short prompt (`SORT` in `src/aunty.js`) sorts the user's words into care, health, money, hurt, sidestep or ordinary. Both calls run at the same time, so nobody waits longer. See [SAFETY_RULES.md](SAFETY_RULES.md).
+
 ## Moments
 
 | Moment | Returns |

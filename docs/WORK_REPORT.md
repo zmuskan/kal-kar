@@ -2,6 +2,23 @@
 
 Nothing has been deployed.
 
+## Session 5: voice, safety run and getting ready for a public demo
+
+- **Voice:** Shalini is on, and only plays on a tap.
+- **Safety:** the real run found 41 failures in 192 replies. They are fixed, and the rechecks pass. The full table is in [SAFETY_RULES.md](SAFETY_RULES.md).
+- **Together, with live Sarvam:** both language modes, all three levels, Shalini's voice, memory changing her approach, the 10-minute challenge with a pause, the verdict and the Care screen were run through the real server.
+- **Deploy file:** it skipped installing packages, so it would have failed. Fixed, and it now sets up its own database. A clean install with a real Postgres database works. Render itself is untested.
+- **Tests:** `npm test` 50 of 50.
+- **Sarvam use:** about 460 text calls and 4 voice calls, about ₹7 at list prices. The run needed more than 192 calls because a refused line is asked for again, and because one recheck was cut off by mistake and repeated. Sarvam also turned away 92 requests for coming too fast, which are not counted.
+- **Demo evidence:** [the screens](images/screens.webp).
+
+### Blockers and limits
+
+- muskan's approval to deploy, and their Sarvam key entered on Render.
+- 60 text requests a minute on Sarvam's pay-as-you-go plan: about 30 excuses a minute across everyone.
+- Not tried: a real phone, the microphone by a person, a screen reader, Render.
+- No native speaker has checked the Dakhni.
+
 ## Session 4: new look and behavioural design
 
 - **Look:** the photorealistic Aunty fills the scene, with seven expressions and a talking mouth. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and [FRONTEND_EXPERIENCE.md](FRONTEND_EXPERIENCE.md).

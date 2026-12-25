@@ -175,13 +175,14 @@ const routes = {
     const plans = await store.plans(c.user), planFor = category => plans.find(p => p.category === category)?.then_do;
     const r = await react(ctx, 'excuse', {
       ...await facts(c, task), excuse: text || answer?.text || lafda.name, kind, situation: answer?.text,
-      same_excuse_this_week: counts ? await store.sameExcuse(c.user, kind, c.day) + 1 : 1,
+      typed: !!text, same_excuse_this_week: counts ? await store.sameExcuse(c.user, kind, c.day) + 1 : 1,
       case_file: file ? { pattern: file.pattern, times: file.times + 1 } : undefined,
       approach, their_plan: lafda.private ? undefined : planFor(lafda.kind),
       last_time: last && { outcome: last.outcome, when: daysAgo(last.day, c.day), their_task_then: last.task || undefined, they_said: last.text || undefined, what_happened: ENDED[ended] },
       older_excuses: lafda.private ? [] : past.filter(p => p.text).slice(0, 5).map(p => p.text),
     });
     if (r.mode === 'care') return care(c);
+    if (r.unsaved) return { category: 'avoidance', name: lafdaOf('other').name, action: lafdaOf('other').action, when: lafdaOf('other').when, count: 0, times: 0, ...present(r, ctx) }; // about who someone is: never kept
     if (r.stop) return present(r, ctx); // illness, grief, money: not an excuse, not saved
     const found = lafdaOf(r.kind || kind);
     if (found.private && !answer) return ask(found); // Sarvam saw a private matter that our list missed

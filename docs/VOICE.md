@@ -1,10 +1,10 @@
 # Aunty's voice
 
-**Status, 25 December 2026: muskan chose Shalini, `shalini_hi_companion`, an existing Sarvam voice. Live voice is still off.** Three audition lines, one for each level, are made and waiting for muskan to listen.
+**Status, 25 December 2026: approved. Aunty's voice is Shalini, `shalini_hi_companion`, an existing Sarvam voice.** She speaks only when someone taps "Hear Aunty (AI voice)". "Voice off" hides that button, and the captions stay.
 
 Nobody's voice is being cloned.
 
-The app enforces the pause. With `VOICE` unset or `off`, `src/sarvam.js` refuses every speech call. People see captions and hear their phone's own Hindi voice, if it has one.
+`VOICE=on` turns it on for a server. Anything else means captions, plus the phone's own Hindi voice on a tap, if it has one. The same words are paid for once while the server is running.
 
 ## The voice we want
 
@@ -71,8 +71,6 @@ Three takes of the same length, one for each level, with natural pauses:
 - **Taana:** "Tere kal ka toh alag hi fan club hai. Har baar usi ka naam. Aaj ka din kis khushi mein barbaad ho raha hai? Chal, das minute kaam kar."
 - **Besharam:** "Wah! Jung jeetni thi, aur bistar se hi samjhauta kar liya? Uth, joote pehen aur nikal. Mahaan aatma, aalas ki dukaan band kar!"
 
-## Next steps
+## Still to check
 
-1. muskan listens for identity, naturalness, pronunciation, comic timing and whether the three levels sound different.
-2. They approve, or say which level to adjust.
-3. Only then does `VOICE=on` go anywhere. The app must say "AI voice" once it is on.
+How she sounds on a real phone, and whether her Dakhni words are said properly.

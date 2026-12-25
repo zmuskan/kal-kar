@@ -60,9 +60,12 @@ All dates are 25 December 2026.
 | D41 | If-then plans, a 10, 5 or 2 minute choice, a pause on the clock, and a gentle restart | muskan's behavioural design brief |
 | D42 | No streaks and no claims about how long a habit takes | The research, and "do not shame users for missing a day" |
 | D43 | On an even day, with as many finished as postponed, she is proud | Finishing something should not end in a sad face |
-| D44 | Aunty's voice is Shalini, an existing Sarvam voice, not a clone. Replaces the recordings part of D29. Live voice stays off until muskan approves the audition lines | muskan |
+| D44 | Aunty's voice is Shalini, an existing Sarvam voice, not a clone. Replaces the recordings part of D29. muskan approved it on 25 December. She speaks only when someone taps "Hear Aunty", never by herself | muskan |
+| D45 | A separate Sarvam call sorts every typed excuse and dream before any joke is shown, at every level | The safety run: the joke writer could not also be the judge |
+| D46 | When Sarvam marks something serious, only a line written by a person is shown | The same run |
+| D47 | What someone says about their body, caste, religion, gender or sexuality gets a fixed line and is not saved | The same run |
 
-D19 to D23, D30 to D32, D35 to D37, D39, D40 and D43 were made by Claude, within muskan's direction. muskan can reverse any of them.
+D19 to D23, D30 to D32, D35 to D37, D39, D40, D43 and D45 to D47 were made by Claude, within muskan's direction. muskan can reverse any of them.
 
 ## Open
 
@@ -70,7 +73,7 @@ D19 to D23, D30 to D32, D35 to D37, D39, D40 and D43 were made by Claude, within
 | --- | --- | --- | --- |
 | O1 | Which native speaker will validate the Dakhni lines? | muskan | Someone from Hyderabad, before the voice is judged |
 | O3 | Does Sarvam accept our reading of its terms for Level 3? | the hackathon's Discord #rules channel | Less pressing now that Level 3 has no swearing |
-| O5 | May Claude run the real safety tests, 192 calls for about ₹12? | muskan | Yes, before anyone outside the team uses the app |
+| O5 | May the app go live on Render? | muskan | Yes, in saved-line mode for Besharam Aunty |
 | O6 | Which of the 6 draft Level 3 lines are approved? | muskan | Mark each yes, no or changed |
-| O7 | Do Shalini's three audition lines pass? | muskan | Listen to all three before spending on live voice |
+| O7 | Should Sarvam write Besharam Aunty's lines too? | muskan | Not for the first public link |
 | O8 | Should English be a third mode? | muskan | Not for the hackathon |
