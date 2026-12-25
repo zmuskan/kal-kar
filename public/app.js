@@ -24,7 +24,7 @@ async function api(method, url, body) {
   return out;
 }
 const reload = async () => { me = await api('GET', '/api/me'); clockGap = me.now - Date.now(); $('#tone').textContent = me.paused ? 'Aunty is paused' : me.jokes_off ? 'Serious mode' : LEVELS[me.level][0]; };
-const LEVELS = { 1: ['Sanskaari Aunty', 'Mild, sweet and passive-aggressive.'], 2: ['Taana Specialist', 'Sharp taunts and family drama. No swearing.'], 3: ['Besharam Aunty', 'Rowdy slang, mild swearing and TV bleeps. 18 and over.'] };
+const LEVELS = { 1: ['Sanskaari Aunty', 'Mild taunts, light sarcasm and a kind word now and then.'], 2: ['Taana Specialist', 'Direct scolding and savage, clever sarcasm.'], 3: ['Besharam Aunty', 'Her boldest and most dramatic. No vulgar language. 18 and over.'] };
 const joking = () => !me.jokes_off && !me.paused;
 
 // --- Aunty ------------------------------------------------------------------
@@ -40,45 +40,26 @@ try { muted = localStorage.kkMuted === '1'; } catch {}
 addEventListener('pointerdown', () => { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; player.play().catch(() => {}); }, { once: true });
 const hush = () => { turn++; player.pause(); globalThis.speechSynthesis?.cancel(); room.classList.remove('talk'); };
 
-// A bleep is a black bar to read and a TV beep to hear.
-const captionHtml = text => esc(text).replace(/&#91;beep&#93;|\[beep\]/gi, '<span class="bleep" role="img" aria-label="bleep"></span>');
-let sound;
-function beep(done) {
-  try {
-    sound ||= new AudioContext(); sound.resume();
-    const o = sound.createOscillator(), g = sound.createGain();
-    o.frequency.value = 1000; g.gain.value = .08;
-    o.connect(g).connect(sound.destination); o.onended = done; o.start(); o.stop(sound.currentTime + .45);
-  } catch { done(); }
-}
 function say(line, m) {
   hush();
   if (m) mood(m);
-  caption.innerHTML = captionHtml(line?.caption || '');
+  caption.textContent = line?.caption || '';
   if (!line || muted) return;
   const mine = turn, stop = () => mine === turn && room.classList.remove('talk'), start = () => mine === turn && room.classList.add('talk');
-  if (line.voice?.length) {
-    const next = n => {
-      if (mine !== turn) return;
-      const part = line.voice[n];
-      if (!part) return stop();
-      if (part === 'beep') return beep(() => next(n + 1));
-      player.src = part;
-      player.onplaying = start;
-      player.onended = () => next(n + 1);
-      player.onerror = stop;
-      player.play().catch(stop);
-    };
-    next(0);
-  } else if (!me?.live && globalThis.speechSynthesis) {
+  if (line.voice) {
+    player.src = line.voice;
+    player.onplaying = start;
+    player.onended = player.onerror = stop;
+    player.play().catch(stop);
+  } else if (!me?.voice && globalThis.speechSynthesis) {
     const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-') === 'hi-IN');
     if (!v) return;
-    const u = new SpeechSynthesisUtterance((line.say || line.caption).replace(/\[beep\]/gi, ' '));
-    Object.assign(u, { voice: v, lang: 'hi-IN', pitch: 1.2, onstart: start, onend: stop, onerror: stop });
+    const u = new SpeechSynthesisUtterance(line.say || line.caption);
+    Object.assign(u, { voice: v, lang: 'hi-IN', pitch: 0.9, onstart: start, onend: stop, onerror: stop });
     speechSynthesis.speak(u);
   }
 }
-const WAITING = ['Ruko beta, soch rahi hoon…', 'One moment…'];
+const WAITING = ['Ruk beta, soch rahi hoon…', 'One moment…'];
 const think = () => { hush(); caption.textContent = me?.paused ? '' : WAITING[joking() ? 0 : 1]; };
 $('#mute').onclick = () => { muted = !muted; try { localStorage.kkMuted = muted ? '1' : ''; } catch {} if (muted) hush(); showMute(); };
 const showMute = () => { $('#mute').textContent = muted ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', muted); };
@@ -105,7 +86,7 @@ const micButton = '<button type="button" class="mic" data-do="mic">Speak it</but
 const dreamOf = t => me.dreams.find(d => d.id === t.dream_id);
 const nav = on => me.dreams.length || me.tasks.length ? `<nav aria-label="Main">${[['today', 'Today'], ['dreams', 'My dreams'], ['cases', 'Case Files'], ['verdict', 'Verdict']]
   .map(([v, n]) => `<button type="button" data-do="nav" data-to="${v}" ${v === on ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>` : '';
-const noVoice = () => me.live ? '' : '<p class="note">Aunty is using her saved lines and your phone\'s own voice. Her real voice starts once a Sarvam key is added.</p>';
+const noVoice = () => me.live ? '' : '<p class="note">Aunty is using her saved lines. Her own words start once a Sarvam key is added.</p>';
 const backupNote = r => r?.backup && me.live ? `<p class="note">${esc(PROBLEMS[r.reason] || 'Aunty\'s line to Sarvam dropped, so this is one of her saved lines.')}</p>` : '';
 const jokes = r => r?.mode === 'aunty' && r.lines[0] ? `<div class="row"><button type="button" class="text" data-do="laughed">That made me laugh</button><button type="button" class="text" data-do="outdated">Aunty, that joke is outdated</button></div>` : '';
 
@@ -115,16 +96,16 @@ const remember = () => last.ask_to_remember ? `<div class="note" id="remember"><
 const views = {
   welcome: () => `
     <h1 tabindex="-1">What do you want from your life?</h1>
-    <p class="lead">Tell Aunty one dream. She will do everything she can to make you start tomorrow.</p>
+    <p class="lead">Tell Aunty one dream. She is 75, she has heard every excuse, and she will want to know what you are doing about it today.</p>
     <form data-do="dream"><div><label for="text">Your dream</label>
       <textarea id="text" maxlength="300" required placeholder="I want to become an AI engineer in six months"></textarea></div>
       <div class="row"><button class="go">Tell Aunty</button>${micButton}</div><p class="note" id="problem"></p></form>
-    ${noVoice()}<p class="small">Aunty is an AI character with an AI voice. What you type or say is processed by Sarvam AI. She is not a counselling service.</p>${nav()}`,
+    ${noVoice()}<p class="small">Aunty is an AI character. What you type or say is processed by Sarvam AI. She is not a counselling service.</p>${nav()}`,
 
   today() {
     const open = me.tasks.filter(t => t.status === 'planned'), closed = me.tasks.filter(t => t.status !== 'planned');
     const active = me.dreams.filter(d => d.status === 'active');
-    const label = { done: joking() ? 'Finished. Aunty is not okay.' : 'Finished.', postponed: joking() ? 'Postponed. Aunty is proud.' : 'Moved to tomorrow.', rested: 'You rested. That counts as looking after yourself.' };
+    const label = { done: joking() ? 'Finished. Aunty has no taunt left.' : 'Finished.', postponed: joking() ? 'Postponed. Aunty has noted it.' : 'Moved to tomorrow.', rested: 'You rested. That counts as looking after yourself.' };
     return `
     <h1 tabindex="-1">${open.length ? 'Just this, today' : closed.length ? 'Nothing left for today' : 'Pick something small'}</h1>
     ${backupNote(last)}
@@ -163,22 +144,22 @@ const views = {
     <div class="stack">${last.action ? start('Start 10 minutes') : ''}<button type="button" class="${last.action ? '' : 'go'}" data-do="rest" data-id="${task.id}">I need to rest today</button>
     ${last.action ? `<button type="button" data-do="giveup" data-id="${task.id}">Move it to tomorrow</button>` : `<button type="button" data-do="start" data-id="${task.id}">I'm okay to do it now</button>`}</div>${remember()}`;
     return `
-    <h1 tabindex="-1">She is begging you</h1><p class="lead">${esc(task.title)}</p>
+    <h1 tabindex="-1">Sun liya, beta?</h1><p class="lead">${esc(task.title)}</p>
     ${last.count > 1 ? `<p>You have given her this kind of excuse ${last.count} times in the last week.</p>` : ''}${backupNote(last)}${action}
-    <div class="stack">${start("Nahi aunty, I'm doing it")}
-    <button type="button" data-do="giveup" data-id="${task.id}">Theek hai aunty, kal</button></div>
+    <div class="stack">${start("Dekh lena aunty, I'm doing it")}
+    <button type="button" data-do="giveup" data-id="${task.id}">Kal pakka, aunty</button></div>
     ${remember()}${jokes(last)}<button type="button" class="text" data-do="rest" data-id="${task.id}">I really do need rest today</button>`;
   },
 
   challenge: () => `
     <h1 tabindex="-1">${esc(task.title)}</h1><p class="time" id="time" role="timer"></p>
-    <p class="lead" id="cheer">${FAST ? 'Demo speed: 40 seconds in place of 10 minutes.' : joking() && !tempts.calm ? 'Only until the clock runs out. Aunty will try to stop you.' : 'Only until the clock runs out. Stop whenever you need to.'}</p>
+    <p class="lead" id="cheer">${FAST ? 'Demo speed: 40 seconds in place of 10 minutes.' : joking() && !tempts.calm ? 'Only until the clock runs out. Aunty doesn\'t think you\'ll last.' : 'Only until the clock runs out. Stop whenever you need to.'}</p>
     <div class="stack"><button type="button" class="go" data-do="done" data-id="${task.id}">It's done</button>
     <button type="button" data-do="worked" data-id="${task.id}" id="worked" hidden>I started, but there's more to do</button>
-    <button type="button" class="text" data-do="giveup" data-id="${task.id}">${joking() ? 'Aunty wins, I\'m stopping' : 'Stop for today'}</button></div>`,
+    <button type="button" class="text" data-do="giveup" data-id="${task.id}">${joking() ? 'Aunty was right, I\'m stopping' : 'Stop for today'}</button></div>`,
 
   result: () => `
-    <h1 tabindex="-1">${(last.mode === 'aunty' ? { done: 'You broke her heart', started: 'She didn\'t expect that', postponed: 'Aunty is so proud', rested: 'Rest well' } : { done: 'You finished it', started: 'You made a start', postponed: 'Tomorrow, then', rested: 'Rest well' })[last.outcome]}</h1>
+    <h1 tabindex="-1">${(last.mode === 'aunty' ? { done: 'Aunty is speechless', started: 'She didn\'t expect that', postponed: 'Kal, again', rested: 'Rest well' } : { done: 'You finished it', started: 'You made a start', postponed: 'Tomorrow, then', rested: 'Rest well' })[last.outcome]}</h1>
     <p class="lead">${{ done: 'Finished:', started: 'You gave it real time today:', postponed: 'Moved to tomorrow:', rested: 'It will be here tomorrow:' }[last.outcome]} ${esc(task.title)}</p>${backupNote(last)}
     <div class="stack">${last.outcome === 'started' ? `<button type="button" class="go" data-do="start" data-id="${task.id}">10 more minutes</button>` : `<button type="button" class="go" data-do="nav" data-to="verdict">See today's verdict</button>`}
     <button type="button" data-do="nav" data-to="today">Back to today</button></div>${jokes(last)}`,
@@ -187,9 +168,9 @@ const views = {
     const c = last.counts;
     if (!c?.planned) return `<h1 tabindex="-1">Aaj ka hisaab</h1><p class="lead">No tasks today yet, so there is nothing to judge.</p>${nav('verdict')}`;
     return `<h1 tabindex="-1">Aaj ka hisaab</h1>
-    <div class="score"><div><strong>${c.postponed}</strong>postponed.${last.mode === 'aunty' ? '<br>Aunty is proud.' : ''}</div><div><strong>${c.done}</strong>finished.${last.mode === 'aunty' ? '<br>Aunty is ashamed.' : ''}</div></div>
+    <div class="score"><div><strong>${c.postponed}</strong>postponed.${last.mode === 'aunty' ? '<br>Aunty has noted it.' : ''}</div><div><strong>${c.done}</strong>finished.${last.mode === 'aunty' ? '<br>Aunty has no taunt left.' : ''}</div></div>
     ${c.open || c.rested ? `<p>${[c.open && `${c.open} still open today`, c.rested && `${c.rested} set aside so you could rest`].filter(Boolean).join(', ')}.</p>` : ''}
-    ${c.begged ? `<p>She has begged you to drop <b>${c.begged}</b> ${c.begged > 1 ? 'tasks' : 'task'} so far. You started <b>${c.defied}</b> anyway.</p>` : ''}
+    ${c.begged ? `<p>You gave her excuses for <b>${c.begged}</b> ${c.begged > 1 ? 'tasks' : 'task'} so far, and started <b>${c.defied}</b> of them after hearing her.</p>` : ''}
     ${backupNote(last)}${last.mode === 'aunty' ? '<div class="row"><button type="button" class="go" data-do="share">Share her verdict</button></div>' : ''}<p class="note" id="problem"></p>${jokes(last)}${nav('verdict')}`;
   },
 
@@ -219,17 +200,17 @@ const views = {
   tone: () => `
     <h1 tabindex="-1">How should Aunty behave?</h1>
     ${me.jokes_off ? '<p class="note">The jokes are off. Choose a level to turn them back on.</p>' : ''}
-    <div class="stack">${Object.entries(LEVELS).map(([n, [name, what]]) => { const on = joking() && me.level === +n, shut = n === '3' && !me.level3; return `<button type="button" class="level" data-do="level" data-to="${n}" aria-pressed="${on}" ${shut ? 'disabled' : ''}><b>${name}</b><small>${what}${shut ? ' Not open yet: her lines are still being checked.' : ''}</small></button>`; }).join('')}</div>
+    <div class="stack">${Object.entries(LEVELS).map(([n, [name, what]]) => { const on = joking() && me.level === +n, shut = n === '3' && !me.level3; return `<button type="button" class="level" data-do="level" data-to="${n}" aria-pressed="${on}" ${shut ? 'disabled' : ''}><b>${name}</b><small>${what}${shut ? ' Not open yet.' : ''}</small></button>`; }).join('')}</div>
     <div class="row"><button type="button" data-do="set" data-key="jokes_off" data-to="${!me.jokes_off}">${me.jokes_off ? 'Turn the jokes back on' : 'Be serious with me'}</button>
       <button type="button" data-do="set" data-key="paused" data-to="${!me.paused}">${me.paused ? 'Bring Aunty back' : 'Pause Aunty'}</button></div>
     <div><label for="language">Aunty speaks</label><select id="language" data-do="language">${me.languages.map(l => `<option value="${l.id}" ${l.id === me.language ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
     <p class="note" id="problem"></p>
-    <p class="small">The limits are the same at every level: she teases habits, never you. Aunty is an AI character with an AI voice, and what you type or say is processed by Sarvam AI. She is not a counselling service.</p>
+    <p class="small">The limits are the same at every level: she teases habits, never you. Aunty is an AI character, and what you type or say is processed by Sarvam AI. She is not a counselling service.</p>
     <button type="button" class="go" data-do="nav" data-to="today">Done</button>`,
 
   adult: () => `
     <h1 tabindex="-1">Besharam Aunty is for adults</h1>
-    <p>She uses rowdy slang, mild swearing and bleeps, always about the habit and never about you. You can switch her back at any time from the button at the top.</p>
+    <p>She is loud, dramatic and savage about your habits. She doesn't use vulgar language, and she never insults you. You can switch her back at any time from the button at the top.</p>
     <div class="stack"><button type="button" class="go" data-do="adultYes">I'm 18 or older, bring her</button><button type="button" data-do="openTone">Go back</button></div>`,
 
   care: () => `
@@ -267,7 +248,7 @@ function runChallenge() {
       over = true; clearInterval(ticker);
       $('#cheer').textContent = 'Time\'s up. You kept going the whole way.';
       $('#worked').hidden = false;
-      if (!tempts.calm) say({ caption: 'Haye! Poora time kaam kiya?!', say: 'हाय! पूरा time काम किया?!' }, 'sad');
+      if (!tempts.calm) say({ caption: 'Hey bhagwan! Poore das minute kaam kiya?', say: 'हे भगवान! पूरे दस मिनट काम किया?' }, 'sad');
     }
   };
   ticker = setInterval(tick, 250); tick();
@@ -321,7 +302,7 @@ async function shareImage() {
   put('Aaj nahi', 153, 126, '600 25px Mukta', '#fff', -2); put('Kal', 156, 222, '97px "Yatra One"', '#d3203f', -2); put('Sharma ji ka beta', 397, 176, '600 17px Mukta', '#fff', 1.5);
   g.fillStyle = '#7d1040'; g.fillRect(0, 960, W, H - 960);
   g.fillStyle = '#fff';
-  const words = heard.replace(/\[beep\]/gi, '█████').split(' '); let size = 50, rows;
+  const words = heard.split(' '); let size = 50, rows;
   do { g.font = `600 ${size}px Mukta`; rows = ['']; for (const w of words) { const t = `${rows.at(-1)} ${w}`.trim(); if (g.measureText(t).width > 940) rows.push(w); else rows[rows.length - 1] = t; } size -= 4; } while (rows.length > 4 && size > 26);
   rows.forEach((r, i) => g.fillText(r, W / 2, 1036 + i * (size + 4) * 1.25));
   const n = last.counts;
@@ -398,7 +379,7 @@ const actions = {
   async rename() { await api('PATCH', `/api/tasks/${task.id}`, { title: $('#text').value }); await reload(); show('today'); },
   async drop(el) { await api('DELETE', `/api/tasks/${el.dataset.id}`); await reload(); show('today'); },
   async pull(el) { await api('PATCH', `/api/tasks/${el.dataset.id}`, { today: true }); await reload(); show('today'); },
-  lafda(el) { pick(el.dataset.id); say(joking() ? { caption: 'Bolo beta, kya bahana hai? Main sun rahi hoon.', say: 'बोलो बेटा, क्या बहाना है? मैं सुन रही हूँ।' } : null, joking() ? 'idle' : 'calm'); show('lafda'); },
+  lafda(el) { pick(el.dataset.id); say(joking() ? { caption: 'Bol beta, aaj kya bahana hai? Main sun rahi hoon.', say: 'बोल बेटा, आज क्या बहाना है? मैं सुन रही हूँ।' } : null, joking() ? 'idle' : 'calm'); show('lafda'); },
   category: el => tell({ category: el.dataset.kind }),
   answer: el => tell({ category: last.ask.category, text: told.text, answer: el.dataset.id }),
   quick: el => tell({ text: el.textContent }),
@@ -409,7 +390,7 @@ const actions = {
     if (r.mode === 'care') { await api('POST', `/api/tasks/${el.dataset.id}/finish`, { outcome: 'rested' }); return care(); }
     task = r.task; clockGap = r.now - Date.now();
     tempts = r.lines; tempts.calm = r.mode !== 'aunty';
-    say(tempts.calm ? r.lines[0] : { caption: 'Nahi beta, ruko! Clock ko haath mat lagao!', say: 'नहीं बेटा, रुको! Clock को हाथ मत लगाओ!' }, tempts.calm ? 'calm' : 'beg');
+    say(tempts.calm ? r.lines[0] : { caption: 'Oho! Das minute? Chashma pehen leti hoon, yeh toh dekhna padega.', say: 'ओहो! दस मिनट? चश्मा पहन लेती हूँ, यह तो देखना पड़ेगा।' }, tempts.calm ? 'calm' : 'beg');
     runChallenge();
   },
   done: el => finish(el.dataset.id, 'done', 'sad'),
@@ -420,7 +401,7 @@ const actions = {
   async outdated(el) {
     await api('POST', '/api/feedback', { type: 'outdated', line_id: last.lines[0].id });
     el.parentElement.innerHTML = '<p class="small">She won\'t use that one on you again.</p>';
-    say({ caption: 'Outdated? Main?! Beta, main khud trend hoon.', say: 'Outdated? मैं?! बेटा, मैं ख़ुद trend हूँ।' }, 'sad');
+    say({ caption: 'Outdated? Main? Pachhattar saal se trend mein hoon, beta.', say: 'Outdated? मैं? पचहत्तर साल से trend में हूँ, बेटा।' }, 'sad');
   },
   share: () => shareImage(),
   editDream(el) { show('dreams', { editing: el.dataset.id, quiet: true }); $('#short')?.focus(); },
