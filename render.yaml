@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: kal-kar
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DAILY_RUPEES
+        value: "100"

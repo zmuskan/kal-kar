@@ -1,0 +1,108 @@
+// The three Sarvam calls, and the limit on what they may cost.
+const env = process.env;
+const KEY = env.SARVAM_API_KEY || '';
+const API = env.SARVAM_BASE_URL || 'https://api.sarvam.ai';
+const DAILY = Number(env.DAILY_RUPEES || 100);
+const PER_VISITOR = Number(env.VISITOR_RUPEES || 10);
+export const live = !!KEY;
+
+export class Fail extends Error {
+  constructor(status, code) { super(code); this.status = status; this.code = code; }
+}
+
+// Languages Aunty speaks. The first two use one expressive Hindi-English voice.
+const MIXED = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_enhi_companion' };
+const WIDE = { model: 'bulbul:v3', speaker: env.TTS_SPEAKER_WIDE || 'simran' };
+export const LANGUAGES = {
+  hinglish: { name: 'Hyderabadi Hinglish', code: 'hi-IN', ...MIXED },
+  english: { name: 'Indian English', code: 'en-IN', ...MIXED },
+  telugu: { name: 'Telugu', code: 'te-IN', ...WIDE },
+  kannada: { name: 'Kannada', code: 'kn-IN', ...WIDE },
+  tamil: { name: 'Tamil', code: 'ta-IN', ...WIDE },
+  malayalam: { name: 'Malayalam', code: 'ml-IN', ...WIDE },
+  marathi: { name: 'Marathi', code: 'mr-IN', ...WIDE },
+  bengali: { name: 'Bengali', code: 'bn-IN', ...WIDE },
+  gujarati: { name: 'Gujarati', code: 'gu-IN', ...WIDE },
+  punjabi: { name: 'Punjabi', code: 'pa-IN', ...WIDE },
+};
+
+// Estimated rupees, a little above list price. Kept in memory, so a restart
+// begins again from zero; your Sarvam balance is the final limit.
+let day = '', total = 0, visitors = new Map();
+function spend(ip, rupees) {
+  const now = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  if (now !== day) { day = now; total = 0; visitors = new Map(); }
+  const mine = visitors.get(ip) || 0;
+  if (total + rupees > DAILY) throw new Fail(429, 'daily_limit');
+  if (mine + rupees > PER_VISITOR) throw new Fail(429, 'visitor_limit');
+  total += rupees;
+  visitors.set(ip, mine + rupees);
+}
+
+async function call(route, options) {
+  if (!KEY) throw new Fail(503, 'no_key');
+  let res;
+  try {
+    res = await fetch(API + route, {
+      ...options, method: 'POST',
+      headers: { ...options.headers, 'api-subscription-key': KEY },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.ok) return await res.json();
+  } catch (e) {
+    console.error('sarvam', route, e.name);
+    throw new Fail(502, 'sarvam_unreachable');
+  }
+  console.error('sarvam', route, res.status, (await res.text().catch(() => '')).slice(0, 300));
+  throw new Fail(502, 'sarvam_error');
+}
+const post = (route, body) =>
+  call(route, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+export async function think(ip, messages, valid) {
+  if (!KEY) throw new Fail(503, 'no_key');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    spend(ip, 0.06);
+    const out = await post('/v1/chat/completions', {
+      model: env.CHAT_MODEL || 'sarvam-105b',
+      messages,
+      reasoning_effort: null,
+      temperature: 0.8,
+      max_tokens: 1200,
+      response_format: { type: 'json_object' },
+    });
+    const text = out.choices?.[0]?.message?.content || '';
+    try {
+      const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+      if (valid(json)) return json;
+    } catch { /* ask once more */ }
+    console.error('sarvam: unusable reply');
+  }
+  throw new Fail(502, 'bad_reply');
+}
+
+export async function speak(ip, text, language) {
+  const v = LANGUAGES[language];
+  if (!KEY) throw new Fail(503, 'no_key');
+  spend(ip, text.length * 0.0036);
+  const out = await post('/text-to-speech', {
+    text, language_code: v.code, model: v.model, speaker: v.speaker,
+    temperature: 0.8, enable_preprocessing: true, output_audio_codec: 'mp3',
+  });
+  if (!out.audios?.[0]) throw new Fail(502, 'no_audio');
+  return Buffer.from(out.audios[0], 'base64');
+}
+
+export async function listen(ip, audio, type) {
+  if (audio.length < 1000) throw new Fail(400, 'no_audio');
+  if (!KEY) throw new Fail(503, 'no_key');
+  spend(ip, 0.3);
+  const ext = ['mp4', 'ogg', 'wav'].find(x => type.includes(x)) || 'webm';
+  const form = new FormData();
+  form.append('file', new Blob([audio], { type: type.split(';')[0] }), `voice.${ext}`);
+  form.append('model', env.STT_MODEL || 'saaras:v4');
+  form.append('mode', 'translit');
+  form.append('language_code', 'unknown');
+  const out = await call('/speech-to-text', { body: form });
+  return String(out.transcript || '').trim();
+}

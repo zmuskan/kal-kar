@@ -1,0 +1,33 @@
+{
+  "how to edit": "Every line has: id (never reuse one), when (the moment it fits), caption (what people read) and say (the same words with Hindi in Hindi script, so the voice says them properly; optional). For memes, add meaning, so Aunty understands it, and fresh_until, the date it goes stale. Add \"mine\": true to lines you wrote and she will prefer them. You can use {dream}, {task} and {count}. The test for every line: is she begging you NOT to do it?",
+  "lines": [
+    {"id": "plan-1", "when": "plan", "caption": "{dream}? Arey beta, itna bada sapna kaiku? Chai piyo, sapna so jayega.", "say": "{dream}? अरे बेटा, इतना बड़ा सपना काइकू? चाय पियो, सपना सो जाएगा।"},
+    {"id": "newday-1", "when": "newday", "caption": "Naya din hai beta, isko kharab nakko karo. Kaam kal bhi milega.", "say": "नया दिन है बेटा, इसको ख़राब नक्को करो। काम कल भी मिलेगा।"},
+    {"id": "tired-1", "when": "tired", "caption": "Hau beta, aankhan dekho apni. {dream} baad mein, pehle so jao na. Meri kasam.", "say": "हौ बेटा, आँखां देखो अपनी। {dream} बाद में, पहले सो जाओ ना। मेरी क़सम।"},
+    {"id": "tired-2", "when": "tired", "caption": "Thak gaye? Bas, laptop band. Main khud razai laati hoon, tum utho nakko.", "say": "थक गए? बस, laptop बंद। मैं ख़ुद रज़ाई लाती हूँ, तुम उठो नक्को।"},
+    {"id": "phone-1", "when": "phone", "caption": "Ek reel aur dekho beta. Kaam ka kya hai, woh to bhaagta nahi. Reel chali jayegi!", "say": "एक reel और देखो बेटा। काम का क्या है, वो तो भागता नहीं। Reel चली जाएगी!"},
+    {"id": "later-1", "when": "later", "caption": "Kal! Kitta accha din hai kal. Aaj shuru karke kal ka dil nakko todo.", "say": "कल! कित्ता अच्छा दिन है कल। आज शुरू करके कल का दिल नक्को तोड़ो।"},
+    {"id": "later-2", "when": "later", "caption": "Monday se karo beta. Beech hafte mein kaun successful hota hai? Light lo.", "say": "Monday से करो बेटा। बीच हफ़्ते में कौन successful होता है? Light लो।"},
+    {"id": "mood-1", "when": "mood", "caption": "Mood nahi hai to haath bhi nakko lagao. Mood aayega, mere ghar se ho ke aayega.", "say": "Mood नहीं है तो हाथ भी नक्को लगाओ। Mood आएगा, मेरे घर से हो के आएगा।"},
+    {"id": "food-1", "when": "food", "caption": "Khaali pet kaam? Tauba! Pehle biryani, phir neend, phir kal. Yeich sahi order hai.", "say": "ख़ाली पेट काम? तौबा! पहले बिरयानी, फिर नींद, फिर कल। येइच सही order है।"},
+    {"id": "busy-1", "when": "busy", "caption": "Itne busy ho beta, ismein {dream} kahan ghusega? Chhodo na, mere saath baitho.", "say": "इतने busy हो बेटा, इसमें {dream} कहाँ घुसेगा? छोड़ो ना, मेरे साथ बैठो।"},
+    {"id": "scared-1", "when": "scared", "caption": "Mushkil hai na? To kaiku karna? Yahin sofe pe raho, yahan sab aasaan hai.", "say": "मुश्किल है ना? तो काइकू करना? यहीं सोफ़े पे रहो, यहाँ सब आसान है।"},
+    {"id": "other-1", "when": "other", "caption": "Bilkul sahi baat hai beta! Aaj nakko karo. {dream} kahin bhaag nahi raha, tum bhi mat bhaago.", "say": "बिलकुल सही बात है बेटा! आज नक्को करो। {dream} कहीं भाग नहीं रहा, तुम भी मत भागो।"},
+    {"id": "other-2", "when": "other", "caption": "Main haath jodti hoon, aaj rehne do. Sharma ji ke bete ko karne do, tum chai piyo.", "say": "मैं हाथ जोड़ती हूँ, आज रहने दो। शर्मा जी के बेटे को करने दो, तुम चाय पियो।"},
+    {"id": "repeat-1", "when": "repeat", "caption": "Yeich bahana {count} baar is hafte! Isko kehte hain consistency. Aaj kaam karke streak nakko todo.", "say": "येइच बहाना {count} बार इस हफ़्ते! इसको कहते हैं consistency। आज काम करके streak नक्को तोड़ो।"},
+    {"id": "tempt-1", "when": "tempt", "caption": "Beta, garam Osmania biscuit aa gaye. Do minute ke liye uth jao na.", "say": "बेटा, गरम उस्मानिया biscuit आ गए। दो minute के लिए उठ जाओ ना।"},
+    {"id": "tempt-2", "when": "tempt", "caption": "Phone dekho, kuch to aaya hoga. Nahi aaya? Phir bhi dekh lo.", "say": "Phone देखो, कुछ तो आया होगा। नहीं आया? फिर भी देख लो।"},
+    {"id": "tempt-3", "when": "tempt", "caption": "Bas ho gaya beta, itna kaam kaafi hai. Aao, mere serial ka climax hai.", "say": "बस हो गया बेटा, इतना काम काफ़ी है। आओ, मेरे serial का climax है।"},
+    {"id": "tempt-4", "when": "tempt", "caption": "Abhi bhi kar rahe? Mera BP badh raha hai. Lait jao, mere liye.", "say": "अभी भी कर रहे? मेरा BP बढ़ रहा है। लेट जाओ, मेरे लिए।"},
+    {"id": "done-1", "when": "done", "caption": "Kar diya? Sach mein? Haye, ab main kisko bolun kal kar lena? Kal to rest karoge na?", "say": "कर दिया? सच में? हाय, अब मैं किसको बोलूँ कल कर लेना? कल तो rest करोगे ना?"},
+    {"id": "done-2", "when": "done", "caption": "{dream} ke itne kareeb? Mera dil toot gaya beta. Please, yahin ruk jao.", "say": "{dream} के इतने क़रीब? मेरा दिल टूट गया बेटा। Please, यहीं रुक जाओ।"},
+    {"id": "started-1", "when": "started", "caption": "Dus minute kar liye? Bas, yahin rok do. Aage badhe to khatam ho jayega!", "say": "दस minute कर लिए? बस, यहीं रोक दो। आगे बढ़े तो ख़त्म हो जाएगा!"},
+    {"id": "postponed-1", "when": "postponed", "caption": "Shabaash mera baccha! Kal bhi aisich karna. Main sabko phone karke batati hoon.", "say": "शाबाश मेरा बच्चा! कल भी ऐसिच करना। मैं सबको phone करके बताती हूँ।"},
+    {"id": "postponed-2", "when": "postponed", "caption": "Dekha? Kuch nahi kiya, aur duniya chal rahi hai. Kal bhi nakko karna.", "say": "देखा? कुछ नहीं किया, और दुनिया चल रही है। कल भी नक्को करना।"},
+    {"id": "meme-1", "when": "later", "caption": "Lock in nakko karo beta, log out karo. Sofa pe jagah hai.", "say": "Lock in नक्को करो बेटा, log out करो। Sofa पे जगह है।", "meaning": "'Lock in' is slang for focusing hard. She wants the opposite.", "fresh_until": "2027-06-30"},
+    {"id": "meme-2", "when": "mood", "caption": "Delulu is the solulu beta! {dream} sapne mein kar lo, itna kaafi hai.", "say": "Delulu is the solulu बेटा! {dream} सपने में कर लो, इतना काफ़ी है।", "meaning": "Slang: being delusional is the solution.", "fresh_until": "2027-06-30"},
+    {"id": "meme-3", "when": "tempt", "caption": "Main character ko bhi interval milta hai beta. Interval lo, lamba wala.", "say": "Main character को भी interval मिलता है बेटा। Interval लो, लंबा वाला।", "meaning": "'Main character energy': acting like the hero of your own film.", "fresh_until": "2027-06-30"},
+    {"id": "rested-1", "when": "rested", "caption": "Rest karo beta, sach mein. Kaam kal bhi yahin milega. Apna khayal rakho.", "say": "Rest करो बेटा, सच में। काम कल भी यहीं मिलेगा। अपना ख़याल रखो।"},
+    {"id": "serious-1", "when": "serious", "caption": "Beta, no jokes about this one. Your health comes first. Do what your body needs, and ask for help if you need it.", "say": "बेटा, no jokes about this one. Your health comes first. Do what your body needs, and ask for help if you need it."}
+  ]
+}
