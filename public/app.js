@@ -585,6 +585,7 @@ function resume() {
   return true;
 }
 showMute(); mood('idle');
+setTimeout(() => Object.keys(FACES).forEach(layer), 1500); // fetch her other faces early, so none pops in late
 // The curtain opens once a visit. Any touch or key skips it, and reduced motion never sees it.
 try {
   if (!sessionStorage.kkSeen && !still.matches) {
