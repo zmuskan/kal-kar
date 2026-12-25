@@ -1,0 +1,18 @@
+{
+  "note": "Sarvam 105B's real first reply, 25 December 2026. Kept exactly as written, spelling mistakes included. The request id is removed.",
+  "excuse": "Main kal pakka karungi, aaj mood nahi hai",
+  "response": {
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"mode\": \"aunty\",\n  \"kind\": \"mood\",\n  \"lines\": [\n    {\n      \"caption\": \"Hau beta, mood nahi hai to Python kiku? AI engineer banne ka sapna dekh, aaj bas sofa pe lait ke serials dekho.\",\n      \"say\": \"हऊ बेटा, मूड नहीं है तो Python किकु? AI इंजीनियर बनने का सपना देख, आज बस सोफ़ा पे लईट के सीरियल देखो।\"\n    }\n  ],\n  \"used\": \"mood-1\"\n}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "model": "sarvam-105b",
+    "usage": { "prompt_tokens": 836, "completion_tokens": 123, "total_tokens": 959 }
+  }
+}

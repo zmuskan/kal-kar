@@ -3,9 +3,10 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 
 const calls = [];
-let reply, broken = false;
+let reply, recorded, broken = false;
 const fake = http.createServer(async (req, res) => {
   let body = '';
   for await (const c of req) body += c.toString('latin1');
@@ -14,7 +15,7 @@ const fake = http.createServer(async (req, res) => {
   res.end(JSON.stringify(
     req.url === '/speech-to-text' ? { transcript: 'main thak gayi' }
     : req.url === '/text-to-speech' ? { audios: [Buffer.from('sound').toString('base64')] }
-    : { choices: [{ message: { content: '```json\n' + JSON.stringify(reply) + '\n```' } }] }));
+    : recorded ?? { choices: [{ message: { content: '```json\n' + JSON.stringify(reply) + '\n```' } }] }));
 }).listen(0);
 await once(fake, 'listening');
 Object.assign(process.env, { SARVAM_API_KEY: 'test-key', SARVAM_BASE_URL: `http://localhost:${fake.address().port}`, PORT: '0', DATA_DIR: 'memory://', DAILY_RUPEES: '3' });
@@ -61,6 +62,17 @@ test('dream, excuse, challenge, finish, verdict', async () => {
   await go('POST', `/api/tasks/${id}/finish`, { outcome: 'done' });
   const v = await go('GET', '/api/verdict');
   assert.deepEqual([v.counts.done, v.counts.begged, v.counts.defied], [1, 1, 1]);
+});
+
+test("Sarvam's real recorded reply is read correctly", async () => {
+  const { go, id } = await withTask();
+  const { excuse, response } = JSON.parse(readFileSync(new URL('./fixtures/sarvam-excuse-mood.json', import.meta.url), 'utf8'));
+  recorded = response;
+  const r = await go('POST', `/api/tasks/${id}/excuse`, { text: excuse });
+  recorded = undefined;
+  assert.deepEqual([r.mode, r.kind, r.backup, r.lines.length], ['aunty', 'mood', false, 1]);
+  assert.match(r.lines[0].caption, /^Hau beta, mood nahi hai/);
+  assert.match(r.lines[0].say, /बेटा/);
 });
 
 test('real distress stops the joke, saves nothing and never reaches the AI', async () => {
