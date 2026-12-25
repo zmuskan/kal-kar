@@ -46,6 +46,7 @@ test('dream, excuse, challenge, finish, verdict', async () => {
   const first = await go('POST', `/api/tasks/${id}/excuse`, { text: 'bahut thak gayi' });
   assert.deepEqual([first.mode, first.kind, first.count, first.backup], ['aunty', 'tired', 1, false]);
   await go('POST', `/api/tasks/${id}/excuse`, { text: 'so tired again' });
+  assert.equal(calls.at(-1).url, '/v2/chat/completions');
   const sent = JSON.parse(JSON.parse(calls.at(-1).body).messages[1].content);
   assert.equal(Buffer.from(sent.older_excuses[0], 'latin1').toString(), 'bahut thak gayi');
   assert.equal(sent.same_excuse_this_week, 2);

@@ -63,10 +63,10 @@ export async function think(ip, messages, valid) {
   if (!KEY) throw new Fail(503, 'no_key');
   for (let attempt = 0; attempt < 2; attempt++) {
     spend(ip, 0.06);
-    const out = await post('/v1/chat/completions', {
+    const out = await post('/v2/chat/completions', {
       model: env.CHAT_MODEL || 'sarvam-105b',
       messages,
-      reasoning_effort: null,
+      reasoning_effort: 'none',
       temperature: 0.8,
       max_tokens: 1200,
       response_format: { type: 'json_object' },
