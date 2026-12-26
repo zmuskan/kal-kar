@@ -1,0 +1,29 @@
+// Keyboard, mouse, touch and gamepad, turned into one small set of wishes.
+const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+
+export class Input {
+  constructor(view, { stick, runButton, useButton }) {
+    this.down = new Set(); this.x = this.y = 0; this.run = false; this.used = false; this.turn = [0, 0]; this.wheel = 1; this.pad = { x: 0, y: 0 }; this.touch = false; this.on = true;
+    const typing = e => e.target.closest?.('input,textarea,select,[contenteditable],dialog');
+    addEventListener('keydown', e => { if (typing(e) || !this.on) return; if (KEYS[e.code]) { this.down.add(e.code); e.preventDefault(); } if (e.code.startsWith('Shift')) this.down.add('Shift'); if (e.code === 'KeyE' && !e.repeat) this.used = true; });
+    addEventListener('keyup', e => this.down.delete(e.code.startsWith('Shift') ? 'Shift' : e.code)); addEventListener('blur', () => this.release()); document.addEventListener('visibilitychange', () => this.release());
+    // Drag to look. On a computer, a click also holds the mouse so you can look without dragging.
+    const drag = new Map();
+    view.addEventListener('pointerdown', e => { if (!this.on) return; view.setPointerCapture(e.pointerId); drag.set(e.pointerId, [e.clientX, e.clientY]); this.touch = e.pointerType !== 'mouse'; });
+    view.addEventListener('pointermove', e => { const s = e.pointerType === 'mouse' ? .0042 : .0062; if (document.pointerLockElement === view) { this.turn[0] += e.movementX * .0026; this.turn[1] += e.movementY * .0022; return; } const p = drag.get(e.pointerId); if (!p) return; if (drag.size === 2) { const [a, b] = [...drag.values()], before = Math.hypot(a[0] - b[0], a[1] - b[1]); p[0] = e.clientX; p[1] = e.clientY; const now = Math.hypot(a[0] - b[0], a[1] - b[1]); this.wheel *= before / Math.max(1, now); return; } this.turn[0] += (e.clientX - p[0]) * s; this.turn[1] += (e.clientY - p[1]) * s * .8; p[0] = e.clientX; p[1] = e.clientY; });
+    for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, e => drag.delete(e.pointerId));
+    view.addEventListener('dblclick', () => this.on && !this.touch && view.requestPointerLock?.()?.catch?.(() => {})); view.addEventListener('wheel', e => { e.preventDefault(); this.wheel *= Math.exp(e.deltaY * .0011); }, { passive: false });
+    // Thumb stick
+    let id = null; const knob = stick.firstElementChild, move = e => { const r = stick.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * .8), y = (e.clientY - r.top - R) / (R * .8); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.pad = { x, y: -y }; knob.style.transform = `translate(${x * R * .55}px,${y * R * .55}px)`; };
+    stick.addEventListener('pointerdown', e => { id = e.pointerId; stick.setPointerCapture(id); move(e); e.preventDefault(); }); stick.addEventListener('pointermove', e => e.pointerId === id && move(e)); this.dropStick = () => { id = null; this.pad = { x: 0, y: 0 }; knob.style.transform = ''; }; for (const n of ['pointerup', 'pointercancel']) stick.addEventListener(n, this.dropStick);
+    runButton.addEventListener('click', () => { this.run = !this.run; runButton.setAttribute('aria-pressed', this.run); }); useButton.addEventListener('click', () => { this.used = true; });
+  }
+  release() { this.down.clear(); this.dropStick(); }
+  read() {
+    let x = this.pad.x, y = this.pad.y; for (const c of this.down) if (KEYS[c]) { x += KEYS[c][0]; y += KEYS[c][1]; }
+    const g = navigator.getGamepads?.().find?.(Boolean), dead = v => Math.abs(v) < .16 ? 0 : v; let run = this.down.has('Shift') || this.run;
+    if (g) { x += dead(g.axes[0] || 0); y -= dead(g.axes[1] || 0); this.turn[0] += dead(g.axes[2] || 0) * .035; this.turn[1] += dead(g.axes[3] || 0) * .025; run ||= g.buttons[7]?.pressed || g.buttons[10]?.pressed; const a = g.buttons[0]?.pressed; if (a && !this.held) this.used = true; this.held = a; }
+    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    const out = { x, y, run, turn: this.turn, wheel: this.wheel, used: this.used }; this.turn = [0, 0]; this.wheel = 1; this.used = false; return this.on ? out : { ...out, x: 0, y: 0, used: false };
+  }
+}

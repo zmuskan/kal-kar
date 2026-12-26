@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kal Kar</title>
+<meta name="theme-color" content="#1d1f21">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="The city. Move with W A S D or the arrow keys."></canvas>
+<p id="place" role="status"></p>
+<p id="prompt" hidden><kbd>E</kbd><span></span></p>
+<p id="note" role="status" hidden></p>
+<button id="help" type="button" aria-label="Show the controls">?</button>
+<div id="pads"><div id="stick" aria-hidden="true"><i></i></div><button id="run" type="button" aria-pressed="false">Run</button><button id="use" type="button" disabled>Use</button></div>
+<section id="guide" role="dialog" aria-labelledby="guide-title" hidden>
+  <h2 id="guide-title">Getting around</h2>
+  <dl class="keys"><div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd></div><div><dt><kbd>Shift</kbd></dt><dd>Hold to run</dd></div><div><dt>Drag</dt><dd>Look around</dd></div><div><dt>Scroll</dt><dd>Move the camera closer or further</dd></div><div><dt><kbd>E</kbd></dt><dd>Use what is in front of you</dd></div></dl>
+  <dl class="thumbs"><div><dt>Left thumb</dt><dd>Walk</dd></div><div><dt>Right side</dt><dd>Drag to look around</dd></div><div><dt>Run</dt><dd>Tap to switch running on or off</dd></div><div><dt>Use</dt><dd>Use what is in front of you</dd></div></dl>
+  <button type="button">Start walking</button>
+</section>
+<div id="loading"><h1>Kal Kar</h1><div id="bar"><i></i></div><p>Laying the streets</p></div>
+<div id="sorry" role="alert" hidden><h2></h2><p></p><a href="/">Open the simple version</a></div>
+<noscript>Kal Kar needs JavaScript to draw the city.</noscript>
+<script type="module" src="game.js"></script>
+</body>
+</html>
