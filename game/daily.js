@@ -10,7 +10,7 @@ import { HOME, HOME_START } from './home.js';
 
 const poseOf = title => /squat/i.test(title) ? 'squat' : /jack/i.test(title) ? 'jack' : /walk|run|treadmill/i.test(title) ? 'walk' : 'stretch', TIMES = [5, 10, 15, 25, 45];
 const escape = (panel, close) => { const f = e => { if (!panel.isConnected) return removeEventListener('keydown', f); if (e.key === 'Escape') { removeEventListener('keydown', f); close(); } }; addEventListener('keydown', f); };
-const chime = volume => { try { const c = new AudioContext(), t = c.currentTime; [523, 659, 784].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .22); g.gain.linearRampToValueAtTime(.16 * volume, t + i * .22 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .22 + 1.2); o.connect(g).connect(c.destination); o.start(t + i * .22); o.stop(t + i * .22 + 1.3); }); setTimeout(() => c.close(), 2600); } catch { /* the message on screen is enough */ } };
+// The bell for “time’s up” and the morning alarm is in sound.js.
 
 // A place offers a few small things. One tap starts one; the time is a button, not a question.
 let turnOf = 0;
@@ -64,7 +64,7 @@ export class Daily {
   left(m) { return m.minutes * 60 + (this.extra[m.id] || 0) - m.seconds - (performance.now() - this.life().at) / 1000; }
   // When the time is up, ask how it went. Nothing is recorded until you answer.
   check() {
-    const m = this.current(); if (!m || this.left(m) > 0 || this.rung === m.id || !this.input.on) return; this.rung = m.id; chime(this.settings.volume ?? .8); this.busy(true);
+    const m = this.current(); if (!m || this.left(m) > 0 || this.rung === m.id || !this.input.on) return; this.rung = m.id; this.settings.sound.fx('time'); this.busy(true);
     choices(this.root, 'Time\u2019s up', `How did ${m.title} go?`, [['I finished', () => { this.busy(false); this.end('completed'); }, true], ['Did some of it', () => { this.busy(false); this.end('some'); }], ['10 more minutes', () => { this.extra[m.id] = (this.extra[m.id] || 0) + 600 - this.left(m); this.rung = null; this.busy(false); }]], () => { this.busy(false); });
   }
 
@@ -78,7 +78,7 @@ export class Daily {
   }
   async up(problem, close) { try { const w = await api('POST', '/api/up', {}); this.set(w); close(); this.tell(`Up on time. That\u2019s recorded.`); this.celebrate(w); } catch (x) { problem.textContent = x.message; } }
   night() {
-    const at = this.life().wake_at, clock = el('b'), problem = el('p', { role: 'alert' }); let rang = false; const now = () => new Date().toTimeString().slice(0, 5), tick = () => { clock.textContent = now(); if (!rang && now() === at) { rang = true; let n = 0; this.ring = setInterval(() => { chime(1); if (++n > 20) clearInterval(this.ring); }, 3000); } }, close = () => { clearInterval(timer); clearInterval(this.ring); night.remove(); this.busy(false); }, timer = setInterval(tick, 1000);
+    const at = this.life().wake_at, clock = el('b'), problem = el('p', { role: 'alert' }); let rang = false; const now = () => new Date().toTimeString().slice(0, 5), tick = () => { clock.textContent = now(); if (!rang && now() === at) { rang = true; let n = 0; this.ring = setInterval(() => { this.settings.sound.fx('time'); if (++n > 20) clearInterval(this.ring); }, 3000); } }, close = () => { clearInterval(timer); clearInterval(this.ring); night.remove(); this.busy(false); }, timer = setInterval(tick, 1000);
     const night = el('section', { className: 'night', role: 'dialog', 'aria-label': 'Sleeping' }, clock, el('p', { textContent: `Wake-up is ${at}. Put the phone down.` }), problem, el('div', { className: 'ends' }, el('button', { type: 'button', textContent: 'I\u2019m up', onclick: () => this.up(problem, close) }), el('button', { type: 'button', textContent: 'Get out of bed', onclick: close }))); this.busy(true); document.body.append(night); tick(); night.querySelector('button').focus();
   }
 

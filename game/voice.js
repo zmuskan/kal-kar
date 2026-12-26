@@ -1,12 +1,13 @@
 // Plays Zoya's real voice, and measures how loud it is so that her mouth can follow. Records yours.
 import { Problem } from './api.js';
-let ctx, now;
+let now;
 export function hush() { now?.stop(); now = null; }
-export async function play(url, volume, onLoud) {
-  hush(); ctx ??= new AudioContext(); await ctx.resume(); const r = await fetch(url); if (!r.ok) throw new Problem((await r.json().catch(() => ({}))).error); const buffer = await ctx.decodeAudioData(await r.arrayBuffer());
-  const src = ctx.createBufferSource(), an = ctx.createAnalyser(), g = ctx.createGain(); g.gain.value = volume; an.fftSize = 512; src.buffer = buffer; src.connect(an).connect(g).connect(ctx.destination); const data = new Float32Array(512); let on = true;
-  const loop = () => { if (!on) return; an.getFloatTimeDomainData(data); let s = 0; for (const v of data) s += v * v; onLoud(Math.min(1, Math.sqrt(s / 512) * 5)); requestAnimationFrame(loop); };
-  return new Promise(done => { const end = () => { if (!on) return; on = false; onLoud(0); done(); }; src.onended = end; now = { stop() { try { src.stop(); } catch { /* already over */ } end(); } }; src.start(); loop(); });
+// `sound` holds the one audio context and the voice volume. The mouth follows the loudness of the words themselves.
+export async function play(url, sound, onLoud) {
+  hush(); sound.open(); const c = sound.ctx; if (!c) throw new Error('This browser can\u2019t play sound.'); const r = await fetch(url); if (!r.ok) throw new Problem((await r.json().catch(() => ({}))).error); let buffer; try { buffer = await c.decodeAudioData(await r.arrayBuffer()); } catch { throw new Error('Her voice didn\u2019t load.'); }
+  hush(); const src = c.createBufferSource(), d = buffer.getChannelData(0), hop = buffer.sampleRate / 25 | 0, loud = Float32Array.from({ length: d.length / hop | 0 }, (_, i) => { let s = 0; for (let k = i * hop; k < (i + 1) * hop; k += 4) s += d[k] * d[k]; return Math.min(1, Math.sqrt(s * 4 / hop) * 5); });
+  src.buffer = buffer; src.connect(sound.bus.voice); sound.speaking(true); const start = sound.now(), tooLong = performance.now() + buffer.duration * 1000 + 4000; let on = true;
+  return new Promise(done => { const end = () => { if (!on) return; on = false; onLoud(0); sound.speaking(false); done(); }, loop = () => { if (!on) return; const t = sound.now() - start; if (t > buffer.duration || (!sound.clock && performance.now() > tooLong)) return end(); onLoud(loud[t * 25 | 0] || 0); requestAnimationFrame(loop); }; now = { stop() { try { src.stop(); } catch { /* already over */ } end(); } }; src.start(start); loop(); });
 }
 let recorder;
 export async function record(onState) {

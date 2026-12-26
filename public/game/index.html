@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kal Kar</title>
+<title>KAL KAR</title>
+<meta name="description" content="A life-progression game. Your real goals become small missions, and your city grows when you finish them. Development preview.">
+<link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#1d1f21">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -22,7 +24,7 @@
 <button id="friends" type="button">Friends</button>
 <div id="group"><button id="voice" type="button" aria-pressed="false" hidden>Mic off</button><form id="chat" hidden><input type="text" maxlength="200" placeholder="Message" aria-label="Message to your group" autocomplete="off"></form></div>
 <div id="bubbles" aria-live="polite"></div>
-<button id="help" type="button" aria-label="Show the controls">?</button>
+<button id="help" type="button" aria-label="Settings and controls">?</button>
 <div id="keys" role="group" aria-label="Controls">
   <div class="pad"><button type="button" data-key="KeyW" aria-label="Forward (W or up arrow)"><b>↑</b>W</button><button type="button" data-key="KeyA" aria-label="Turn left (A or left arrow)"><b>←</b>A</button><button type="button" data-key="KeyS" aria-label="Back (S or down arrow)"><b>↓</b>S</button><button type="button" data-key="KeyD" aria-label="Turn right (D or right arrow)"><b>→</b>D</button></div>
   <div class="acts"><button type="button" data-key="KeyQ"><b>Q</b>Look left</button><button type="button" data-key="KeyR"><b>R</b>Look right</button><button type="button" data-key="Shift" aria-pressed="false"><b>Shift</b>Run</button><button type="button" data-key="KeyE" disabled><b>E</b>Use</button></div>
@@ -30,13 +32,20 @@
 <div id="pads"><div id="stick" aria-hidden="true"><i></i></div><button id="run" type="button" aria-pressed="false">Run</button><button id="use" type="button" disabled>Use</button></div>
 <div id="panels"></div>
 <div id="fade"></div>
-<section id="guide" role="dialog" aria-labelledby="guide-title" hidden>
-  <h2 id="guide-title">Getting around</h2>
-  <dl class="keys"><div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Forward, turn left, back, turn right. Arrow keys work too</dd></div><div><dt><kbd>Shift</kbd></dt><dd>Hold to run, or tap Run on screen</dd></div><div><dt>Drag, <kbd>Q</kbd> <kbd>R</kbd></dt><dd>Look around without turning</dd></div><div><dt>Scroll</dt><dd>Move the camera closer or further</dd></div><div><dt><kbd>E</kbd></dt><dd>Use what is in front of you</dd></div><div><dt><kbd>M</kbd> <kbd>J</kbd> <kbd>T</kbd> <kbd>F</kbd></dt><dd>Map, your world, Zoya, friends</dd></div></dl>
-  <dl class="thumbs"><div><dt>Left thumb</dt><dd>Walk</dd></div><div><dt>Right side</dt><dd>Drag to look around</dd></div><div><dt>Run</dt><dd>Tap to switch running on or off</dd></div><div><dt>Use</dt><dd>Use what is in front of you</dd></div></dl>
-  <button type="button">Start walking</button>
+<div id="controls" hidden><dl class="keys"><div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Forward, turn left, back, turn right. Arrow keys work too</dd></div><div><dt><kbd>Shift</kbd></dt><dd>Hold to run, or tap Run on screen</dd></div><div><dt>Drag, <kbd>Q</kbd> <kbd>R</kbd></dt><dd>Look around without turning</dd></div><div><dt>Scroll</dt><dd>Move the camera closer or further</dd></div><div><dt><kbd>E</kbd></dt><dd>Use what is in front of you</dd></div><div><dt><kbd>N</kbd></dt><dd>Sound on or off</dd></div><div><dt><kbd>M</kbd> <kbd>J</kbd> <kbd>T</kbd> <kbd>F</kbd></dt><dd>Map, your world, Zoya, friends</dd></div></dl>
+  <dl class="thumbs"><div><dt>Left thumb</dt><dd>Walk</dd></div><div><dt>Right side</dt><dd>Drag to look around</dd></div><div><dt>Run</dt><dd>Tap to switch running on or off</dd></div><div><dt>Use</dt><dd>Use what is in front of you</dd></div></dl></div>
+<section id="intro" aria-labelledby="name" hidden>
+  <p class="early">Early Access · Development Preview</p>
+  <h1 id="name">KAL KAR</h1>
+  <p class="line1">Stop postponing. Start progressing.</p>
+  <p>Tell Zoya what you keep putting off. She finds one small step. When you really do it, your city grows.</p>
+  <button id="enter" type="button">Enter the city</button>
+  <div class="opts"><label><input id="intro-sound" type="checkbox" checked> Sound</label><label id="intro-voice" hidden><input type="checkbox" checked> Zoya’s voice</label><label><span class="sr">Language</span><select id="intro-lang"><option value="en">English</option><option value="hi">Hinglish</option></select></label></div>
+  <p class="how keys">Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys, and press <kbd>E</kbd> to use things</p><p class="how thumbs">Left thumb walks. Drag on the right to look around.</p>
 </section>
-<div id="loading"><h1>Kal Kar</h1><div id="bar"><i></i></div><p>Laying the streets</p></div>
+<p id="dev">Development preview</p>
+<button id="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="waves" d="M15 9a4.200 4.200 0 0 1 0 6M17.500 6.500a7.800 7.800 0 0 1 0 11"/><path class="cross" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+<div id="loading"><h1>KAL KAR</h1><div id="bar"><i></i></div><p>Laying the streets</p></div>
 <div id="sorry" role="alert" hidden><h2></h2><p></p><button type="button" id="again">Try again</button></div>
 <noscript>Kal Kar needs JavaScript to draw the city.</noscript>
 <script type="module" src="game.js"></script>

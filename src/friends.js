@@ -4,7 +4,7 @@ import { WebSocketServer } from 'ws';
 import { cleanLook } from '../game/looks.js';
 import { read, sayable } from './safety.js';
 
-const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MOST = 8, SOUND = 900; // one packet of voice: 100 ms at 8 kHz, one byte a sample
+const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MOST = 8, WAIT = Number(process.env.GROUP_WAIT_MS || 120_000), /* an empty group waits this long for someone to come back */ SOUND = 900; // one packet of voice: 100 ms at 8 kHz, one byte a sample
 const num = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : 0);
 const words = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
@@ -27,7 +27,7 @@ export function friends(server, { ipOf }) {
       if ((allow -= 1) < 0) return ws.close(4008, 'too_fast'); let b; try { b = JSON.parse(data); } catch { return; } if (!b || typeof b !== 'object') return;
       if (b.t === 'join') {
         if (me) return; const name = words(b.name, 20); if (!name || !sayable(name)) return send(ws, { t: 'no', why: 'bad_name' }); const code = words(b.code, 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (b.code) { const t = tries.get(ip) || { n: 0, at: now }; if (now - t.at > 60_000) { t.n = 0; t.at = now; } tries.set(ip, t); if (tries.size > 5000) tries.clear(); if (++t.n > 12) return send(ws, { t: 'no', why: 'slow_down' }); }
+        if (b.code) { const t = tries.get(ip) || { n: 0, at: now }; if (now - t.at > 60_000) { t.n = 0; t.at = now; } tries.set(ip, t); if (tries.size > 5000) tries.clear(); if (t.n >= 12) return send(ws, { t: 'no', why: 'slow_down' }); if (!groups.has(code)) t.n++; } // only wrong guesses count: eight friends may share one address
         const g = b.code ? groups.get(code) : { code: newCode(), members: new Map() }; if (!g) return send(ws, { t: 'no', why: 'no_group' }); if (g.members.size >= MOST) return send(ws, { t: 'no', why: 'full' });
         let id = 1; while (g.members.has(id)) id++; group = g; groups.set(g.code, g); me = { id, ws, name, look: cleanLook(b.look), at: [0, 0, 0, 0, 0, 0, 0], doing: '', ends: 0, mic: false }; g.members.set(id, me); clearTimeout(late); send(ws, { t: 'in', code: g.code, you: id, all: [...g.members.values()].filter(m => m !== me).map(shown) }); return others({ t: 'new', who: shown(me) });
       }
@@ -41,7 +41,7 @@ export function friends(server, { ipOf }) {
         if (read(text).mode === 'care') return send(ws, { t: 'care' }); if (!sayable(text)) return send(ws, { t: 'no', why: 'not_sent' }); send(ws, { t: 'say', id: me.id, text }); return others({ t: 'say', id: me.id, text });
       }
     });
-    ws.on('close', () => { clearTimeout(late); if (!me) return; group.members.delete(me.id); others({ t: 'gone', id: me.id }); if (!group.members.size) groups.delete(group.code); });
+    ws.on('close', () => { clearTimeout(late); if (!me) return; group.members.delete(me.id); others({ t: 'gone', id: me.id }); if (!group.members.size) { const g = group; setTimeout(() => { if (!g.members.size) groups.delete(g.code); }, WAIT).unref(); } });
   }
   const beat = setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 25_000); beat.unref();
   server.on('close', () => { clearInterval(beat); for (const ws of wss.clients) ws.terminate(); }); return groups;

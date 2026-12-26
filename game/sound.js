@@ -1,0 +1,111 @@
+// Everything you hear except voices. No recordings: each sound is made here from noise and simple waves,
+// so there is nothing to download, nothing that can fail to load and nothing to license.
+const rand = (a, b) => a + Math.random() * (b - a);
+const RATE = 22050;
+
+// Three kinds of noise that loop without a seam, and a room full of people talking too far away to make out.
+function noise(ctx, kind, seconds = 5) {
+  const n = RATE * seconds, fade = RATE / 2, x = new Float32Array(n + fade); let a = 0, b = 0, c = 0;
+  for (let i = 0; i < x.length; i++) { const w = Math.random() * 2 - 1; if (kind === 'white') x[i] = w * .5; else if (kind === 'brown') { a = (a + w * .02) / 1.02; x[i] = a * 3.2; } else { a = .997 * a + w * .03; b = .963 * b + w * .08; c = .57 * c + w * .3; x[i] = (a + b + c + w * .05) * .55; } }
+  return loop(ctx, x, n, fade);
+}
+function crowd(ctx, seconds = 9) {
+  const n = RATE * seconds, fade = RATE / 2, x = new Float32Array(n + fade);
+  for (let who = 0; who < 6; who++) {
+    let ph = 0, e = 0, want = 0, left = 0, pitch = rand(105, 230), f = 500, s1 = 0, s2 = 0, rest = rand(0, 1);
+    for (let i = 0; i < x.length; i++) {
+      if (--left < 0) { left = rand(.09, .24) * RATE; rest = Math.random() < .12 ? 5 : rest - 1; want = rest > 0 ? 0 : rand(.3, 1); f = rand(330, 1100); pitch *= rand(.94, 1.06); pitch = Math.min(240, Math.max(100, pitch)); }
+      e += (want - e) * .0016; ph = (ph + pitch / RATE) % 1; const w = 2 * Math.sin(Math.PI * f / RATE), v = (ph * 2 - 1) * e; s1 += w * (v - s1 * .22 - s2); s2 += w * s1; x[i] += s1 * .16;
+    }
+  }
+  return loop(ctx, x, n, fade);
+}
+function loop(ctx, x, n, fade) { for (let i = 0; i < fade; i++) { const u = i / fade; x[i] = x[i] * Math.sqrt(u) + x[n + i] * Math.sqrt(1 - u); } const b = ctx.createBuffer(1, n, RATE); b.copyToChannel(x.subarray(0, n), 0); return b; }
+
+// What each place sounds like. bed: [noise, filter, Hz, Q, gain, how much it swells]. now: [sound, every a to b seconds, gain].
+const AIR = ['pink', 'lowpass', 380, .3, .05, .1];
+export const PLACES = {
+  hub: { traffic: 1, bed: [['brown', 'lowpass', 300, .3, .34, .3], ['pink', 'bandpass', 900, .4, .02, .5], ['crowd', 'lowpass', 1400, .3, .05, .5]], now: [['horn', 11, 26, .03], ['bird', 8, 20, .03], ['bell', 25, 60, .025]] },
+  work: { traffic: 1, bed: [['brown', 'lowpass', 280, .3, .3, .3], ['crowd', 'lowpass', 1100, .3, .03, .5]], now: [['horn', 14, 34, .026], ['bird', 12, 28, .022]] },
+  learn: { traffic: 1, bed: [['brown', 'lowpass', 240, .3, .22, .3], ['pink', 'bandpass', 2600, .3, .012, .8], ['crowd', 'lowpass', 1000, .3, .025, .5]], now: [['bird', 5, 13, .04], ['horn', 25, 55, .02]] },
+  home: { traffic: 1, bed: [['brown', 'lowpass', 220, .3, .2, .3], ['pink', 'bandpass', 2400, .3, .011, .8], ['crowd', 'lowpass', 900, .3, .02, .6]], now: [['bird', 5, 14, .04], ['cooker', 40, 90, .02], ['horn', 22, 50, .02], ['bell', 30, 70, .022]] },
+  play: { traffic: .4, bed: [['pink', 'bandpass', 520, .4, .05, .9], ['white', 'bandpass', 4200, .5, .014, .95], ['brown', 'lowpass', 180, .3, .08, .3]], now: [['bird', 2, 6, .055], ['koel', 16, 38, .035]] },
+  flat: { bed: [['brown', 'lowpass', 170, .3, .1, .2], ['fan', 'lowpass', 420, .3, .055, 0]], now: [['clock', 1, 1, .012], ['horn', 40, 90, .007], ['bird', 18, 45, .01]] },
+  class: { bed: [AIR], now: [['page', 7, 17, .05], ['typing', 5, 13, .03], ['chair', 28, 60, .03]] },
+  cowork: { bed: [AIR, ['crowd', 'lowpass', 800, .3, .035, .5]], now: [['typing', 2, 6, .04], ['cup', 16, 40, .025], ['chair', 30, 70, .028]] },
+  gym: { bed: [['pink', 'lowpass', 460, .3, .06, .1], ['crowd', 'lowpass', 600, .3, .012, .5]], now: [['weight', 5, 13, .06], ['squeak', 9, 24, .012]] },
+  dhaba: { bed: [['crowd', 'lowpass', 1300, .3, .11, .4], ['white', 'highpass', 5200, .3, .01, .6], ['pink', 'lowpass', 300, .3, .05, .2]], now: [['cup', 3, 9, .04], ['chair', 20, 45, .03]] },
+};
+const OUT = ['hub', 'work', 'learn', 'home', 'play'];
+// What you are walking on: [filter, Hz, length, snap, thud, thud Hz].
+const FLOOR = { stone: ['bandpass', 1500, .055, .5, .32, 92], tar: ['bandpass', 850, .06, .42, .34, 80], wood: ['bandpass', 620, .07, .4, .55, 128], tile: ['bandpass', 2300, .045, .42, .26, 110], rubber: ['lowpass', 480, .07, .7, .4, 72], grass: ['highpass', 2100, .11, .22, .16, 65] };
+export const floorAt = (place, y) => place === 'flat' || place === 'dhaba' ? 'wood' : place === 'class' || place === 'cowork' ? 'tile' : place === 'gym' ? 'rubber' : y < .07 ? 'tar' : place === 'play' ? 'grass' : 'stone';
+export const LEVELS = { on: true, all: .8, place: .7, effects: .7, voice: 1 };
+
+export class Sound {
+  constructor(levels, keep) { this.levels = { ...LEVELS, ...levels }; this.keep = keep; this.next = {}; this.foot = 0; this.cars = 0; this.quiet = 0; }
+  get works() { return !!(globalThis.AudioContext || globalThis.webkitAudioContext); }
+  now() { return this.clock ? this.clock() : this.ctx.currentTime; }
+  // Call this from a click or a tap: browsers allow sound only after one.
+  open(ctx) {
+    if (this.ctx) { if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume?.().catch(() => {}); return; } if (!ctx && !this.works) return;
+    try { this.ctx = ctx || new (globalThis.AudioContext || globalThis.webkitAudioContext)(); } catch { return; } const c = this.ctx; c.resume?.()?.catch?.(() => {});
+    this.out = c.createDynamicsCompressor(); this.out.threshold.value = -14; this.out.ratio.value = 4; this.out.connect(c.destination); this.bus = {}; for (const k of ['place', 'effects', 'voice']) { this.bus[k] = c.createGain(); this.bus[k].connect(this.out); } this.duck = c.createGain(); this.duck.connect(this.bus.place);
+    this.noise = { white: noise(c, 'white'), pink: noise(c, 'pink'), brown: noise(c, 'brown'), crowd: crowd(c) }; this.set({});
+  }
+  set(o) { Object.assign(this.levels, o); const l = this.levels; if (this.ctx) for (const k of ['place', 'effects', 'voice']) this.bus[k].gain.setTargetAtTime(l.on ? l.all * l[k] : 0, this.now(), .05); this.keep?.({ ...l }); }
+  hidden(h) { if (!this.ctx || this.clock) return; if (h) this.ctx.suspend(); else this.ctx.resume(); }
+  // The street steps back while someone speaks.
+  speaking(on) { this.duck?.gain.setTargetAtTime(on ? .3 : 1, this.now(), on ? .12 : .6); }
+
+  // Once a frame. Nothing is created here unless a sound is due.
+  tick(dt, { place, p, y, phase, moved, cars }) {
+    if (!this.ctx) return; if (place !== this.place) this.#enter(place);
+    const b = phase >= .5 ? 1 : 0; if (moved > .3 && b !== this.foot) this.step(floorAt(place, y), moved); this.foot = b;
+    const P = PLACES[place]; if (!P || !this.levels.on) return; for (const [name, a, z, g] of P.now) { const k = this.next[name] ??= rand(a * .4, z * .7); if ((this.next[name] = k - dt) <= 0) { this.next[name] = rand(a, z); this[`_${name}`](g, rand(-.8, .8)); } }
+    if (this.engine && (this.cars += dt) > .12) { this.cars = 0; let d = 99, v = 0; for (const c of cars) { const e = Math.hypot((c.x ?? 999) - p.x, (c.z ?? 999) - p.z); if (e < d) { d = e; v = c.v; } } this.engine.gain.gain.setTargetAtTime((P.traffic || 0) * .16 * (.45 + Math.min(1, v / 5)) / (1 + d * d / 22), this.now(), .15); this.engine.osc.frequency.setTargetAtTime(24 + v * 5.5, this.now(), .2); }
+  }
+  // Going from place to place: the old one fades and is thrown away, the new one fades in.
+  #enter(place) {
+    const c = this.ctx, t = this.now(), old = this.layer; if (old) { old.gain.gain.setTargetAtTime(0, t, .28); for (const s of old.sources) s.stop(t + 1.8); } this.place = place; this.next = {}; const P = PLACES[place]; if (!P) { this.layer = null; return; }
+    const gain = c.createGain(), sources = []; gain.gain.setValueAtTime(0, t); gain.gain.setTargetAtTime(1, t, .5); gain.connect(this.duck);
+    for (const [kind, type, f, q, g, swell] of P.bed) { const s = c.createBufferSource(), k = c.createBiquadFilter(), v = c.createGain(); s.buffer = this.noise[kind] || this.noise.brown; s.loop = true; if (kind === 'crowd') s.playbackRate.value = rand(.94, 1.04); k.type = type; k.frequency.value = f; k.Q.value = q; v.gain.value = g; s.connect(k).connect(v).connect(gain); s.start(t, rand(0, s.buffer.duration - .1)); sources.push(s); if (swell || kind === 'fan') { const o = c.createOscillator(), d = c.createGain(); o.frequency.value = kind === 'fan' ? 3.1 : rand(.05, .12); d.gain.value = g * (kind === 'fan' ? .35 : swell * .55); o.connect(d).connect(v.gain); o.start(t); sources.push(o); } }
+    this.layer = { gain, sources }; this.engine = null; if (OUT.includes(place)) { const o = c.createOscillator(), n = c.createBufferSource(), k = c.createBiquadFilter(), g = c.createGain(), m = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 26; n.buffer = this.noise.brown; n.loop = true; m.gain.value = .5; k.type = 'lowpass'; k.frequency.value = 340; g.gain.value = 0; o.connect(k); n.connect(m).connect(k); k.connect(g).connect(gain); o.start(t); n.start(t); sources.push(o, n); this.engine = { osc: o, gain: g }; }
+  }
+
+  // Building blocks: one note, one puff of noise.
+  #note(bus, f, { at = 0, len = .3, gain = .1, type = 'sine', to = f, attack = .006, pan = 0 } = {}) { const c = this.ctx, t = this.now() + at, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + len); p.pan.value = pan; o.connect(g).connect(p).connect(bus); o.start(t); o.stop(t + len + .02); }
+  #puff(bus, f, { at = 0, len = .06, gain = .1, type = 'bandpass', q = .8, to = f, kind = 'white', attack = .003, pan = 0 } = {}) { const c = this.ctx, t = this.now() + at, s = c.createBufferSource(), k = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = this.noise[kind]; k.type = type; k.Q.value = q; k.frequency.setValueAtTime(f, t); if (to !== f) k.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + len); p.pan.value = pan; s.connect(k).connect(g).connect(p).connect(bus); s.start(t, rand(0, 4)); s.stop(t + len + .02); }
+  // One foot landing, when it lands. Running is heavier; the pace comes from the legs themselves.
+  step(floor, speed) { const [type, f, len, snap, thud, low] = FLOOR[floor], b = this.bus.effects, v = .5 + Math.min(1, speed / 5) * .6, r = rand(.88, 1.12); this.#puff(b, f * r, { type, len: len * rand(.9, 1.2), gain: snap * v * .32, q: .7 }); this.#note(b, low * r, { len: .075, gain: thud * v * .5, to: low * .6, attack: .003 }); this.steps = (this.steps || 0) + 1; }
+
+  // Now and then.
+  _bird(g, pan) { const f = rand(2500, 4300), n = 2 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) this.#note(this.duck, f * rand(.92, 1.1), { at: i * rand(.1, .17), len: rand(.06, .12), gain: g, to: f * rand(.8, 1.25), attack: .012, pan }); }
+  _koel(g, pan) { for (let i = 0; i < 4; i++) { const f = 950 + i * 70; this.#note(this.duck, f, { at: i * .85, len: .18, gain: g * .7, attack: .03, pan }); this.#note(this.duck, f * 1.05, { at: i * .85 + .2, len: .42, gain: g, to: f * 1.42, attack: .05, pan }); } }
+  _horn(g, pan) { const f = rand(330, 460), twice = Math.random() < .5; for (let i = 0; i <= (twice ? 1 : 0); i++) for (const k of [1, 1.26]) this.#note(this.duck, f * k, { at: i * .24, len: .2, gain: g * .5, type: 'triangle', attack: .02, pan }); }
+  _bell(g, pan) { for (let i = 0; i < 2; i++) for (const [k, v] of [[1, 1], [2.76, .5]]) this.#note(this.duck, 1850 * k, { at: i * .17, len: .5, gain: g * v, pan }); }
+  _cooker(g, pan) { this.#puff(this.duck, 3300, { len: 1.5, gain: g, q: 9, to: 3700, attack: .25, pan }); }
+  _clock(g) { this.tock = !this.tock; this.#puff(this.duck, this.tock ? 2600 : 2100, { len: .025, gain: g, q: 3 }); }
+  _page(g, pan) { this.#puff(this.duck, 2600, { len: .24, gain: g * .7, q: .5, to: 5200, attack: .09, pan }); this.#puff(this.duck, 1700, { at: .2, len: .13, gain: g * .5, q: .6, attack: .02, pan }); }
+  _typing(g, pan) { let at = 0; for (let i = 0, n = 6 + Math.random() * 14 | 0; i < n; i++) { at += Math.random() < .14 ? rand(.25, .5) : rand(.07, .17); this.#puff(this.duck, rand(1700, 3000), { at, len: .028, gain: g * rand(.5, 1), q: 1.4, pan }); } }
+  _chair(g, pan) { this.#puff(this.duck, 260, { len: .34, gain: g, q: 5, to: 340, attack: .06, pan }); this.#note(this.duck, 95, { at: .36, len: .09, gain: g, pan }); }
+  _cup(g, pan) { for (const [f, v] of [[2150, 1], [3420, .6], [5100, .3]]) this.#note(this.duck, f * rand(.96, 1.05), { len: .16, gain: g * v * .6, pan }); }
+  _weight(g, pan) { for (const [f, v] of [[410, 1], [1130, .5], [1890, .3]]) this.#note(this.duck, f * rand(.95, 1.05), { len: .32, gain: g * v * .5, pan }); this.#note(this.duck, 70, { len: .15, gain: g, to: 45, pan }); }
+  _squeak(g, pan) { this.#note(this.duck, 1500, { len: .1, gain: g, to: 2100, type: 'triangle', attack: .02, pan }); }
+
+  // What you do. Wood and strings, never coins and lasers.
+  fx(name) { if (this.ctx && this.levels.on) this[`$${name}`]?.(this.bus.effects); }
+  #pluck(b, f, at, gain = .13) { this.#note(b, f, { at, len: .9, gain, type: 'triangle' }); this.#note(b, f * 2, { at, len: .35, gain: gain * .35 }); this.#puff(b, 2600, { at, len: .012, gain: gain * .5 }); }
+  $use(b) { this.#puff(b, 900, { len: .05, gain: .12, q: 1 }); this.#note(b, 190, { len: .07, gain: .1 }); }
+  $door(b) { this.#puff(b, 520, { len: .06, gain: .22, q: 2 }); this.#puff(b, 240, { at: .1, len: .5, gain: .12, q: 1.2, to: 420, attack: .12 }); this.#note(b, 82, { at: .52, len: .16, gain: .24, to: 58 }); this.#puff(b, 1300, { at: .53, len: .04, gain: .12 }); }
+  $map(b) { this.#puff(b, 1800, { len: .2, gain: .1, q: .5, to: 4200, attack: .06 }); this.#puff(b, 2600, { at: .16, len: .12, gain: .07, q: .5, attack: .03 }); }
+  $cue(b) { this.#pluck(b, 587, 0, .06); this.#pluck(b, 740, .09, .06); }
+  $accept(b) { this.#pluck(b, 392, 0); this.#pluck(b, 587, .13); }
+  $start(b) { this.#pluck(b, 294, 0, .12); this.#puff(b, 500, { at: .02, len: .1, gain: .06, q: 1 }); }
+  $done(b) { for (const [i, f] of [392, 494, 587, 784].entries()) this.#pluck(b, f, i * .12, .12); }
+  $unlock(b) { for (const [i, f] of [294, 440, 587, 740, 880].entries()) this.#pluck(b, f, i * .2, .075); this.#puff(b, 3000, { len: 1.4, gain: .02, q: .5, to: 6500, attack: .7 }); }
+  $time(b) { for (const [i, f] of [523, 659, 784].entries()) this.#note(b, f, { at: i * .22, len: 1.2, gain: .16, attack: .02 }); }
+  $later(b) { this.#pluck(b, 330, 0, .07); this.#pluck(b, 262, .14, .06); }
+  $sit(b) { this._chair(.07, 0); this.#puff(b, 420, { at: .1, len: .12, gain: .09, q: .7 }); }
+  $hello(b) { this.#pluck(b, 494, 0, .05); }
+}

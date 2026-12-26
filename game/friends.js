@@ -18,9 +18,13 @@ export class Friends {
     return new Promise((ok, no) => {
       let ws; try { ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/friends`); } catch { return no(new Error(WHY.offline)); } ws.binaryType = 'arraybuffer'; this.name = name; let open = false;
       ws.onopen = () => { open = true; ws.send(JSON.stringify({ t: 'join', name, look, code: code || undefined })); }; ws.onerror = () => { if (!open) no(new Error(WHY.offline)); };
-      ws.onclose = () => { if (this.ws !== ws) return no(new Error(WHY.lost)); this.#clear(); this.on.lost?.(WHY.lost); };
+      ws.onclose = () => { if (this.ws !== ws) return no(new Error(WHY.lost)); const old = this.code; this.#clear(); this.#back(name, look, old); };
       ws.onmessage = e => { if (typeof e.data !== 'string') return this.#sound(new Uint8Array(e.data)); const b = JSON.parse(e.data); if (b.t === 'no') { if (this.ws !== ws) { no(new Error(WHY[b.why] || WHY.lost)); ws.close(); } else this.on.note?.(WHY[b.why]); return; } if (b.t === 'in') { this.ws = ws; this.code = b.code; this.id = b.you; for (const w of b.all) this.#add(w); this.on.change?.(); return ok(b.code); } this.#hear(b); };
     });
+  }
+  // The line dropped without anyone leaving: try the same group again a few times before giving up.
+  async #back(name, look, code) {
+    this.on.note?.('The connection dropped. Joining your friends again\u2026'); for (const s of [1, 2, 4, 8, 15]) { await new Promise(r => setTimeout(r, s * 1000)); if (this.code) return; try { await this.join(name, look, code); this.on.note?.('You\u2019re back with your friends.'); return; } catch (e) { if (e.message === WHY.no_group || e.message === WHY.full) break; } } this.on.lost?.(WHY.lost);
   }
   leave() { const ws = this.ws; this.ws = null; ws?.close(); this.#clear(); }
   #clear() { this.ws = null; this.code = null; this.mute(); for (const f of [...this.all.values()]) this.#drop(f); this.log = []; this.on.change?.(); }
@@ -47,10 +51,11 @@ export class Friends {
     node.port.onmessage = e => { if (e.data.loud > .012) hold = 5; if (hold-- > 0 && this.ws?.readyState === 1 && this.ws.bufferedAmount < 30_000) this.ws.send(e.data.data); }; src.connect(node); this.mic = true; this.send({ t: 'mic', on: true }); this.on.change?.();
   }
   mute() { if (!this.mic) return; this.mic = false; this.src?.disconnect(); this.node?.port.close(); this.stream?.getTracks().forEach(t => t.stop()); this.send({ t: 'mic', on: false }); this.on.change?.(); }
-  #audio() { this.ctx ??= new AudioContext(); this.ctx.resume(); return this.ctx; }
+  // Friends' voices use the same audio and the same voice slider as Zoya's.
+  #audio() { this.sound.open(); return this.sound.ctx; }
   #sound(b) {
     const f = this.all.get(b[0]); if (!f || f.quiet) return; const c = this.#audio(), n = b.length - 1, a = c.createBuffer(1, n, 8000), d = a.getChannelData(0); let p = 0; for (let i = 0; i < n; i++) { d[i] = wave[b[i + 1]]; p += d[i] * d[i]; } f.loud = Math.max(f.loud, Math.sqrt(p / n)); f.heard = (f.heard || 0) + 1;
-    const s = c.createBufferSource(); s.buffer = a; if (!f.gain) { f.gain = c.createGain(); f.gain.connect(c.destination); } f.gain.gain.value = this.volume * 1.4; s.connect(f.gain); const now = c.currentTime; if (!f.next || f.next < now + .02 || f.next > now + .8) f.next = now + .16; s.start(f.next); f.next += n / 8000;
+    const s = c.createBufferSource(); s.buffer = a; if (!f.gain) { f.gain = c.createGain(); f.gain.connect(this.sound.bus.voice); f.gain.gain.value = 1.5; } s.connect(f.gain); const now = c.currentTime; if (!f.next || f.next < now + .02 || f.next > now + .8) f.next = now + .16; s.start(f.next); f.next += n / 8000;
   }
 }
 
