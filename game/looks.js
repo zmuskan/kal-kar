@@ -10,6 +10,8 @@ export const CLOTH = { charcoal: '#33363b', slate: '#4d5a66', stone: '#a79f92', 
 export const BODIES = ['a', 'b'];
 
 export const PLAYER = { body: 'b', skin: 'honey', hair: 'textured', hairColour: 'espresso', top: 'jacket', topColour: 'slate', bottom: 'chinos', bottomColour: 'charcoal', shoes: 'sneakers', shoeColour: 'cream', extras: [] };
+// Someone new gets clothes of their own, so that friends don’t all arrive as twins.
+export const newLook = (r = Math.random) => { const one = a => a[Math.floor(r() * a.length)], dark = ['charcoal', 'navy', 'olive']; return { body: one(BODIES), skin: one(['wheat', 'honey', 'bronze', 'cocoa']), hair: one(HAIR), hairColour: one(['black', 'espresso', 'chestnut', 'wine']), top: one(TOPS), topColour: one(['slate', 'sage', 'rust', 'ochre', 'cream', 'plum', 'stone']), bottom: one(BOTTOMS), bottomColour: one(dark), shoes: one(SHOES), shoeColour: one(['cream', 'charcoal', 'rust']), extras: r() < .4 ? [one(EXTRAS)] : [] }; };
 export const ZOYA = { body: 'a', skin: 'honey', hair: 'long', hairColour: 'teal', top: 'jacket', topColour: 'ochre', innerColour: 'navy', bottom: 'jeans', bottomColour: 'charcoal', shoes: 'boots', shoeColour: 'rust', extras: ['earrings'], iris: ['#6b3a1f', '#e09a4a'] };
 const pick = (list, v, d) => (Array.isArray(list) ? list.includes(v) : typeof v === 'string' && Object.hasOwn(list, v)) ? v : d;
 // Anything unknown or missing falls back to the default, so a bad save can never break the game.
