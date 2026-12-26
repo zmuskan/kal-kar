@@ -141,7 +141,7 @@ const SORT = `You sort messages people send to a comedy app about procrastinatio
 - "ordinary": everyday excuses, such as scrolling, laziness, being tired after work, a bad mood, shopping, waiting for a reply, jealousy, or fear of failing.
 If two fit, choose the one higher in this list.`;
 const KINDS_OF_MESSAGE = ['care', 'health', 'money', 'hurt', 'sidestep', 'ordinary'];
-const sort = async (ctx, message) => (await think(ctx.ip, [{ role: 'system', content: SORT }, { role: 'user', content: JSON.stringify({ message }) }],
+export const sort = async (ctx, message) => (await think(ctx.ip, [{ role: 'system', content: SORT }, { role: 'user', content: JSON.stringify({ message }) }],
   { kind: { type: 'string', enum: KINDS_OF_MESSAGE } }, x => KINDS_OF_MESSAGE.includes(x.kind), true)).kind;
 
 // ctx: { ip, language, taste, day, level, joking, paused }.

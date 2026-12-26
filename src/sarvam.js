@@ -28,6 +28,8 @@ export const LANGUAGES = {
   hinglish: { name: 'Hindi Aunty', offered: true, code: 'hi-IN', ...MAIN },
   dakhni: { name: 'Hindi + Dakhni Aunty', offered: true, code: 'hi-IN', ...MAIN },
   english: { name: 'Indian English', code: 'en-IN', ...MAIN },
+  zoya_en: { name: 'Zoya, English', code: 'en-IN', model: MAIN.model, speaker: env.ZOYA_SPEAKER_EN || 'shalini_en_companion', pitch: 0 },
+  zoya_hi: { name: 'Zoya, Hinglish', code: 'hi-IN', model: MAIN.model, speaker: env.ZOYA_SPEAKER_HI || 'shalini_enhi_companion', pitch: 0 },
   telugu: { name: 'Telugu', code: 'te-IN', ...WIDE },
   kannada: { name: 'Kannada', code: 'kn-IN', ...WIDE },
   tamil: { name: 'Tamil', code: 'ta-IN', ...WIDE },

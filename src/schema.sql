@@ -101,3 +101,55 @@ CREATE TABLE IF NOT EXISTS heard (
 
 -- Estimated rupees spent on Sarvam each day, so a restart does not reset the limit.
 CREATE TABLE IF NOT EXISTS api_spend (day date PRIMARY KEY, rupees float8 NOT NULL);
+
+-- The 3D city. One row per person for how they look and how Zoya talks to them.
+CREATE TABLE IF NOT EXISTS worlds (
+  user_id uuid PRIMARY KEY REFERENCES users ON DELETE CASCADE,
+  look jsonb,
+  lang text NOT NULL DEFAULT 'en' CHECK (lang IN ('en', 'hi')),
+  tone text NOT NULL DEFAULT 'dry' CHECK (tone IN ('gentle', 'dry', 'blunt'))
+);
+-- Goals the person has read and approved. A draft is never saved.
+CREATE TABLE IF NOT EXISTS goals (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  title text NOT NULL,
+  why text NOT NULL DEFAULT '',
+  district text NOT NULL CHECK (district IN ('home', 'work', 'learn', 'play')),
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'achieved')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS missions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  goal_id uuid NOT NULL REFERENCES goals ON DELETE CASCADE,
+  title text NOT NULL,
+  first_step text NOT NULL DEFAULT '',
+  done_when text NOT NULL DEFAULT '',
+  type text NOT NULL DEFAULT 'side' CHECK (type IN ('main', 'side', 'daily', 'milestone')),
+  minutes int NOT NULL DEFAULT 15,
+  difficulty int NOT NULL DEFAULT 1 CHECK (difficulty BETWEEN 1 AND 3),
+  status text NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed', 'accepted', 'active', 'paused', 'completed', 'postponed', 'abandoned')),
+  worked_seconds int NOT NULL DEFAULT 0,
+  started_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS missions_by_user ON missions (user_id, status);
+-- Every change of state, only ever added to.
+CREATE TABLE IF NOT EXISTS mission_events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  mission_id uuid NOT NULL REFERENCES missions ON DELETE CASCADE,
+  from_state text NOT NULL,
+  to_state text NOT NULL,
+  progress boolean NOT NULL DEFAULT false, -- real work was recorded
+  day date NOT NULL,
+  at timestamptz NOT NULL DEFAULT now()
+);
+-- A change in the city. It cannot exist without the recorded work that earned it.
+CREATE TABLE IF NOT EXISTS unlocks (
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  item text NOT NULL,
+  event_id bigint NOT NULL REFERENCES mission_events ON DELETE CASCADE,
+  PRIMARY KEY (user_id, item)
+);

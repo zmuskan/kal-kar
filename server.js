@@ -8,13 +8,14 @@ import { fileURLToPath } from 'node:url';
 import { openDb, makeStore, today, NEW_USER } from './src/store.js';
 import { live, voiceOn, LANGUAGES, Fail, listen, speak, useLedger } from './src/sarvam.js';
 import { plan, react, serious, plain, LEVEL3 } from './src/aunty.js';
+import { gameRoutes } from './src/game.js';
 import { chooseApproach } from './src/approach.js';
 import { safety, excuseKind, lafdaOf, LAFDE } from './src/safety.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const store = makeStore(await openDb(process.env.DATABASE_URL, process.env.DATA_DIR || path.join(ROOT, '.data')));
+const db = await openDb(process.env.DATABASE_URL, process.env.DATA_DIR || path.join(ROOT, '.data')), store = makeStore(db);
 useLedger(store.spend);
 
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -268,6 +269,13 @@ const routes = {
     if (await store.user(c.user)) await store.feedback(c.user, b.type, { line: str(b.line_id, 40) || null }, c.day);
   },
 };
+
+// The 3D city shares the same person, history and limits.
+Object.assign(routes, gameRoutes(db, store, { care, need, str, voice: (say, lang) => {
+  if (!voiceOn) return null;
+  const key = randomUUID(); voices.set(key, { say, lang, level: 2 }); if (voices.size > 300) voices.delete(voices.keys().next().value);
+  return `/api/voice/${key}`;
+} }));
 
 const readBody = async (req, max) => {
   const parts = [];
