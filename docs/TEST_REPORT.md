@@ -27,7 +27,7 @@ Run in real Chromium, driven by a script, on a computer without a graphics card.
 | Bulbul | Shalini speaking an English and a Hinglish reply | Working |
 | Saaras | One English and one Hinglish recording, made with Bulbul | Both transcribed correctly |
 
-Testing used about ₹6 of credit. This is an estimate from Sarvam's prices, not a bill.
+Testing used about ₹7.5 of credit. This is an estimate from Sarvam's prices, not a bill.
 
 With Sarvam failing, over budget or without a key, the game says so and offers moves from a fixed list.
 
