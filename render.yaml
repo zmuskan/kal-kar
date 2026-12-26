@@ -3,6 +3,7 @@ services:
     name: kal-kar
     runtime: node
     plan: free
+    region: singapore      # the closest one to India; it can't be changed later
     branch: claude/life-game   # the private test; main is untouched
     autoDeployTrigger: "off"   # nothing goes live unless someone presses Deploy
     buildCommand: npm ci --include=dev && npm run build
@@ -26,4 +27,5 @@ services:
 
 databases:
   - name: kal-kar-db
+    region: singapore
     plan: free             # Render deletes free databases after 30 days
