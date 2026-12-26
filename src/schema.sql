@@ -107,7 +107,9 @@ CREATE TABLE IF NOT EXISTS worlds (
   user_id uuid PRIMARY KEY REFERENCES users ON DELETE CASCADE,
   look jsonb,
   lang text NOT NULL DEFAULT 'en' CHECK (lang IN ('en', 'hi')),
-  tone text NOT NULL DEFAULT 'dry' CHECK (tone IN ('gentle', 'dry', 'blunt'))
+  tone text NOT NULL DEFAULT 'dry' CHECK (tone IN ('gentle', 'dry', 'blunt')),
+  sleep_at text, wake_at text, -- HH:MM, in Indian time
+  up_on date -- the last morning they said they were up
 );
 -- Goals the person has read and approved. A draft is never saved.
 CREATE TABLE IF NOT EXISTS goals (

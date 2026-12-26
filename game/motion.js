@@ -8,9 +8,9 @@ const GAIT = { // reach of one step on the ground, share of time the foot is dow
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 
 export class Motion {
-  constructor(c) { this.c = c; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.sway = [0, 0]; this.look = [0, 0]; this.y0 = c.frame.hip; }
+  constructor(c) { this.c = c; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.pose = {}; this.sway = [0, 0]; this.look = [0, 0]; this.y0 = c.frame.hip; }
   // speed in m/s, turning in rad/s. talking: true while speaking. interact: seconds since a hand was reached out, or null.
-  update(dt, t, { speed = 0, turning = 0, talking = false, interact = null, lookAt = [0, 0], sit = false }) {
+  update(dt, t, { speed = 0, turning = 0, talking = false, interact = null, lookAt = [0, 0], pose = null, seat = .45 }) {
     const B = this.c.bones, f = this.c.frame, k = f.hip / .93;
     this.go = damp(this.go, clamp(speed / 1.2, 0, 1), 11, dt); this.run = damp(this.run, smooth(2.4, 4.2, speed), 8, dt); this.turn = damp(this.turn, clamp(turning, -4, 4), 7, dt); this.talk = damp(this.talk, talking ? 1 : 0, 6, dt);
     const go = this.go, r = this.run, g = Object.fromEntries(Object.keys(GAIT.walk).map(n => [n, lerp(GAIT.walk[n], GAIT.run[n], r)]));
@@ -18,6 +18,9 @@ export class Motion {
     const p = this.p, still = 1 - go, breath = Math.sin(t * 1.7), shift = Math.sin(t * .55);
     const hipDrop = go * (g.drop + g.bob * Math.cos(p * TAU * 2 + (r > .5 ? 2.2 : .3))) + still * .006 * (1 + breath * .3);
     B.hips.position.set(go * .018 * Math.sin(p * TAU) * (1 - r * .6) + still * shift * .012, f.hip - hipDrop, 0);
+    // Poses blend in and out: sit, type, squat, jack, stretch. The hips go first, and the knees follow.
+    const P = this.pose, want = pose === 'type' ? ['sit', 'type'] : pose ? [pose] : []; for (const n of ['sit', 'type', 'squat', 'jack', 'stretch']) P[n] = damp(P[n] || 0, want.includes(n) ? 1 : 0, 6, dt);
+    const dip = P.squat * (.5 - .5 * Math.cos(t * 2.3)), jack = P.jack * (.5 - .5 * Math.cos(t * 5.2)); B.hips.position.y -= dip * .36 * k; B.hips.position.z = -dip * .16; B.hips.position.y = lerp(B.hips.position.y, seat + .085, P.sit); B.hips.position.y += P.jack * .07 * Math.abs(Math.sin(t * 2.6));
     const lean = go * g.lean, pelvis = go * g.twist * Math.sin(p * TAU + 1.2);
     B.hips.rotation.set(lean * .35, pelvis * .8, go * .035 * Math.sin(p * TAU) + still * shift * .018 - this.turn * .012 * go);
     B.spine.rotation.set(lean * .4 + still * .01 * breath, -pelvis * .7, -B.hips.rotation.z * .8 - this.turn * .018 * go);
@@ -39,7 +42,10 @@ export class Motion {
     // Long hair trails behind the movement.
     this.sway[0] = damp(this.sway[0], go * (.1 + r * .42) + .05 * go * Math.sin(p * TAU * 2), 5, dt); this.sway[1] = damp(this.sway[1], -this.turn * .07 + .03 * Math.sin(p * TAU) * go, 4, dt);
     B.hair.rotation.set(this.sway[0] + .012 * breath, 0, this.sway[1]);
-    if (sit) for (const s of ['L', 'R']) { B[`leg${s}`].rotation.x = -1.5; B[`shin${s}`].rotation.x = 1.45; B[`foot${s}`].rotation.x = .05; }
+    if (P.sit > .01) { const q = P.sit * (1 - P.type), ty = P.type; for (const [s, d] of [['L', 1], ['R', -1]]) { const set = (b, x, z, m) => { B[b + s].rotation.x = lerp(B[b + s].rotation.x, x, m); if (z !== null) B[b + s].rotation.z = lerp(B[b + s].rotation.z, z, m); }; set('leg', -1.52, d * .05, P.sit); set('shin', 1.5, null, P.sit); set('foot', .02, null, P.sit); set('arm', -.5, d * .1, q * (1 - gest)); set('fore', -.72, null, q * (1 - gest)); set('arm', -.62, d * .08, ty); set('fore', -.98 + .02 * Math.sin(t * 9 + d), null, ty); set('hand', .1 + .07 * Math.sin(t * 13 + d * 2), null, ty); } B.spine.rotation.x += ty * .1; B.head.rotation.x += ty * .16; }
+    if (dip > .001 || P.squat > .01) { B.spine.rotation.x += dip * .42; B.head.rotation.x -= dip * .3; for (const s of ['L', 'R']) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, -1.35 * dip, P.squat); B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.15, P.squat); } }
+    if (P.jack > .01) for (const [s, d] of [['L', 1], ['R', -1]]) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, 0, P.jack); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, d * 2.55, jack); B[`leg${s}`].rotation.z += d * .3 * jack; B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.12, P.jack); }
+    if (P.stretch > .01) { const m = P.stretch, c = t * .55 % 3, bend = Math.sin(Math.min(1, c % 1) * Math.PI) ** .8 * m, kind = Math.floor(c); for (const [s, d] of [['L', 1], ['R', -1]]) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, kind === 2 ? -2.2 * bend : 0, m); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, kind === 2 ? .05 * d : d * 2.8, m); B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.08, m); } if (kind === 2) { B.spine.rotation.x += bend * .75; B.chest.rotation.x += bend * .5; } else { const q = (kind ? 1 : -1) * bend; B.spine.rotation.z += q * .28; B.chest.rotation.z += q * .22; } }
     this.phase = p;
   }
   #leg(s, p, g, go, k, f) {

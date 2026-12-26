@@ -12,6 +12,7 @@ export class Companion {
   #beside(player, s, f) { const a = this.heading; return { x: player.p.x - Math.cos(a) * s + Math.sin(a) * f, z: player.p.z + Math.sin(a) * s + Math.cos(a) * f }; }
   #clear(a, b) { const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz); return l < .05 || reach({ x: a.x, y: a.y + .7, z: a.z }, { x: dx / l, y: 0, z: dz / l }, l, this.map.solids, .26) >= l - .01; }
   update(dt, t, player, camera) {
+    if (this.seat) { const s = this.seat; this.p.x = s.x; this.p.z = s.z; this.turn = s.turn; this.speed = this.moved = 0; this.body.group.rotation.y = s.turn; this.body.group.visible = true; const at = turnTo(this.turn, Math.atan2(player.p.x - s.x, player.p.z - s.z)); this.body.update(dt, t, { talking: this.talking, loud: this.loud, pose: this.typing ? 'type' : 'sit', seat: s.y, lookAt: [this.typing && !this.talking && Math.sin(t * .23) < .85 ? 0 : at, -.05] }); return; }
     // Turning on the spot doesn't send her round to your other side.
     if (player.moved > .15) this.heading += turnTo(this.heading, player.turn) * (1 - Math.exp(-dt * 2.2)); const last = this.trail.at(-1); if (!last || Math.hypot(last.x - player.p.x, last.z - player.p.z) > .5) { this.trail.push({ x: player.p.x, z: player.p.z }); if (this.trail.length > 90) this.trail.shift(); }
     const gap = Math.hypot(player.p.x - this.p.x, player.p.z - this.p.z); if (gap > 16) this.join(player);

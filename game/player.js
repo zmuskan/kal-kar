@@ -4,8 +4,12 @@ export const WALK = 1.75, RUN = 4.9, RADIUS = .3;
 
 export class Player {
   constructor(character, start, map) { this.body = character; this.map = map; this.p = character.group.position; this.p.set(start.x, map.ground(start.x, start.z), start.z); this.turn = character.group.rotation.y = start.turn; this.speed = 0; this.spin = 0; this.interact = 0; this.talking = 0; }
+  // `held` keeps you in place until your hands are free again.
+  sit(seat, pose = 'sit') { this.seat = seat; this.pose = pose; this.face = undefined; }
+  stand() { const s = this.seat; this.seat = this.pose = null; this.held = false; if (!s) return; for (const [f, r] of [[.0, .62], [0, -.62], [.62, 0], [-.62, 0], [0, .95], [0, -.95]]) { const x = s.x + Math.sin(s.turn) * f + Math.cos(s.turn) * r, z = s.z + Math.cos(s.turn) * f - Math.sin(s.turn) * r, q = slide({ x, z }, 0, 0, RADIUS, this.map.solids, this.p.y); if (Math.hypot(q.x - x, q.z - z) < .12) { this.p.x = q.x; this.p.z = q.z; return; } } }
   // `ask` is where the player wants to go, in world space, with length 0 to 1.
   update(dt, t, ask, run) {
+    if (this.seat || this.pose) { if (Math.hypot(ask.x, ask.z) > .3 && !this.held) this.stand(); else { this.speed = this.moved = 0; this.interact = Math.max(0, this.interact - dt); if (this.seat) { const k = 1 - Math.exp(-dt * 9), s = this.seat; this.p.x += (s.x - this.p.x) * k; this.p.z += (s.z - this.p.z) * k; this.turn += turnTo(this.turn, s.turn) * k; } this.body.group.rotation.y = this.turn; this.body.update(dt, t, { speed: this.pose === 'walk' ? 1.5 : 0, turning: 0, interact: this.interact > 0 ? 1.1 - this.interact : null, talking: this.talking, pose: this.pose === 'walk' ? null : this.pose, seat: this.seat?.y }); return; } }
     const want = Math.hypot(ask.x, ask.z), goal = this.interact > 0 ? 0 : want < .05 ? 0 : run ? RUN : WALK * Math.max(.45, Math.min(1, want));
     const rate = goal > this.speed ? 7 : 11; this.speed += Math.max(-rate * dt, Math.min(rate * dt, goal - this.speed));
     let turned = 0;

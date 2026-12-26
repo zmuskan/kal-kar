@@ -76,3 +76,14 @@ test('one person cannot see or move the missions of another, and looks are check
   await go('DELETE', '/api/me'); assert.deepEqual((await go('GET', '/api/world')).goals, []);
 });
 test('an unusable reply is an honest error, not a made-up line', async () => { const go = person(); reply = { say: 'You are a bitch', mood: 'teasing', ready: false }; const n = calls.length; assert.equal((await go('POST', '/api/talk', { text: 'hi there' })).error, 'bad_reply'); assert.equal(calls.length, n + 2); });
+
+test('sitting down to work starts a mission straight away, and pauses the last one', async () => {
+  const you = person(), a = await you('POST', '/api/quick', { title: 'Lab report', minutes: 25, district: 'learn' }); assert.equal(a.status, 200); assert.equal(a.missions[0].status, 'active'); assert.equal(a.goals[0].title, 'Studies'); assert.equal(a.unlocks.length, 0);
+  const b = await you('POST', '/api/quick', { title: 'Revision', minutes: 10, district: 'learn' }), of = t => b.missions.find(m => m.title === t).status; assert.equal(b.goals.length, 1); assert.equal(of('Lab report'), 'paused'); assert.equal(of('Revision'), 'active');
+  assert.equal((await you('POST', '/api/quick', { title: 'x', minutes: 5, district: '__proto__' })).status, 400); assert.equal((await you('POST', '/api/quick', { title: 'kill myself', minutes: 5, district: 'home' })).mode, 'care');
+});
+test('getting up counts once, and only near the time you set', async () => {
+  const you = person(), at = m => new Date(Date.now() + 5.5 * 36e5 + m * 6e4).toISOString().slice(11, 16), set = m => you('PATCH', '/api/world', { sleep_at: '23:00', wake_at: at(m) }); assert.equal((await you('POST', '/api/up')).status, 400); assert.equal((await you('PATCH', '/api/world', { sleep_at: '25:00', wake_at: '07:00' })).status, 400);
+  await set(180); assert.equal((await you('POST', '/api/up')).error, 'too_early'); await set(-180); assert.equal((await you('POST', '/api/up')).error, 'too_late'); const near = at(5); await you('PATCH', '/api/world', { sleep_at: '23:00', wake_at: near }); const ok = await you('GET', '/api/world'); assert.equal(ok.wake_at, near);
+  const up = await you('POST', '/api/up'); assert.equal(up.status, 200); assert.equal(up.missions[0].status, 'completed'); assert.equal((await you('POST', '/api/up')).error, 'already_up');
+});
