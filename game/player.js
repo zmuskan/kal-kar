@@ -16,6 +16,6 @@ export class Player {
     const real = Math.hypot(this.p.x - x, this.p.z - z) / Math.max(dt, .001); this.moved = Math.min(this.speed, real); if (real < this.speed * .35) this.speed = Math.max(real, this.speed - 14 * dt);
     this.p.y += (this.map.ground(this.p.x, this.p.z) - this.p.y) * Math.min(1, dt * 12); this.interact = Math.max(0, this.interact - dt);
     this.body.group.rotation.y = this.turn;
-    this.body.update(dt, t, { speed: this.moved, turning: this.spin, interact: this.interact > 0 ? 1 : 0, talking: this.talking });
+    this.body.update(dt, t, { speed: this.moved, turning: this.spin, interact: this.interact > 0 ? 1.1 - this.interact : null, talking: this.talking });
   }
 }

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { slide, reach, turnTo } from '../game/physics.js';
 import { cleanLook, PLAYER, ZOYA, HAIR, TOPS, BOTTOMS, SHOES, SKINS } from '../game/looks.js';
 import { groundAt, districtAt, START, buildCity } from '../game/city.js';
+import { HOME_START, inHome } from '../game/home.js';
 import { Input } from '../game/input.js';
 
 const wall = { x0: 0, x1: 1, z0: -5, z1: 5, y0: 0, y1: 3 };
@@ -26,7 +27,7 @@ test('turning always takes the short way round', () => { assert.ok(Math.abs(turn
 
 const city = buildCity();
 test('the map has five districts and something to use in each', () => {
-  assert.deepEqual(new Set(city.spots.map(s => s.district)), new Set(['hub', 'home', 'work', 'learn', 'play']));
+  assert.deepEqual(new Set(city.spots.map(s => s.district)), new Set(['hub', 'home', 'work', 'learn', 'play', 'flat']));
   for (const s of city.spots) assert.equal(districtAt(s.x, s.z), s.district, s.id);
 });
 test('roads are lower than pavements, and the library steps go up', () => {
@@ -35,8 +36,8 @@ test('roads are lower than pavements, and the library steps go up', () => {
 });
 test('you can walk from your front door to every place, and never out of the city', () => {
   const S = .5, key = (x, z) => `${x},${z}`, free = (x, z) => { const p = { x, z }; slide(p, 0, 0, .3, city.solids, groundAt(x, z, city.floors)); return Math.hypot(p.x - x, p.z - z) < .02; };
-  const seen = new Set([key(-5.5, 63)]), todo = [[-5.5, 63]]; assert.ok(free(START.x, START.z));
-  while (todo.length) { const [x, z] = todo.pop(); assert.ok(Math.max(Math.abs(x), Math.abs(z)) < 99, `escaped at ${x}, ${z}`); for (const [a, b] of [[S, 0], [-S, 0], [0, S], [0, -S]]) { const k = key(x + a, z + b); if (!seen.has(k) && free(x + a, z + b)) { seen.add(k); todo.push([x + a, z + b]); } } }
+  const home = [Math.round(HOME_START.x * 2) / 2, Math.round(HOME_START.z * 2) / 2], seen = new Set([key(-5.5, 63), key(...home)]), todo = [[-5.5, 63], home]; assert.ok(free(START.x, START.z)); assert.ok(free(...home));
+  while (todo.length) { const [x, z] = todo.pop(); assert.ok(x > 300 ? inHome(x, z) && Math.abs(x - 400) < 4.2 && Math.abs(z) < 3.1 : Math.max(Math.abs(x), Math.abs(z)) < 99, `escaped at ${x}, ${z}`); for (const [a, b] of [[S, 0], [-S, 0], [0, S], [0, -S]]) { const k = key(x + a, z + b); if (!seen.has(k) && free(x + a, z + b)) { seen.add(k); todo.push([x + a, z + b]); } } }
   for (const s of city.spots) { let ok = false; for (let x = Math.round((s.x - s.r) * 2) / 2; x < s.x + s.r; x += S) for (let z = Math.round((s.z - s.r) * 2) / 2; z < s.z + s.r; z += S) ok ||= Math.hypot(x - s.x, z - s.z) < s.r && seen.has(key(x, z)); assert.ok(ok, `${s.id} cannot be reached`); }
 });
 
@@ -47,3 +48,15 @@ test('a saved outfit is kept, and anything unknown falls back to something real'
   assert.deepEqual(odd.extras, ['glasses']); assert.notDeepEqual(cleanLook(ZOYA), cleanLook(PLAYER));
 });
 test('the controls file loads without a browser', () => assert.equal(typeof Input, 'function'));
+
+const { Companion } = await import('../game/companion.js');
+test('Zoya keeps up, stops with you, and never stands inside a wall', () => {
+  const body = { group: { position: { x: 0, y: 0, z: 0, set(x, y, z) { Object.assign(this, { x, y, z }); } }, rotation: {} }, update() {} }, map = { solids: city.solids, ground: (x, z) => groundAt(x, z, city.floors) };
+  const you = { p: { x: START.x, y: .14, z: START.z }, turn: Math.PI, moved: 0 }, z = new Companion(body, map); z.join(you); let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, gap = () => Math.hypot(z.p.x - you.p.x, z.p.z - you.p.z);
+  for (let i = 0; i < 60 * 240; i++) {
+    if (i % 90 === 0) { you.turn += (rnd() - .5) * 2.6; you.speed = rnd() > .8 ? 0 : rnd() > .5 ? 4.9 : 1.75; }
+    const x = you.p.x, y = you.p.z; slide(you.p, Math.sin(you.turn) * you.speed / 60, Math.cos(you.turn) * you.speed / 60, .3, city.solids, you.p.y); you.moved = Math.hypot(you.p.x - x, you.p.z - y) * 60; z.update(1 / 60, i / 60, you);
+    assert.ok(gap() < 17, `lost at ${i}`); for (const b of city.solids) assert.ok(!(z.p.x > b.x0 && z.p.x < b.x1 && z.p.z > b.z0 && z.p.z < b.z1 && b.y0 < 1), 'inside a wall');
+  }
+  you.moved = 0; for (let i = 0; i < 300; i++) z.update(1 / 60, i / 60, you); assert.equal(z.moved, 0); assert.ok(gap() < 2.2, `stopped ${gap()} m away`);
+});

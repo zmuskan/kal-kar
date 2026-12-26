@@ -4,17 +4,19 @@ import * as THREE from 'three';
 import { Kit, seeded, tint } from './kit.js';
 import { building, library, studio, wallLamp } from './buildings.js';
 import * as P from './props.js';
+import { buildHome } from './home.js';
 
 const PLAZA = 17, RING = 24, EDGE = 28, ROAD = 3.6, WALK = 8, END = 92, KERB = .14;
 const STONE = '#9b958b', KERBSTONE = '#aaa398', TAR = '#54565a', PAINT = '#c9c3b2';
 export const DISTRICTS = {
-  hub: { name: 'The Square', hint: 'Every street starts here' }, home: { name: 'Nilgiri Lane', hint: 'Home' }, work: { name: 'Studio Row', hint: 'Career' }, learn: { name: 'Library Street', hint: 'Learning' }, play: { name: 'Neem Park', hint: 'Recreation' },
+  hub: { name: 'The Square', hint: 'Every street starts here' }, home: { name: 'Nilgiri Lane', hint: 'Home' }, work: { name: 'Studio Row', hint: 'Career' }, learn: { name: 'Library Street', hint: 'Learning' }, play: { name: 'Neem Park', hint: 'Recreation' }, flat: { name: 'Your flat', hint: 'Nilgiri Residency' },
 };
 export const START = { x: -5.4, z: 63, turn: Math.PI };
 const TURN = { home: 0, play: Math.PI / 2, work: Math.PI, learn: -Math.PI / 2 };
 
-export const districtAt = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < EDGE ? 'hub' : Math.abs(x) > Math.abs(z) ? (x > 0 ? 'play' : 'learn') : z > 0 ? 'home' : 'work';
+export const districtAt = (x, z) => x > 300 ? 'flat' : Math.max(Math.abs(x), Math.abs(z)) < EDGE ? 'hub' : Math.abs(x) > Math.abs(z) ? (x > 0 ? 'play' : 'learn') : z > 0 ? 'home' : 'work';
 export function groundAt(x, z, floors = []) {
+  if (x > 300) return 0;
   const m = Math.max(Math.abs(x), Math.abs(z)), o = Math.min(Math.abs(x), Math.abs(z)); let h = (m > PLAZA && m < RING) || (o < ROAD && m >= RING && m < (x > Math.abs(z) ? 45 : END)) ? 0 : KERB;
   for (const f of floors) if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) { const dx = f.front.x - f.back.x, dz = f.front.z - f.back.z, t = ((x - f.back.x) * dx + (z - f.back.z) * dz) / (dx * dx + dz * dz); h = Math.max(h, f.h0 + (f.h1 - f.h0) * t); }
   return h;
@@ -47,7 +49,7 @@ export function buildCity() {
   }
   hub(k, flat, pool, lamps, spots);
   skyline(k);
-  return { kit: k, solids: k.solids, floors: k.floors, signals: k.signals, lamps, spots };
+  const city = { kit: k, solids: k.solids, floors: k.floors, signals: k.signals, lamps, spots }; buildHome(city); return city;
 }
 
 const alt = (i, f) => (i + f) % 2 === 0;
@@ -66,7 +68,7 @@ const PLAN = {
     arm(0, 0); for (const [x, z, s, kind] of [[-5, 37, 1, 'neem'], [5, 43, 2, 'gulmohar'], [-5, 58, 3, 'neem'], [5, 53.5, 4, 'neem'], [5, 74, 5, 'neem'], [-5, 79, 6, 'gulmohar']]) P.tree(k, x, z, { seed: s, kind, h: 5.4 + s % 3 * .5 });
     P.bench(k, -4.75, 47.4, -Math.PI / 2); P.bench(k, 4.75, 64, Math.PI / 2); P.bin(k, -4.6, 45.6); P.bin(k, 4.5, 60.4); P.planter(k, -7.2, 48.4, .55, 1.7, 3); P.planter(k, -7.2, 54, .55, 1.7, 4); P.planter(k, 7.4, 61.5, .5, 1.6, 5); P.cafeTable(k, 6.7, 46, .4); P.cafeTable(k, 6.7, 48.6, 1.2); P.parasol(k, 6.2, 47.3); P.bikeRack(k, -4.8, 66, Math.PI / 2); for (const z of [28.8, 30.2]) for (const s of [-1, 1]) P.bollard(k, s * 4.1, z);
     k.at(0, 0, 0, 0); P.car(k, -2.45, 71, Math.PI / 2, '#69716a'); P.car(k, 2.45, 57, -Math.PI / 2, '#8a5a46'); P.car(k, 2.45, 83, -Math.PI / 2, '#b8b0a0'); P.car(k, -2.45, 39, Math.PI / 2, '#474d54');
-    spots.push({ id: 'home-door', district: 'home', x: -7.2, z: 51, r: 2.2, label: 'Nilgiri Residency, your building' });
+    spots.push({ id: 'home-door', district: 'home', x: -7.2, z: 51, r: 2.2, label: 'Go in to your flat', act: true });
     wires(k, [[-7.8, 9.5, 33], [7.8, 8.4, 45]], [[-7.8, 10.4, 57], [7.8, 9.2, 66]], [[7.8, 9.6, 58], [-7.8, 8.2, 70]]);
   },
   work({ k, arm, lot, corner, spots }) {
@@ -122,7 +124,7 @@ function hub(k, flat, pool, lamps, spots) {
   k.solid(0, 0, 5.2, 5.2, 9); k.solid(0, 0, 7, 3.4, .7); k.solid(0, 0, 3.4, 7, .7);
   for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.283, x = Math.cos(a) * 10.6, z = Math.sin(a) * 10.6; P.bench(k, x, z, -a - Math.PI / 2); }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { P.tree(k, sx * 13, sz * 13, { seed: 7 + sx + sz * 3, h: 6.6, r: 2.3, kind: sx * sz > 0 ? 'neem' : 'gulmohar' }); P.planter(k, sx * 13, sz * 9.4, 1.1, 2.6, 20 + sx * 3 + sz); P.planter(k, sx * 9.4, sz * 13, 2.6, 1.1, 30 + sx * 3 + sz); const la = Math.atan2(sz, sx); P.lamp(k, sx * 11.2, sz * 11.2, -la - Math.PI / 2, lamps); pool(sx * 10.4, .02, sz * 10.4, 9, 9, new THREE.Color(.36, .22, .1)); P.bollard(k, sx * 4.4, sz * 16.4); P.bollard(k, sx * 16.4, sz * 4.4); P.bollard(k, sx * 7.7, sz * 16.4); P.bollard(k, sx * 16.4, sz * 7.7); }
-  P.kiosk(k, 3.2, 14.6, .25); P.bin(k, -9.6, 7); P.bin(k, 9.6, -7); spots.push({ id: 'city-map', district: 'hub', x: 3.2, z: 15.6, r: 2, label: 'City map' });
+  P.kiosk(k, 3.2, 14.6, .25); P.bin(k, -9.6, 7); P.bin(k, 9.6, -7); spots.push({ id: 'city-map', district: 'hub', x: 3.2, z: 15.6, r: 2, label: 'Open the city map', act: true });
 }
 
 function skyline(k) {

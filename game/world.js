@@ -38,10 +38,12 @@ export class World {
   }
   lamps(list) {
     this.list = list; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(.2, 'rgba(255,186,110,.42)'); q.addColorStop(1, 'rgba(255,160,80,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
-    const geo = new THREE.BufferGeometry().setFromPoints(list), m = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 2.1, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, color: '#c08a55' }); this.scene.add(new THREE.Points(geo, m));
+    const geo = new THREE.BufferGeometry().setFromPoints(list), m = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 2.1, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, color: '#c08a55' }); this.halo = new THREE.Points(geo, m); this.scene.add(this.halo);
   }
+  // Indoors only the room is drawn; outdoors only the city.
+  inside(on, meshes) { for (const m of meshes) m.visible = m.name.startsWith('room|') === on; this.scene.fog.density = on ? .0015 : .0044; this.indoors = on; if (this.halo) this.halo.visible = !on; }
   update(t, focus) {
     this.sky.material.uniforms.uT.value = t; const s = this.sun, k = this.texel * 8, x = Math.round(focus.x / k) * k, z = Math.round(focus.z / k) * k; s.target.position.set(x, 0, z); s.position.set(x, 0, z).addScaledVector(SUN, 95);
-    if (this.list) { const near = this.list.map(p => [p.distanceToSquared(focus), p]).sort((a, b) => a[0] - b[0]); this.bulbs.forEach((l, i) => { const [d, p] = near[i]; l.position.copy(p); l.intensity = 26 * THREE.MathUtils.clamp(1.6 - Math.sqrt(d) / 20, 0, 1); }); }
+    if (this.list) { const near = this.list.map(p => [p.distanceToSquared(focus), p]).sort((a, b) => a[0] - b[0]); this.bulbs.forEach((l, i) => { const [d, p] = near[i]; l.position.copy(p); l.intensity = (this.indoors ? 9 : 26) * THREE.MathUtils.clamp(1.6 - Math.sqrt(d) / 20, 0, 1); }); }
   }
 }
