@@ -4,17 +4,22 @@ import * as THREE from 'three';
 import { Kit, seeded, tint } from './kit.js';
 import { building, library, studio, wallLamp } from './buildings.js';
 import * as P from './props.js';
+import { signUV } from './materials.js';
 import { buildHome } from './home.js';
+import { buildRooms, roomAt, ROOMS } from './rooms.js';
+import { dressCity } from './desi.js';
+import { dressStreet } from './street.js';
 
 const PLAZA = 17, RING = 24, EDGE = 28, ROAD = 3.6, WALK = 8, END = 92, KERB = .14;
 const STONE = '#9b958b', KERBSTONE = '#aaa398', TAR = '#54565a', PAINT = '#c9c3b2';
 export const DISTRICTS = {
   hub: { name: 'The Square', hint: 'Every street starts here' }, home: { name: 'Nilgiri Lane', hint: 'Home' }, work: { name: 'Studio Row', hint: 'Career' }, learn: { name: 'Library Street', hint: 'Learning' }, play: { name: 'Neem Park', hint: 'Recreation' }, flat: { name: 'Your flat', hint: 'Nilgiri Residency' },
+  ...Object.fromEntries(Object.entries(ROOMS).map(([id, r]) => [id, { name: r.name, hint: r.hint }])),
 };
 export const START = { x: -5.4, z: 63, turn: Math.PI };
 const TURN = { home: 0, play: Math.PI / 2, work: Math.PI, learn: -Math.PI / 2 };
 
-export const districtAt = (x, z) => x > 300 ? 'flat' : Math.max(Math.abs(x), Math.abs(z)) < EDGE ? 'hub' : Math.abs(x) > Math.abs(z) ? (x > 0 ? 'play' : 'learn') : z > 0 ? 'home' : 'work';
+export const districtAt = (x, z) => x > 300 ? roomAt(x, z) || 'flat' : Math.max(Math.abs(x), Math.abs(z)) < EDGE ? 'hub' : Math.abs(x) > Math.abs(z) ? (x > 0 ? 'play' : 'learn') : z > 0 ? 'home' : 'work';
 export function groundAt(x, z, floors = []) {
   if (x > 300) return 0;
   const m = Math.max(Math.abs(x), Math.abs(z)), o = Math.min(Math.abs(x), Math.abs(z)); let h = (m > PLAZA && m < RING) || (o < ROAD && m >= RING && m < (x > Math.abs(z) ? 45 : END)) ? 0 : KERB;
@@ -47,9 +52,9 @@ export function buildCity() {
     if (park) { arm(0, 0); for (const s of [-1, 1]) yard(s * (WALK + .7), 41.7, 45.3); }
     PLAN[name]({ k, arm, lot, corner, street, flat, pool, spots, lamps, rnd });
   }
-  hub(k, flat, pool, lamps, spots);
+  spots.push({ id: 'gym-door', district: 'work', x: 7.1, z: -71.5, r: 2, label: 'Go in to Dum Fitness', act: true }, { id: 'dhaba-door', district: 'home', x: 7, z: 47.9, r: 1.9, label: 'Go in to Swad Dhaba', act: true }); hub(k, flat, pool, lamps, spots); dressStreet(k, spots, TURN); dressCity(k, TURN);
   skyline(k);
-  const city = { kit: k, solids: k.solids, floors: k.floors, signals: k.signals, lamps, spots }; buildHome(city); return city;
+  const city = { kit: k, solids: k.solids, floors: k.floors, signals: k.signals, lamps, spots, seats: k.seats }; buildHome(city); buildRooms(city); return city;
 }
 
 const alt = (i, f) => (i + f) % 2 === 0;
@@ -61,13 +66,13 @@ const PLAN = {
     lot(-1, 42, 60, { floors: 5, fh: 3.15, mat: 'plaster', colour: '#a9a48f', trim: '#7c7668', baseMat: 'stone', baseColour: '#8f897c', frame: '#3b3a36', seed: 21, bays: 6, balconies: i => i === 1 || i === 4 || i === 2, rail: 'solid', bands: true, ground: [{ w: 6, window: true }, { w: 6, door: { sign: 'NILGIRI RESIDENCY', wide: 2.1, canopy: '#4d4740', door: '#6a4a37' } }, { w: 6, window: true }] });
     lot(-1, 60, 74, { floors: 3, mat: 'brick', colour: '#9a8069', trim: '#b5a78e', seed: 22, bays: 5, balconies: alt, ac: .3, ground: [{ w: 6, shop: { sign: 'WASH & FOLD', goods: 'cloth', awning: '#6f7f7c', frame: '#51605c' } }, { w: 3.4, door: {} }, { w: 4.6, window: true }] });
     lot(-1, 74, 92, { floors: 4, colour: '#b98f74', trim: '#8d7b69', seed: 23, bays: 6, balconies: (i, f) => i % 3 === f % 3, spill: false, ground: [{ w: 6, window: true }, { w: 4, door: {} }, { w: 8, window: true }] });
-    lot(1, 42, 55, { floors: 3, fh: 3.3, colour: '#8f9a86', trim: '#c0b59f', seed: 24, bays: 4, win: [1.5, 1.9], sill: .6, balconies: (i, f) => i === 1 && f > 0 || i === 2 && f > 0, roof: 'rail', ground: [{ w: 7, shop: { sign: 'SLOW COFFEE', goods: 'food', awning: '#8f5a44', frame: '#3c332c' } }, { w: 3.4, door: {} }, { w: 2.6, window: true }] });
+    lot(1, 42, 55, { floors: 3, fh: 3.3, colour: '#8f9a86', trim: '#c0b59f', seed: 24, bays: 4, win: [1.5, 1.9], sill: .6, balconies: (i, f) => i === 1 && f > 0 || i === 2 && f > 0, roof: 'rail', ground: [{ w: 7, shop: { sign: 'SWAD DHABA', goods: 'food', awning: '#8f5a44', frame: '#3c332c' } }, { w: 3.4, door: {} }, { w: 2.6, window: true }] });
     lot(1, 55, 72, { floors: 5, colour: '#c6bba6', trim: '#8f8578', seed: 25, bays: 6, balconies: (i, f) => i === 0 || i === 5 || (i === 3 && f % 2 === 0), rail: 'bars', piers: true, ground: [{ w: 6.4, shop: { sign: 'FIXIT ELECTRONICS', goods: 'tech', frame: '#2d3236' } }, { w: 3.6, door: { canopy: '#5e4a3e' } }, { w: 7, shop: { sign: 'THREAD & FIT', goods: 'cloth', awning: '#7d6a5a', door: -1 } }] });
     lot(1, 72, 92, { floors: 3, mat: 'brick', colour: '#8c6a58', trim: '#a99c86', seed: 26, bays: 7, spill: false, balconies: alt, ground: [{ w: 8, window: true }, { w: 4, door: {} }, { w: 8, window: true }] });
     arm(0, 98, Math.PI); building(k, { w: 40, floors: 4, colour: '#a99a84', trim: '#7f7466', seed: 27, bays: 14, balconies: (i, f) => i % 4 === 1, ground: [{ w: 14, window: true }, { w: 6, door: {} }, { w: 14, window: true }] });
     arm(0, 0); for (const [x, z, s, kind] of [[-5, 37, 1, 'neem'], [5, 43, 2, 'gulmohar'], [-5, 58, 3, 'neem'], [5, 53.5, 4, 'neem'], [5, 74, 5, 'neem'], [-5, 79, 6, 'gulmohar']]) P.tree(k, x, z, { seed: s, kind, h: 5.4 + s % 3 * .5 });
     P.bench(k, -4.75, 47.4, -Math.PI / 2); P.bench(k, 4.75, 64, Math.PI / 2); P.bin(k, -4.6, 45.6); P.bin(k, 4.5, 60.4); P.planter(k, -7.2, 48.4, .55, 1.7, 3); P.planter(k, -7.2, 54, .55, 1.7, 4); P.planter(k, 7.4, 61.5, .5, 1.6, 5); P.cafeTable(k, 6.7, 43.2, .4); P.cafeTable(k, 6.7, 45.6, 1.2); P.parasol(k, 6.2, 44.4); P.bikeRack(k, -4.8, 66, Math.PI / 2); for (const z of [28.8, 30.2]) for (const s of [-1, 1]) P.bollard(k, s * 4.1, z);
-    k.at(0, 0, 0, 0); P.car(k, -2.45, 71, Math.PI / 2, '#69716a'); P.car(k, 2.45, 57, -Math.PI / 2, '#8a5a46'); P.car(k, 2.45, 83, -Math.PI / 2, '#b8b0a0'); P.car(k, -2.45, 39, Math.PI / 2, '#474d54');
+    k.at(0, 0, 0, 0); P.car(k, -2.7, 71, Math.PI / 2, '#69716a'); P.car(k, 2.7, 57, -Math.PI / 2, '#8a5a46'); P.car(k, 2.7, 83, -Math.PI / 2, '#b8b0a0'); P.car(k, -2.7, 39, Math.PI / 2, '#474d54');
     spots.push({ id: 'home-door', district: 'home', x: -7.2, z: 51, r: 2.2, label: 'Go in to your flat', act: true });
     wires(k, [[-7.8, 9.5, 33], [7.8, 8.4, 45]], [[-7.8, 10.4, 57], [7.8, 9.2, 66]], [[7.8, 9.6, 58], [-7.8, 8.2, 70]]);
   },
@@ -75,12 +80,12 @@ const PLAN = {
     corner(-1, { floors: 6, mat: 'stone', colour: '#8e8b84', trim: '#6b6862', frame: '#24272a', seed: 31, bays: 5, win: [1.9, 1.9], sill: .6, ac: 0, piers: true, ground: [{ w: 8, shop: { sign: 'SLOW COFFEE', goods: 'food', frame: '#26282a' } }, { w: 4, door: { canopy: '#2f3235' } }], flankGround: [{ w: 8, shop: { sign: 'FIXIT ELECTRONICS', goods: 'tech', frame: '#26292c' } }, { w: 4, window: true }, { w: 8, shop: { sign: 'THREAD & FIT', goods: 'cloth', frame: '#2f2c29', door: -1 } }] });
     corner(1, { floors: 5, mat: 'brick', colour: '#7d6256', trim: '#9b9184', frame: '#222528', seed: 32, bays: 4, win: [2.1, 2.0], sill: .55, cross: true, ac: 0, bands: true, ground: [{ w: 6, shop: { sign: 'FRAME HOUSE', goods: 'books', frame: '#24282b' } }, { w: 6, window: true }], flankGround: [{ w: 8, shop: { sign: 'KAGAZ BOOKS', goods: 'books', frame: '#2d332e' } }, { w: 4, door: { canopy: '#2f3235' } }, { w: 8, window: true }] });
     arm(-WALK, 53, Math.PI / 2); studio(k, { w: 22, floors: 6, sign: 'UPAR CO-WORK', seed: 5 }); arm(WALK, 51.5, -Math.PI / 2); studio(k, { w: 19, d: 12, floors: 4, sign: 'STUDIO NINE', seed: 9, colour: '#6a5a4c' });
-    lot(-1, 64, 78, { floors: 5, mat: 'stone', colour: '#a19a8c', trim: '#7a746a', frame: '#25282b', seed: 33, bays: 5, win: [1.7, 1.9], sill: .6, ac: 0, ground: [{ w: 7, shop: { sign: 'NIGHT PHARMACY', goods: 'tech', frame: '#2f4540' } }, { w: 6, door: { canopy: '#3a3d40', wide: 2 } }] }); lot(-1, 78, 92, { floors: 7, mat: 'stone', colour: '#77787a', trim: '#5d5f62', frame: '#202326', seed: 34, bays: 5, win: [2, 2], sill: .5, ac: 0, spill: false });
+    lot(-1, 64, 78, { floors: 5, mat: 'stone', colour: '#a19a8c', trim: '#7a746a', frame: '#25282b', seed: 33, bays: 5, win: [1.7, 1.9], sill: .6, ac: 0, ground: [{ w: 7, shop: { sign: 'DUM FITNESS', goods: 'cloth', frame: '#23282b' } }, { w: 6, door: { canopy: '#3a3d40', wide: 2 } }] }); lot(-1, 78, 92, { floors: 7, mat: 'stone', colour: '#77787a', trim: '#5d5f62', frame: '#202326', seed: 34, bays: 5, win: [2, 2], sill: .5, ac: 0, spill: false });
     lot(1, 61, 76, { floors: 6, colour: '#8c8d86', trim: '#66675f', frame: '#212427', seed: 35, bays: 5, win: [2, 1.8], ac: .1, bands: true, ground: [{ w: 7, shop: { sign: 'CHAI ADDA', goods: 'food', awning: '#6d7258' } }, { w: 6, door: {} }] }); lot(1, 76, 92, { floors: 5, mat: 'brick', colour: '#6f5c52', trim: '#8f867a', seed: 36, bays: 5, spill: false });
     arm(0, 98, Math.PI); studio(k, { w: 40, floors: 9, seed: 12, colour: '#4b5053' });
     arm(0, 0); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) if (i !== 1) { P.tree(k, s * 5, 37 + i * 10.5 + (s > 0 ? 3 : 0), { seed: 40 + i * 2 + s, h: 6, r: 1.6 }); } for (const z of [46, 58]) { P.planter(k, -7.1, z, .8, 3, z); P.planter(k, 7.2, z - 2, .7, 2.6, z + 1); } P.bench(k, -4.75, 50, -Math.PI / 2); P.bench(k, 4.75, 56.5, Math.PI / 2); P.busStop(k, 5, 68.5, -Math.PI / 2); P.bikeRack(k, -4.8, 61, Math.PI / 2); P.bikeRack(k, -4.8, 64, Math.PI / 2); P.bin(k, 4.5, 45); P.bin(k, -4.5, 68.6);
-    arm(0, 0, 0, 0); P.car(k, 2.45, 42, -Math.PI / 2, '#3c4146'); P.car(k, 2.45, 82, -Math.PI / 2, '#8d8f8b'); P.car(k, -2.45, 73, Math.PI / 2, '#6c4a3c');
-    const p = arm(-7, 53) && k.world(0, 0, 0); spots.push({ id: 'studio-door', district: 'work', x: p.x, z: p.z, r: 2.6, label: 'Upar Co-work' });
+    arm(0, 0, 0, 0); P.car(k, 2.7, 42, -Math.PI / 2, '#3c4146'); P.car(k, 2.7, 82, -Math.PI / 2, '#8d8f8b'); P.car(k, -2.7, 73, Math.PI / 2, '#6c4a3c');
+    const p = arm(-7, 53) && k.world(0, 0, 0); spots.push({ id: 'studio-door', district: 'work', x: p.x, z: p.z, r: 2.6, label: 'Go in to Upar Co-work', act: true });
   },
   learn({ k, arm, lot, corner, spots, rnd }) {
     corner(-1, { floors: 4, mat: 'stone', colour: '#b1a48b', trim: '#857a68', frame: '#40372f', seed: 51, bays: 4, cross: true, win: [1.3, 1.9], sill: .6, ground: [{ w: 8, shop: { sign: 'KAGAZ BOOKS', goods: 'books', awning: '#46503f', frame: '#37423a' } }, { w: 4, door: {} }], flankGround: [{ w: 7, shop: { sign: 'KAGAZ BOOKS', goods: 'books', frame: '#37423a' } }, { w: 6, window: true }, { w: 7, shop: { sign: 'CHAI ADDA', goods: 'food', awning: '#7a5a44', door: -1 } }] });
@@ -92,7 +97,7 @@ const PLAN = {
     for (const s of [-1, 1]) { arm(s * 21, 84, Math.PI, KERB); building(k, { w: 18, floors: 3, colour: s > 0 ? '#a8997f' : '#94806a', seed: 57 + s, bays: 5, cross: true, spill: false }); arm(0, 0, 0, KERB); P.tree(k, s * 6.2, 75.4, { seed: 60 + s, h: 6.4, r: 2.1 }); P.bench(k, s * 5.6, 72.4, s > 0 ? Math.PI / 2 : -Math.PI / 2); }
     k.zone = 'learn'; arm(0, 0, 0, 0); for (const s of [-1, 1]) k.box('paving', s * 0, 0, 0, .001, .001, .001, STONE);
     arm(0, 0); for (const [x, z, s] of [[-5, 38, 61], [5, 44.5, 62], [-5, 49, 63], [5, 58.5, 64], [-5, 63, 65]]) P.tree(k, x, z, { seed: s, kind: s % 2 ? 'neem' : 'gulmohar' }); P.cafeTable(k, 6.6, 46.4, .3); P.cafeTable(k, 6.6, 49, 1.4); P.parasol(k, 6.1, 47.7, '#6d7258'); bookStall(k, -6.9, 34.5, Math.PI / 2, rnd); bookStall(k, 7, 62.5, -Math.PI / 2, rnd); P.bench(k, -4.75, 55.6, -Math.PI / 2); P.bin(k, 4.5, 53.8); P.bikeRack(k, 4.8, 68, Math.PI / 2);
-    arm(0, 0, 0, 0); P.car(k, -2.45, 45, Math.PI / 2, '#7a7f72'); const p = arm(0, 77.8) && k.world(0, 0, 0); spots.push({ id: 'library-door', district: 'learn', x: p.x, z: p.z, r: 3, label: 'City Library' });
+    arm(0, 0, 0, 0); P.car(k, -2.7, 45, Math.PI / 2, '#7a7f72'); const p = arm(0, 77.8) && k.world(0, 0, 0); spots.push({ id: 'library-door', district: 'learn', x: p.x, z: p.z, r: 3, label: 'Go in to the study hall', act: true });
   },
   play({ k, arm, corner, flat, pool, spots, lamps, rnd }) {
     corner(-1, { floors: 3, colour: '#b9ad97', trim: '#8a806f', seed: 71, bays: 4, balconies: alt, ground: [{ w: 7, shop: { sign: 'SLOW COFFEE', goods: 'food', awning: '#6d7258' } }, { w: 4, door: {} }], flankGround: [{ w: 7, shop: { sign: 'DAILY KIRANA', goods: 'food', awning: '#7a5a44' } }, { w: 6, window: true }, { w: 7, shop: { sign: 'WASH & FOLD', goods: 'cloth', door: -1 } }] });
@@ -107,7 +112,7 @@ const PLAN = {
     const T = [[-6, 55], [7, 54], [-14, 60], [14.5, 61], [-19, 68], [19, 70], [-16, 79], [16, 80], [-7, 87], [6, 87], [-27, 58], [27, 60], [-28, 74], [28, 72], [-27, 88], [27, 88], [-15, 95], [0, 95], [15, 95], [-22, 49], [22, 49], [-13, 48.5], [13.5, 48]]; T.forEach(([x, z], i) => P.tree(k, x, z, { seed: 80 + i, h: 5.8 + (i * 7 % 5) * .5, r: 2.1 + (i % 3) * .25, kind: i % 5 === 2 ? 'gulmohar' : 'neem', grate: false })); for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, r = 13.5 + rnd() * 13, x = Math.cos(a) * r, z = 72 + Math.sin(a) * r * .85; if (z > 48 && Math.abs(x) > 4) P.foliage(k, x, .16, z, .3 + rnd() * .3, 9, i % 3 ? P.GREENS.olive : ['#b28a4c', '#9a6a4a', '#8b8c5c'], rnd, { size: .4 }); }
     // Low wall, railing and gate
     for (const [x0, z0, x1, z1] of [[-30, 45, -9, 45], [9, 45, 30, 45], [-30, 45, -30, E], [30, 45, 30, E], [-30, E, 30, E]]) { const X = (x0 + x1) / 2, Z = (z0 + z1) / 2, W = Math.abs(x1 - x0) || .3, D = Math.abs(z1 - z0) || .3; k.box('stone', X, -.1, Z, W, .55, D, '#968c7c', { skip: 'u' }); k.box('metal', X, 1.42, Z, Math.max(W, .05) === .3 ? .04 : W, .04, D === .3 ? .04 : D, '#2d2f32'); const n = Math.round(Math.max(W, D) / .34); for (let i = 0; i <= n; i++) k.box('metal', x0 + (x1 - x0) * i / n, .45, z0 + (z1 - z0) * i / n, .025, 1.1, .025, '#2d2f32', { skip: 'tu' }); k.solid(X, Z, W, D, 2.2); }
-    P.hedge(k, -28.8, 47, -28.8, 96, 1.3, 3); P.hedge(k, 28.8, 47, 28.8, 96, 1.3, 4); P.hedge(k, -28, 96.8, 28, 96.8, 1.3, 5); for (const s of [-1, 1]) { k.box('stone', s * 4.4, 0, 46.4, .8, 3.3, .8, '#a0937e', { low: .8 }); k.box('stone', s * 4.4, 3.3, 46.4, 1, .16, 1, '#857a68'); k.solid(s * 4.4, 46.4, .8, .8, 4); wallLamp(k, s * 4.4 - s * .0, 2.4, 45.98 - .3); } k.within(0, 0, 46.4, Math.PI, () => { k.tube('metal', [[-4.2, 3.3, 0], [-2.4, 4.2, 0], [0, 4.55, 0], [2.4, 4.2, 0], [4.2, 3.3, 0]], .05, '#2d2f32', 6, 24); k.box('trim', 0, 3.5, 0, 3.9, .98, .08, '#3b4634'); k.quad('sign', [-1.9, 3.53, .045], [1.9, 3.53, .045], [1.9, 4.45, .045], [-1.9, 4.45, .045], '#fff', { uv: [.003, .378, .497, .497] }); });
+    P.hedge(k, -28.8, 47, -28.8, 96, 1.3, 3); P.hedge(k, 28.8, 47, 28.8, 96, 1.3, 4); P.hedge(k, -28, 96.8, 28, 96.8, 1.3, 5); for (const s of [-1, 1]) { k.box('stone', s * 4.4, 0, 46.4, .8, 3.3, .8, '#a0937e', { low: .8 }); k.box('stone', s * 4.4, 3.3, 46.4, 1, .16, 1, '#857a68'); k.solid(s * 4.4, 46.4, .8, .8, 4); wallLamp(k, s * 4.4 - s * .0, 2.4, 45.98 - .3); } k.within(0, 0, 46.4, Math.PI, () => { k.tube('metal', [[-4.2, 3.3, 0], [-2.4, 4.2, 0], [0, 4.55, 0], [2.4, 4.2, 0], [4.2, 3.3, 0]], .05, '#2d2f32', 6, 24); k.box('trim', 0, 3.5, 0, 3.9, .98, .08, '#3b4634'); k.quad('sign', [-1.9, 3.53, .045], [1.9, 3.53, .045], [1.9, 4.45, .045], [-1.9, 4.45, .045], '#fff', { uv: signUV('NEEM PARK') }); });
     const p = k.world(0, 0, 60); spots.push({ id: 'park-pond', district: 'play', x: p.x, z: p.z, r: 2.6, label: 'Neem Park' });
   },
 };

@@ -13,6 +13,7 @@ export class Ways {
   }
   #cell(p) { return Math.max(0, Math.min(N - 1, Math.floor(p.z + HALF))) * N + Math.max(0, Math.min(N - 1, Math.floor(p.x + HALF))); }
   #free(p) { const c = this.#cell(p); if (this.cost[c]) return c; for (let r = 1; r < 9; r++) { let best = -1, d = 1e9; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const x = c % N + i, y = Math.floor(c / N) + j; if (x < 0 || y < 0 || x >= N || y >= N || !this.cost[y * N + x]) continue; const q = Math.hypot(x - HALF + .5 - p.x, y - HALF + .5 - p.z); if (q < d) { d = q; best = y * N + x; } } if (best >= 0) return best; } return c; }
+  open(x, z) { return this.cost[this.#cell({ x, z })] > 0; }
   // Nothing in the way between two points, and no shortcut down the middle of the road.
   clear(a, b) { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / .4), top = Math.max(this.cost[this.#cell(a)], this.cost[this.#cell(b)]); for (let i = 1; i < n; i++) { const c = this.cost[this.#cell({ x: a.x + (b.x - a.x) * i / n, z: a.z + (b.z - a.z) * i / n })]; if (!c || c > top + .9) return false; } return true; }
   find(from, to) {

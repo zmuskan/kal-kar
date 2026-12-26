@@ -8,8 +8,13 @@ const rgb = c => { if (c?.isColor) return [c.r, c.g, c.b]; if (!cache.has(c)) { 
 export const seeded = s => () => { s = (s * 16807 + 11) % 2147483647; return s / 2147483647; };
 export const tint = (c, k) => { const [r, g, b] = rgb(c); return new THREE.Color(r * k, g * k, b * k); };
 
+// The same points, shared out between squares of the map.
+function cut(g, B, cell) {
+  const by = new Map(); for (let i = 0; i < B.i.length; i += 3) { const a = B.i[i] * 3, k = `${Math.floor(B.p[a] / cell)},${Math.floor(B.p[a + 2] / cell)}`; if (!by.has(k)) by.set(k, []); by.get(k).push(B.i[i], B.i[i + 1], B.i[i + 2]); }
+  return [...by.values()].map(list => { const q = new THREE.BufferGeometry(), box = new THREE.Box3(), v = new THREE.Vector3(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(list); for (const i of list) box.expandByPoint(v.fromArray(B.p, i * 3)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
+}
 export class Kit {
-  constructor() { this.parts = new Map(); this.zone = 'all'; this.m = new THREE.Matrix4(); this.solids = []; this.floors = []; this.signals = []; }
+  constructor() { this.parts = new Map(); this.zone = 'all'; this.m = new THREE.Matrix4(); this.solids = []; this.floors = []; this.signals = []; this.seats = []; }
 
   // Work in a local space at (x, z), turned by `turn`. +z faces the street.
   at(x, z, turn = 0, y = 0) { this.m.makeRotationY(turn).setPosition(x, y, z); return this; }
@@ -84,15 +89,18 @@ export class Kit {
   }
   // A raised floor or a ramp you can stand on: height h0 at the back (-z) to h1 at the front (+z).
   floor(x, z, w, d, h0, h1 = h0) { const a = this.world(x - w / 2, 0, z - d / 2), b = this.world(x + w / 2, 0, z + d / 2), back = this.world(x, 0, z - d / 2), front = this.world(x, 0, z + d / 2); this.floors.push({ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), back, front, h0: h0 + a.y, h1: h1 + a.y }); }
+  // Somewhere to sit, looking along +z. `desk` is how far in front a laptop goes.
+  seat(x, z, y = .45, desk = 0) { const p = this.world(x, y, z), f = this.world(x, y, z + 1), d = desk && this.world(x, .745, z + desk); this.seats.push({ x: p.x, z: p.z, y, turn: Math.atan2(f.x - p.x, f.z - p.z), desk: d ? { x: d.x, y: d.y, z: d.z } : null, zone: this.zone }); }
   world(x, y, z) { return new THREE.Vector3(x, y, z).applyMatrix4(this.m); }
 
-  build(materials, scene, light = false) { // light: small parts cast no shadow, for phones
+  // light: small parts cast no shadow, for phones. cell: cut the city into squares this wide, so that only what is in view is drawn.
+  build(materials, scene, light = false, cell = 0) {
     const out = [];
     for (const [key, B] of this.parts) {
       const mat = key.split('|')[1], g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3)); g.setIndex(B.i);
       if (!materials[mat]) throw new Error(`No material called ${mat}`);
-      const mesh = new THREE.Mesh(g, materials[mat]); mesh.name = key; mesh.castShadow = !['lit', 'sign', 'paint', 'ground', 'paving', 'grass', 'far', 'glow', 'pool'].includes(mat) && !(light && ['metal', 'trim', 'rubber'].includes(mat)); mesh.receiveShadow = !['lit', 'far', 'glow', 'pool'].includes(mat); mesh.matrixAutoUpdate = false; scene.add(mesh); out.push(mesh);
+      for (const piece of cell && !key.startsWith('room') && !['pool', 'far', 'ground'].includes(mat) ? cut(g, B, cell) : [g]) { const mesh = new THREE.Mesh(piece, materials[mat]); mesh.name = key; mesh.castShadow = !['lit', 'sign', 'paint', 'ground', 'paving', 'grass', 'far', 'glow', 'pool'].includes(mat) && !(light && ['metal', 'trim', 'rubber'].includes(mat)); mesh.receiveShadow = !['lit', 'far', 'glow', 'pool'].includes(mat); mesh.matrixAutoUpdate = false; mesh.userData.small = ['metal', 'trim', 'rubber'].includes(mat); scene.add(mesh); out.push(mesh); }
     }
     this.parts.clear(); return out;
   }

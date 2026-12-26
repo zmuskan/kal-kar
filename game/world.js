@@ -26,7 +26,7 @@ function sky() {
 
 export class World {
   constructor(renderer, scene, quality) {
-    this.scene = scene; this.quality = quality; const high = quality !== 'low';
+    this.scene = scene; this.quality = quality; const high = quality !== 'low'; this.reach = high ? 62 : 36;
     renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.42; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     this.sky = sky(); scene.add(this.sky); scene.fog = new THREE.FogExp2(HAZE, .0044);
     const env = new THREE.Scene(), dome = sky(); dome.material.toneMapped = false; env.add(dome); const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#4c4640' })); floor.position.y = -.6; env.add(floor);
@@ -41,9 +41,11 @@ export class World {
     const geo = new THREE.BufferGeometry().setFromPoints(list), m = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 2.1, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, color: '#c08a55' }); this.halo = new THREE.Points(geo, m); this.scene.add(this.halo);
   }
   // Indoors only the room is drawn; outdoors only the city.
-  inside(on, meshes) { for (const m of meshes) m.visible = m.name.startsWith('room|') === on; this.scene.fog.density = on ? .0015 : .0044; this.indoors = on; if (this.halo) this.halo.visible = !on; }
+  inside(room, meshes) { this.meshes = meshes; const on = !!room, z = room === 'flat' ? 'room|' : `room-${room}|`; for (const m of meshes) m.visible = on ? m.name.startsWith(z) : !m.name.startsWith('room'); this.scene.fog.density = on ? .0015 : .0044; this.indoors = on; if (this.halo) this.halo.visible = !on; }
   update(t, focus) {
     this.sky.material.uniforms.uT.value = t; const s = this.sun, k = this.texel * 8, x = Math.round(focus.x / k) * k, z = Math.round(focus.z / k) * k; s.target.position.set(x, 0, z); s.position.set(x, 0, z).addScaledVector(SUN, 95);
+    // Small things a long way off are not worth drawing.
+    if (!this.indoors && this.meshes && (this.pass = (this.pass || 0) + 1) % 20 === 1) for (const m of this.meshes) if (m.userData.small) { const b = m.geometry.boundingSphere; if (b) m.visible = Math.hypot(b.center.x - focus.x, b.center.z - focus.z) - b.radius < this.reach && !m.name.startsWith('room'); }
     if (this.list) { const near = this.list.map(p => [p.distanceToSquared(focus), p]).sort((a, b) => a[0] - b[0]); this.bulbs.forEach((l, i) => { const [d, p] = near[i]; l.position.copy(p); l.intensity = (this.indoors ? 9 : 26) * THREE.MathUtils.clamp(1.6 - Math.sqrt(d) / 20, 0, 1); }); }
   }
 }

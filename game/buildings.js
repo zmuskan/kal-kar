@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { seeded, tint } from './kit.js';
 import { roomUV, signUV } from './materials.js';
+import { STYLE, personal } from './desi.js';
 import { acUnit, foliage, waterTank, GREENS } from './props.js';
 
 const IRON = '#2d2f32', LIGHT = new THREE.Color(1.15, .8, .5);
@@ -56,7 +57,8 @@ function entrance(k, c, h, z, { sign, canopy = '#6d5a4b', wide = 1.5, door = '#5
 
 /* A building along the street. `ground` lists the ground-floor bays from left to right:
    { w, shop: {...} } | { w, door: {...} } | { w, window: true } | { w, blank: true } */
-export function building(k, o) {
+export function building(k, plan) {
+  const o = { ...plan, ...STYLE[plan.seed] };
   const { w, d = 11, floors = 3, base = 3.6, fh = 3.1, mat = 'plaster', colour = '#b6a993', trim = '#8b8175', frame = '#3a3936', baseMat = mat, baseColour = colour, bays = Math.round(w / 2.7), win = [1.25, 1.6], sill = .85, balconies = () => false, rail = 'bars', lit = .42, seed = 1, roof = 'parapet', cornice = true, bands = false, piers = false, cross = false, ac = .22, sides = true, inset = 0 } = o;
   const rnd = seeded(seed * 131 + 7), H = base + floors * fh, L = -w / 2, R = w / 2;
   const street = (w, g) => {
@@ -96,7 +98,7 @@ export function building(k, o) {
   else { k.box('metal', 0, H + .95, -.2, w - .3, .04, .04, IRON); for (let i = 0; i <= w / 1.2; i++) k.box('metal', L + .15 + (w - .3) * i / Math.floor(w / 1.2), H, -.2, .03, .95, .03, IRON); }
   const sx = (rnd() - .5) * w * .4; k.box(mat, sx, H, -d * .62, 3, 2.5, 3.2, tint(colour, .92)); k.box('stone', sx, H + 2.5, -d * .62, 3.3, .12, 3.5, trim); if (o.tank !== false) { waterTank(k, sx + 2.6, H, -d * .5); if (rnd() > .5) waterTank(k, sx + 4, H, -d * .55); }
   if (rnd() > .4) { const tx = L + w * .2; k.tube('metal', [[tx, H, -d * .3], [tx, H + 3.4, -d * .3]], .025, IRON, 5, 2); for (let i = 0; i < 4; i++) k.box('metal', tx, H + 2.4 + i * .28, -d * .3, .8 - i * .13, .02, .02, IRON); }
-  if (o.crown) o.crown(k, H);
+  personal(k, o, { w, d, H, floors, base, fh, bays, sill, colour, trim, rnd });
   // A drainpipe gives the wall some scale
   k.box('metal', R - .28, .1, .06, .09, H - .2, .09, tint(trim, .7), { skip: 'b' });
   k.solid(0, -d / 2, w, d, H + 2);
