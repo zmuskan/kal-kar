@@ -9,6 +9,7 @@ import { openDb, makeStore, today, NEW_USER } from './src/store.js';
 import { live, voiceOn, LANGUAGES, Fail, listen, speak, useLedger } from './src/sarvam.js';
 import { plan, react, serious, plain, LEVEL3 } from './src/aunty.js';
 import { gameRoutes } from './src/game.js';
+import { friends } from './src/friends.js';
 import { chooseApproach } from './src/approach.js';
 import { safety, excuseKind, lafdaOf, LAFDE } from './src/safety.js';
 
@@ -288,8 +289,9 @@ const readBody = async (req, max) => {
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json' };
 
+const ipOf = req => String((process.env.TRUST_PROXY && req.headers['x-forwarded-for']) || req.socket.remoteAddress).split(',')[0].trim();
 async function api(req, res, url) {
-  const ip = String((process.env.TRUST_PROXY && req.headers['x-forwarded-for']) || req.socket.remoteAddress).split(',')[0].trim();
+  const ip = ipOf(req);
   const json = o => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(o || { ok: true }));
@@ -367,5 +369,6 @@ export const server = http.createServer((req, res) =>
     res.writeHead(e instanceof Fail ? e.status : 500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: e instanceof Fail ? e.code : 'server_error' }));
   }));
+friends(server, { ipOf });
 server.listen(process.env.PORT || 3000, () =>
   console.log(`Kal Kar on http://localhost:${server.address().port} (${live ? 'Sarvam connected' : 'no SARVAM_API_KEY: Aunty uses lines from data/lines.json'})`));
