@@ -111,3 +111,8 @@ test('the gym and the flat grow only from finished missions, and things can be p
   const go = person(); let w = await go('POST', '/api/move', { ...step, goal: 'Get fit', place: 'gym', title: 'Ten squats' }); assert.deepEqual(w.unlocks, []); for (const to of ['active', 'completed']) w = await go('PATCH', `/api/missions/${w.missions[0].id}`, { to });
   assert.deepEqual([...w.unlocks].sort(), ['flat-plant', 'gym-bag']); await go('PATCH', '/api/world', { room: ['flat-plant', 'flat-shelf', 'nonsense'] }); const room = (await go('GET', '/api/world')).room; assert.ok(room.includes('flat-plant') && !room.includes('nonsense'));
 });
+
+test('the front page is the game, and the health check says what is connected without giving anything away', async () => {
+  const r = await fetch(base + '/?with=ABCDEF', { redirect: 'manual' }); assert.deepEqual([r.status, r.headers.get('location')], [302, '/game/?with=ABCDEF']);
+  const h = await fetch(base + '/api/health'), b = await h.json(); assert.deepEqual([h.status, b.ok, b.database, b.sarvam], [200, true, 'ok', 'key set']); assert.equal(h.headers.get('set-cookie'), null); assert.doesNotMatch(JSON.stringify(b), /postgres:|test-key/);
+});

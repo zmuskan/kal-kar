@@ -7,7 +7,7 @@ services:
     autoDeployTrigger: "off"   # nothing goes live unless someone presses Deploy
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
-    healthCheckPath: /
+    healthCheckPath: /api/health
     envVars:
       - key: SARVAM_API_KEY
         sync: false
@@ -17,8 +17,8 @@ services:
           property: connectionString
       - key: VOICE           # Aunty speaks only when someone taps "Hear Aunty"
         value: "on"
-      - key: LEVEL3          # saved: Besharam Aunty uses only muskan's own lines
-        value: saved
+      - key: LEVEL3          # the first prototype's rudest level stays off here
+        value: "off"
       - key: DAILY_RUPEES
         value: "100"
       - key: TRUST_PROXY   # Render sits in front of the app and passes on each visitor's address

@@ -289,8 +289,16 @@ const readBody = async (req, max) => {
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json' };
 
-const ipOf = req => String((process.env.TRUST_PROXY && req.headers['x-forwarded-for']) || req.socket.remoteAddress).split(',')[0].trim();
+// Online, the host's own front door says who is calling. Cloudflare sets the first of these itself, so a visitor can't fake it.
+const ipOf = req => String((process.env.TRUST_PROXY && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'])) || req.socket.remoteAddress).split(',')[0].trim();
+// For the host's checks: 200 only when the database answers. A missing key is reported but doesn't stop the game.
+async function health(res) {
+  let database = 'ok'; try { await Promise.race([db.query('SELECT 1 FROM worlds LIMIT 1'), new Promise((_, no) => setTimeout(no, 4000, new Error('slow')).unref())]); } catch (e) { database = 'unreachable'; console.error('health', e.message); }
+  res.writeHead(database === 'ok' ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify({ ok: database === 'ok', database, saved: process.env.DATABASE_URL ? 'postgres' : 'local files', sarvam: live ? 'key set' : 'no key', voice: voiceOn ? 'on' : 'off' }));
+}
 async function api(req, res, url) {
+  if (url.pathname === '/api/health') return health(res);
   const ip = ipOf(req);
   const json = o => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -344,6 +352,9 @@ async function handle(req, res) {
   if (url.pathname.startsWith('/api/')) return api(req, res, url);
   let name;
   try { name = path.normalize(decodeURIComponent(url.pathname)); } catch { throw new Fail(400, 'bad_path'); }
+  // The game is the front page. The first prototype keeps its own address.
+  if (name === '/') { res.writeHead(302, { Location: `/game/${url.search}` }); return res.end(); }
+  if (name === '/aunty/') name = '/';
   if (name === '/game') { res.writeHead(308, { Location: '/game/' }); return res.end(); }
   const file = path.join(PUBLIC, name.endsWith('/') ? `${name}index.html` : name);
   if (!file.startsWith(PUBLIC + path.sep)) throw new Fail(404, 'not_found');

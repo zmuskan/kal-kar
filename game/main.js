@@ -33,7 +33,7 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem('kk-world'))
 const phone = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rest = () => new Promise(r => setTimeout(r)), step = async (n, text) => { $('#bar i').style.transform = `scaleX(${n})`; $('#loading p').textContent = text; await rest(); };
 
-function sorry(title, text) { $('#loading').hidden = true; $('#sorry').hidden = false; $('#sorry h2').textContent = title; $('#sorry p').textContent = text; }
+function sorry(title, text) { $('#again').onclick = () => location.reload(); $('#loading').hidden = true; $('#sorry').hidden = false; $('#sorry h2').textContent = title; $('#sorry p').textContent = text; }
 
 async function start() {
   let renderer; const quality = ['low', 'high'].includes(ask.get('quality')) ? ask.get('quality') : saved.quality || (phone || (navigator.deviceMemory || 8) < 4 ? 'low' : 'high'), high = quality === 'high';
