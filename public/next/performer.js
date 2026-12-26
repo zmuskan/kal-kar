@@ -84,7 +84,11 @@ export const setFree = fn => { free = fn; };
 function place(name, share) { // share: how much of the zoom this layer takes. The far wall moves less than she does.
   const w = innerWidth, { h, top, bottom } = free(), [z, fx, fy, sx] = (w >= 900 ? WIDE : TALL)[name];
   const cover = Math.max(w / W, h / H), whole = Math.max(cover, (bottom - top) / 430); // 430 of the photo is hairline to chin
-  const s = cover + (Math.min(cover * z, name.startsWith('hit') || name === 'close' ? 9 : whole) - cover) * share, sy = (top + bottom) / 2 / h;
+  const hit = name.startsWith('hit'), LIPS = 505; // the lowest point of her open mouth in any picture
+  // In a tight space her hair may leave the picture, but her words must stay below her lips.
+  const least = hit ? 0 : (h - bottom) / (H - LIPS);
+  const s = Math.max(least, cover + (Math.min(cover * z, hit || name === 'close' ? 9 : whole) - cover) * share);
+  const mid = (top + bottom) / 2, sy = (hit ? mid : Math.min(mid, bottom - (LIPS - fy) * s)) / h;
   const fit = (v, min) => Math.min(0, Math.max(v, min));
   return `translate(${fit(sx * w - fx * s, w - W * s).toFixed(1)}px, ${fit(sy * h - fy * s, h - H * s).toFixed(1)}px) scale(${s.toFixed(4)})`;
 }

@@ -288,11 +288,11 @@ $('#pause').onclick = () => run(async () => {
 
 // The camera frames what the table, her words and, on a phone, the file leave free.
 function free() {
-  const edge = (file.hidden || wide() ? cloth : file).offsetTop, talk = line.textContent ? line.offsetHeight + extras.offsetHeight + 24 : 0;
-  return { h: wide() ? $('main').clientHeight : edge + 26, top: wide() ? 10 : 46, bottom: Math.max(edge - talk, 180) };
+  const edge = (file.offsetHeight && !wide() ? file : cloth).offsetTop, talk = line.textContent ? line.offsetHeight + extras.offsetHeight + 24 : 0;
+  return { h: edge + 26, top: wide() ? 10 : 46, bottom: Math.max(edge - talk, 110) };
 }
 function reframe() {
-  const top = file.hidden || wide() ? cloth.offsetTop : file.offsetTop;
+  const top = (file.offsetHeight && !wide() ? file : cloth).offsetTop;
   document.body.style.setProperty('--edge', `${$('main').clientHeight - top}px`);
 }
 setFree(free);
