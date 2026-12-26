@@ -30,6 +30,8 @@ export const LANGUAGES = {
   english: { name: 'Indian English', code: 'en-IN', ...MAIN },
   zoya_en: { name: 'Zoya, English', code: 'en-IN', model: MAIN.model, speaker: env.ZOYA_SPEAKER_EN || 'shalini_en_companion', pitch: 0 },
   zoya_hi: { name: 'Zoya, Hinglish', code: 'hi-IN', model: MAIN.model, speaker: env.ZOYA_SPEAKER_HI || 'shalini_enhi_companion', pitch: 0 },
+  zoya_en_sanchita: { name: 'Zoya, English', code: 'en-IN', model: MAIN.model, speaker: 'sanchita_en_companion', pitch: 0 },
+  zoya_hi_sanchita: { name: 'Zoya, Hinglish', code: 'hi-IN', model: MAIN.model, speaker: 'sanchita_enhi_companion', pitch: 0 },
   telugu: { name: 'Telugu', code: 'te-IN', ...WIDE },
   kannada: { name: 'Kannada', code: 'kn-IN', ...WIDE },
   tamil: { name: 'Tamil', code: 'ta-IN', ...WIDE },
@@ -73,6 +75,13 @@ async function call(route, options) {
 const post = (route, body) =>
   call(route, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
+// Now and then a reply stops before its last brackets and trails off in blank space. What was said is still whole.
+export function parse(text) {
+  const from = text.slice(text.indexOf('{')).trimEnd().replace(/,$/, '');
+  for (const end of ['', '}', '}}']) { try { return JSON.parse(from + end); } catch { /* try the next ending */ } }
+  return JSON.parse(from.slice(0, from.lastIndexOf('}') + 1));
+}
+
 // schema: the fields the reply must have, as JSON Schema properties. Sarvam holds the model to it.
 // small: a short, steady answer, for sorting a message and not for writing a line.
 export async function think(ip, messages, properties, valid, small = false) {
@@ -84,17 +93,17 @@ export async function think(ip, messages, properties, valid, small = false) {
       messages,
       reasoning_effort: 'none',
       temperature: small ? 0.01 : 0.8,
-      max_tokens: small ? 60 : 1200,
+      max_tokens: small ? 60 : 700,
       response_format: { type: 'json_schema', json_schema: { name: 'aunty', schema: {
         type: 'object', properties, required: Object.keys(properties).filter(k => k !== 'used'), additionalProperties: false,
       } } },
     });
     const text = out.choices?.[0]?.message?.content || '';
     try {
-      const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+      const json = parse(text);
       if (valid(json)) return json;
     } catch { /* ask once more */ }
-    console.error('sarvam: unusable reply');
+    console.error('sarvam: unusable reply'); if (env.SHOW_REPLIES) console.error(text);
   }
   throw new Fail(502, 'bad_reply');
 }

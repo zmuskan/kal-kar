@@ -112,6 +112,8 @@ CREATE TABLE IF NOT EXISTS worlds (
   room jsonb NOT NULL DEFAULT '[]', -- earned things they have put away
   up_on date -- the last morning they said they were up
 );
+-- Which of Zoya's voices they picked. Added later, so older databases get it here.
+ALTER TABLE worlds ADD COLUMN IF NOT EXISTS voice text NOT NULL DEFAULT 'shalini';
 -- Goals the person has read and approved. A draft is never saved.
 CREATE TABLE IF NOT EXISTS goals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
