@@ -3,7 +3,9 @@ services:
     name: kal-kar
     runtime: node
     plan: free
-    buildCommand: npm ci
+    branch: claude/life-game   # the private test; main is untouched
+    autoDeployTrigger: "off"   # nothing goes live unless someone presses Deploy
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /
     envVars:
