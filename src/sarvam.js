@@ -11,7 +11,7 @@ export class Fail extends Error {
 }
 
 // muskan chose Shalini, but live voice stays off until they approve it. With VOICE unset,
-// nothing here can spend a credit on speech. See docs/VOICE.md before turning it on.
+// nothing here can spend a credit on speech. See docs/first-prototype/VOICE.md before turning it on.
 export const voiceOn = !!KEY && env.VOICE === 'on';
 const MAIN = { model: env.TTS_MODEL || 'bulbul:v4-flash', speaker: env.TTS_SPEAKER || 'shalini_hi_companion', pitch: -0.15 }; // the pitch of the sample muskan chose
 const WIDE = { model: 'bulbul:v3', speaker: env.TTS_SPEAKER_WIDE || 'simran' };

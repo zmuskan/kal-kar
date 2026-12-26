@@ -1,67 +1,195 @@
-# Kal Kar
+# KAL KAR
 
-**Your excuses have met their match.**
+**Stop postponing. Start progressing.**
 
-Tell Aunty what you want from your life. She turns it into three steps and one small task for today. Then tell her what is in the way, from doomscrolling to a situationship. She is 75, insists she is 45, has heard every excuse, and she will taunt, scold and dare you until you do 10 minutes of it. She remembers your excuses.
+KAL KAR is an AI-powered life-progression game where your real-world goals become missions, your AI companion helps you take action, and your virtual world evolves as you make progress.
 
-Built for the Sarvam AI Year-End Hackathon.
+You walk around a small Indian city. Zoya, your companion, asks what you are avoiding. You tell her in your own words, typed or spoken, and she offers one small mission you can start now. You do it in real life, record how it went, and the city changes a little.
 
-![Ten Kal Kar screens on a phone: Aunty points at you, listens to an excuse, scolds you when it is a repeat, laughs when you finish](docs/images/screens.webp)
+> **Early access.** This is a development build made for the Sarvam AI Year-End Hackathon. It works, and it is not finished. [What is missing](#under-development) is listed below.
 
-Aunty is a fictional, AI-generated character with an AI voice.
+- **Play it:** the link will be added here once the live site has been checked.
+- **Demo video:** the link will be added here once it is uploaded.
+- **Code:** [github.com/zmuskan/kal-kar](https://github.com/zmuskan/kal-kar), branch `claude/life-game`
 
-## Status, 25 December 2026
+## Screenshots
 
-- **Works on a computer:** the whole journey, with live Sarvam replies and voice. There is no public link yet.
-- **Not tried yet:** a real phone, the microphone by a person, a screen reader, the deploy itself.
-- **Not checked:** the Dakhni lines, by a native speaker.
-- Aunty can still miss a serious message or make an odd joke. What we tested is in [docs/SAFETY_RULES.md](docs/SAFETY_RULES.md).
+These are taken from the running game. Zoya's words in them are real Sarvam replies.
 
-## Project documents
-
-The shared source of truth is in [`docs/`](docs): [product spec](docs/PRODUCT_SPEC.md), [Aunty's persona](docs/AUNTY_PERSONA.md), [Dakhni style guide](docs/DAKHNI_STYLE_GUIDE.md), [safety rules](docs/SAFETY_RULES.md), [voice](docs/VOICE.md), [AI prompt](docs/AI_PROMPT.md), [design system](docs/DESIGN_SYSTEM.md), [screens and motion](docs/FRONTEND_EXPERIENCE.md), [behavioural science](docs/BEHAVIOURAL_SCIENCE.md), [decisions](docs/DECISIONS.md) and [work report](docs/WORK_REPORT.md). They say what is built and what is only planned.
-
-## How it uses Sarvam
-
-| Product | What it does here |
+| | |
 | --- | --- |
-| Saaras v4 | Turns a spoken dream or excuse, in a mix of languages, into text |
-| Sarvam 105B | Writes the roadmap, the daily task and Aunty's replies. A separate call first checks that a message is not serious |
-| Bulbul v4 Flash | Aunty's voice, Shalini. She speaks only when someone taps "Hear Aunty", and "Voice off" leaves the captions |
+| ![Opening screen with the name, one sentence and an Enter button over the city](docs/screenshots/01-opening-screen.jpg) **Opening screen.** No account needed. | ![A round square with benches, trees and lamps, seen from above](docs/screenshots/02-city-overview.jpg) **The square,** where every street starts. |
+| ![The player walking along a pavement, seen from behind](docs/screenshots/03-exploring.jpg) **Exploring** on foot, in third person. | ![The player and Zoya facing each other on the street](docs/screenshots/04-meeting-zoya.jpg) **Meeting Zoya.** She walks around by herself. |
+| ![A small dialogue box where the player has typed what they are avoiding](docs/screenshots/05-telling-zoya.jpg) **Saying what you are avoiding,** instead of filling in a form. | ![A ticket with one small mission and three buttons](docs/screenshots/06-mission-ticket.jpg) **One small mission.** Take it, shrink it or leave it. |
+| ![A room of desks and shelves](docs/screenshots/07-study-hall.jpg) **The study hall.** | ![A street of studios and offices](docs/screenshots/08-career-district.jpg) **Studio Row,** where career missions happen. |
+| ![The gym](docs/screenshots/09-gym.jpg) **The gym.** | ![The player with both arms up in the co-working space](docs/screenshots/10-mission-done.jpg) **A finished mission.** |
+| ![Banners on the lamp posts of a street](docs/screenshots/11-city-changed.jpg) **The city after it.** The first career mission puts up the banners. | ![Three players walking together with their names above them](docs/screenshots/12-friends.jpg) **Friends** in the same city. |
 
-## Run it
+<img src="docs/screenshots/13-phone.jpg" width="260" alt="The game on a phone-sized screen, with touch controls">
 
-You need [Node.js](https://nodejs.org) 22.9 or newer.
+**On a phone-sized screen.** This is a desktop browser imitating a phone. See [Testing](#testing).
 
-1. `npm install`
-2. Copy `.env.example` to `.env` and put your Sarvam key in it. `.env` is ignored by git, so it is never committed.
-3. `npm start`, then open http://localhost:3000
+## Features
 
-Set `VOICE=off` for captions only. Without a key everything except the microphone and her voice works: tasks are really tracked, and Aunty uses her saved lines. Open `http://localhost:3000/?fast` for a 40-second timer when filming a demo.
+### Working now
 
-`npm test` runs the tests. They use a stand-in for Sarvam and spend no credits. `npm run check:sarvam` makes one real text call.
+- **A city to walk in:** five districts, a study hall, a co-working space, a gym, a park, a dhaba and your own flat. Keyboard and mouse, or touch.
+- **Zoya:** she has her own routine, notices you, turns to you when you talk and walks with you to a mission. You never control her.
+- **Goals from conversation:** say what you are avoiding, get one small mission, then **Let's go**, **Make it easier** or **Not today**.
+- **Mission discovery:** a bookshelf, noticeboard, laptop, gym or desk each offers a small mission that belongs there.
+- **Recorded outcomes:** done, did some, or not now. Only a recorded outcome changes the city. It is your word: the game cannot check it.
+- **Progress you can see:** banners, lamps, gardens, new gym equipment, and things for your flat. There are no streaks and nothing is taken away if you stay away.
+- **Coming back:** Zoya picks up from your last mission, without counting the days.
+- **Sound:** ambience for each place, footsteps that follow your steps and the floor, mission sounds, and a separate volume for each.
+- **Two languages:** everyday English and Hinglish. Your choice is remembered.
+- **Friends:** private groups of up to eight with a code or a link, text chat and voice chat.
 
-## Change Aunty's jokes
+### Under development
 
-Edit `data/lines.json`. The top of the file explains the format. Add `"mine": true` to your own lines and she will prefer them. Lines past their `fresh_until` date are skipped, and a joke someone calls outdated is never used on them again.
+- Tuning on real phones, and testing in Safari and Firefox.
+- More for Zoya to do by herself.
+- More changes in the city for goals that take months.
 
-## Put it online
+### Planned
 
-`render.yaml` sets up the app and a free Postgres database on [Render](https://render.com). Enter `SARVAM_API_KEY` on Render's own page, never in the code. Render's free app sleeps when nobody uses it, so the first visit is slow, and its free database is deleted after 30 days.
+- Moving your city to another device. Today it belongs to one browser.
+- Permanent database hosting.
 
-Sarvam's pay-as-you-go plan allows 60 text requests a minute, and an excuse uses two. When it is busier than that, Aunty falls back to her saved lines.
+There is no music, no payment and no notification.
 
-`DAILY_RUPEES` and `VISITOR_RUPEES` limit what visitors can spend. The amounts are estimates, so your Sarvam balance is the final limit. `TRUST_PROXY=1` is for hosts such as Render that pass on each visitor's address.
+## How Sarvam AI is used
 
-## How it is built
+| Product | Role in the game | Model |
+| --- | --- | --- |
+| Sarvam 105B | Understands what you are avoiding, proposes the goal and the mission, makes it smaller, answers you, and reacts to outcomes | `sarvam-105b` |
+| Saaras | Turns speech into text. You see the text and can correct it before sending | `saaras:v4` |
+| Bulbul | Speaks Zoya's replies in a preset voice. Nobody's voice is cloned | `bulbul:v4-flash` |
 
-- `src/store.js` and `src/schema.sql`: dreams, tasks, progress, excuses and every count. No AI.
-- `src/aunty.js`: Aunty's instructions, joke selection and saved lines.
-- `src/sarvam.js`: the calls to Sarvam and the spending limit.
-- `src/safety.js`: the words that stop the joke, and the check on every line she writes.
-- `data/lafde.json`: the eight categories, their questions and small actions.
-- `server.js`: the API. `public/`: the app.
+All three have been tested with real requests, in both languages. See [the test report](docs/TEST_REPORT.md).
 
-## When Aunty stops joking
+The path from a sentence to a change in the city:
 
-She teases habits, never the person. For illness, grief or money worry she speaks plainly and supports rest. If someone's words suggest real distress, the app drops the act and shows Tele-MANAS (14416) and 112. Text caught by the word list is not saved or sent to the AI; text that only the AI recognises has been sent to Sarvam, but is not saved.
+1. You say something. A word list looks for signs of distress first, before any AI call.
+2. The server collects only your own goals, recent outcomes and where you are standing.
+3. Sarvam 105B answers with structured data: what to say, a mood and perhaps one mission.
+4. The server checks every field. The model never writes to the database.
+5. Nothing is saved until you accept.
+6. You do the thing and record the outcome. Fixed rules, not the AI, decide what changes in the city.
+
+If Sarvam is slow, unavailable or over the budget, the game says so and offers moves from a fixed list.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    G[Three.js city] --- P[Player controller]
+    G --- Z[Zoya]
+    G --- S[Sound, made in the browser]
+    M[Mission screens]
+  end
+  subgraph Server[One Node.js process]
+    A[HTTP API] --> F[Distress check]
+    F --> C[Zoya's prompt and reply checks]
+    A --> E[Mission engine: states and unlocks]
+    A --> B[Rupee limits]
+    W[WebSocket groups, in memory]
+  end
+  P --> M
+  Z --> M
+  M -->|JSON| A
+  G <-->|positions, chat, voice| W
+  E --> D[(Postgres)]
+  B --> D
+  C --> X[Sarvam 105B]
+  A --> Y[Saaras and Bulbul]
+```
+
+| Where | What |
+| --- | --- |
+| `game/` | The game: `city.js`, `rooms.js`, `player.js`, `companion.js`, `talk.js`, `daily.js`, `changes.js`, `sound.js`, `friends.js` |
+| `game/rules.js` | Mission states and unlocks, shared by browser and server |
+| `server.js`, `src/game.js` | The API |
+| `src/guide.js`, `src/sarvam.js` | Zoya's instructions, the Sarvam calls and the spending limit |
+| `src/safety.js` | The word list, and checks on what Zoya may say |
+| `src/friends.js` | Groups |
+| `src/schema.sql` | The database |
+| `docs/first-prototype/` | The earlier version of this project, still playable at `/aunty/` |
+
+## Technology
+
+- [Node.js](https://nodejs.org) 22, with no web framework
+- [Three.js](https://threejs.org) for 3D, bundled by [esbuild](https://esbuild.github.io)
+- [Postgres](https://www.postgresql.org) through `pg`, or [PGlite](https://pglite.dev) on your own computer
+- [`ws`](https://github.com/websockets/ws) for groups
+- Web Audio for sound
+- Plain JavaScript, HTML and CSS. No login service, analytics or trackers
+
+## Run it on your computer
+
+You need Node.js 22.9 or newer.
+
+```bash
+git clone -b claude/life-game https://github.com/zmuskan/kal-kar.git
+cd kal-kar
+npm install
+cp .env.example .env    # then put your Sarvam key in .env
+npm start               # http://localhost:3000
+```
+
+Without a key the city, missions, sound and groups all work, and Zoya offers moves from a fixed list.
+
+## Environment variables
+
+| Name | Purpose |
+| --- | --- |
+| `SARVAM_API_KEY` | Your Sarvam key. Only the server reads it |
+| `DATABASE_URL` | A Postgres address. Empty keeps data in the `.data` folder |
+| `DAILY_RUPEES` | The most the whole site may spend on Sarvam in a day. Default 100 |
+| `VISITOR_RUPEES` | The most one visitor may use in a day. Default 10 |
+| `VOICE` | `off` gives captions only |
+| `TRUST_PROXY` | `1` when a host such as Render passes on each visitor's address |
+| `PORT` | The port. Default 3000 |
+| `LEVEL3` | First prototype only. Keep it `off` online |
+
+`.env` is ignored by git.
+
+## Testing
+
+```bash
+npm test
+```
+
+95 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits and groups.
+
+The whole journey was also run in real Chromium browsers at desktop and phone size, and eight players joined one group from two separate browser programs.
+
+**Not tested yet:** a real phone, two separate devices, Safari, Firefox and a screen reader. The full list, and steps for testing with friends, are in [the test report](docs/TEST_REPORT.md).
+
+## Deployment
+
+The game, the API and the groups run together as one service on [Render](https://render.com). [`render.yaml`](render.yaml) describes it: branch `claude/life-game`, a free web service and a free Postgres database, with automatic deployment off.
+
+1. In Render, choose **New**, then **Blueprint**, and pick this repository and the branch `claude/life-game`.
+2. Enter `SARVAM_API_KEY` when Render asks for it. Never put it in the code.
+3. Deploy. `/api/health` answers 200 when the server and its database are ready, and 503 when they are not.
+
+The free service sleeps after 15 quiet minutes and takes about a minute to wake. **The free database expires 30 days after it is created,** so it suits a hackathon and not permanent storage.
+
+Vercel is not used. Groups need a server that keeps connections open, so a second address would only link back to this one.
+
+## Safety and privacy
+
+- **No account.** A random id in a cookie that scripts cannot read keeps your city yours.
+- **Yours only.** Every goal and mission is looked up by its owner. Another guest gets "not found".
+- **What Zoya remembers.** Settings show it, and let you switch it off, clear it or delete everything.
+- **What friends see.** Your name, look, position, messages, and "Working" or "Studying". The name of your mission appears only if you switch that on. They cannot open, change or finish your missions. Chat is not stored.
+- **When it is serious.** For distress, illness, grief, abuse or money trouble the teasing stops. For danger the game shows Tele-MANAS (14416) and 112. Text caught by the word list is not saved or sent to Sarvam. No word list catches everything, and this is not a counselling service.
+- **What goes to Sarvam.** What you say to Zoya, and the few facts she needs to answer.
+- **The key and the budget.** The key stays on the server. Spending has a daily limit and a limit for each visitor.
+
+## Credits and licences
+
+Every building, character, animation and sound is made by the code in this repository. No game, film or sample library was used. Fonts and libraries are listed in [docs/LICENCES.md](docs/LICENCES.md).
+
+Zoya is a fictional AI character with an AI voice. Built by muskan with Claude for the Sarvam AI Year-End Hackathon.

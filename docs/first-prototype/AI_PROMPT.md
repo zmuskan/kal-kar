@@ -1,6 +1,6 @@
 # AI prompt
 
-How the runtime prompt works. **The prompt that runs is in [`src/aunty.js`](../src/aunty.js).** This file explains it and sets the rules for changing it. It contains no dialogue examples on purpose: tone examples are in [AUNTY_PERSONA.md](AUNTY_PERSONA.md), and lines the app can use are in [`data/lines.json`](../data/lines.json).
+How the runtime prompt works. **The prompt that runs is in [`src/aunty.js`](../../src/aunty.js).** This file explains it and sets the rules for changing it. It contains no dialogue examples on purpose: tone examples are in [AUNTY_PERSONA.md](AUNTY_PERSONA.md), and lines the app can use are in [`data/lines.json`](../../data/lines.json).
 
 ## The call
 

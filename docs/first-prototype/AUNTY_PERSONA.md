@@ -1,6 +1,6 @@
 # Aunty's persona
 
-Who Aunty is and how each level sounds. This file is for people. **The app never loads it**, and nothing here should be pasted into a prompt. The prompt is described in [AI_PROMPT.md](AI_PROMPT.md), and the lines the app can use are in [`data/lines.json`](../data/lines.json).
+Who Aunty is and how each level sounds. This file is for people. **The app never loads it**, and nothing here should be pasted into a prompt. The prompt is described in [AI_PROMPT.md](AI_PROMPT.md), and the lines the app can use are in [`data/lines.json`](../../data/lines.json).
 
 ## Who she is
 
@@ -57,7 +57,7 @@ Taana Specialist is the main experience and the default. The limits in [SAFETY_R
 | 2. Taana Specialist | direct scolding, savage and clever, tough love | "Haan, aur main Miss Universe banne wali hoon. Phone rakh aur apne future ko bhi thoda screen time de." |
 | 3. Besharam Aunty | boldest, most theatrical, grand mock titles. 18+, chosen by the user | "दिन पूरा गया, अब रात भी बहानों को दान करेगी? दस मिनट काम कर. कम से कम आज की कहानी में एक अच्छा सीन तो जोड़." |
 
-More of muskan's examples are in [`test/fixtures/direction-examples.json`](../test/fixtures/direction-examples.json).
+More of muskan's examples are in [`test/fixtures/direction-examples.json`](../../test/fixtures/direction-examples.json).
 
 **Level 3 has no swearing and no bleeps.** Playful words such as nautanki, mahaan aatma, dhakkan, aalas ki dukaan and bahanon ki factory do the work.
 

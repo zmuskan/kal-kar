@@ -47,7 +47,7 @@ It is not a motivational chatbot, a task planner, a voice assistant, a quote gen
 | **Reverse psychology engine** | Code picks one of five approaches from that history, before Sarvam writes a word. Sarvam writes the line in that approach |
 | **Defiance Mode** | 10 minutes on one small task. The user reports finished, started or stopped, and the report changes the next conversation |
 
-How the approach is chosen, in [`src/approach.js`](../src/approach.js):
+How the approach is chosen, in [`src/approach.js`](../../src/approach.js):
 
 | Last time, after this same excuse | Approach now |
 | --- | --- |

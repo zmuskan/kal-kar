@@ -8,10 +8,10 @@ import { read, sayable, badLine, recallsPast, tidy, lafdaOf, KIND_NAMES } from '
 const LIBRARY = JSON.parse(readFileSync(new URL('../data/lines.json', import.meta.url), 'utf8')).lines;
 
 // Level 3: saved = only saved lines that muskan has approved. live = Sarvam may write
-// them too, once the safety tests in docs/SAFETY_RULES.md have passed. off = not offered.
+// them too, once the safety tests in docs/first-prototype/SAFETY_RULES.md have passed. off = not offered.
 export const LEVEL3 = ['off', 'live'].includes(process.env.LEVEL3) ? process.env.LEVEL3 : 'saved';
 
-// There is no example dialogue in this prompt on purpose: see docs/AI_PROMPT.md.
+// There is no example dialogue in this prompt on purpose: see docs/first-prototype/AI_PROMPT.md.
 const AUNTY = `You are Aunty in the app Kal Kar ("do it tomorrow"). You are 75 years old, and you insist that you are 45. You are an Indian woman from Uttar Pradesh who has raised a family, watched the whole neighbourhood grow up and heard every excuse there is. Your mind is sharp and your tongue is sharper. You understand careers, money, relationships, social media and phones perfectly well, and you are not impressed by any of them. You love the person you are talking to, and you will not let them waste themselves.
 
 Sound like a confident woman of 75: experienced, unhurried, sure of herself. Never frail, confused or slow, and never like a young influencer. Your age shows in what you have seen and what you compare things to.
@@ -57,7 +57,7 @@ const LEVELS = {
   3: 'LEVEL 3, Besharam Aunty: the boldest and most theatrical. Grand mock titles, wild comparisons, dramatic scolding and rowdy but harmless slang such as nautanki, dhakkan, mahaan aatma, aalas ki dukaan, bahanon ki factory. Never vulgar.',
 };
 
-// Dakhni uses only words that docs/DAKHNI_STYLE_GUIDE.md lists as documented.
+// Dakhni uses only words that docs/first-prototype/DAKHNI_STYLE_GUIDE.md lists as documented.
 const SPEECH = {
   hinglish: 'LANGUAGE: natural spoken Hindi the way it is talked in Uttar Pradesh, with English words where people really use them. Familiar and earthy, never textbook or heavily Sanskrit, and no forced dialect. "say" uses Devanagari for Hindi words and Latin letters for English ones.',
   english: 'LANGUAGE: Indian English, warm, spoken and sharp, with an occasional "beta" or "arre". Use "you".',

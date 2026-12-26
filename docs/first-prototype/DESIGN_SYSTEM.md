@@ -10,7 +10,7 @@ Her face is the source of truth: silver-white curls, dark-brown skin, dark-brown
 
 ### How the pictures fit together
 
-One still photo, `public/aunty/neutral.webp`, is always on screen. Her expression is laid over it, then her mouth. So the room never jumps when her face changes. [`faces.json`](../public/aunty/faces.json) holds each layer's x, y, width and height on the 1671 × 941 photo.
+One still photo, `public/aunty/neutral.webp`, is always on screen. Her expression is laid over it, then her mouth. So the room never jumps when her face changes. [`faces.json`](../../public/aunty/faces.json) holds each layer's x, y, width and height on the 1671 × 941 photo.
 
 | File | Used for | Source picture |
 | --- | --- | --- |

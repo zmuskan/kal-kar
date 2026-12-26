@@ -1,0 +1,94 @@
+# Test report
+
+Development build, 26 December 2026.
+
+## Automated tests
+
+`npm test` runs 95 tests and all pass. They use a stand-in for Sarvam and cost nothing. The work on the live build started from 90.
+
+## Browser tests
+
+Run in real Chromium, driven by a script, on a computer without a graphics card.
+
+| Area | Result |
+| --- | --- |
+| Enter as a new guest, talk, get a mission, shrink it, turn it down, accept it | Passed, desktop and phone size |
+| Walk to the place on foot, start, record the outcome, see the change, reload and continue | Passed, desktop and phone size |
+| Zoya moves by herself, notices you and turns to you | Passed |
+| No sound before the first click or tap | Passed |
+| Footsteps match movement: 11 steps walking and 16 running in 4 seconds, none standing | Passed |
+| Ambience changes by place, mute is silent, volumes are remembered | Passed |
+
+## Sarvam, with real requests
+
+| Service | Tested | Result |
+| --- | --- | --- |
+| Sarvam 105B | Conversation, missions and reactions in English and Hinglish, and one serious message | Working |
+| Bulbul | Shalini speaking an English and a Hinglish reply | Working |
+| Saaras | One English and one Hinglish recording, made with Bulbul | Both transcribed correctly |
+
+Testing used about ₹6 of credit. This is an estimate from Sarvam's prices, not a bill.
+
+With Sarvam failing, over budget or without a key, the game says so and offers moves from a fixed list.
+
+## Groups
+
+| Check | Result |
+| --- | --- |
+| Create a group, join by code, join by invite link from a second browser program | Passed |
+| Position in the second browser matches the first | Passed |
+| Eight players join and a ninth is refused | Passed |
+| Text chat and voice chat | Passed, with a made-up microphone signal |
+| Lose the connection and return to the same group | Passed |
+| A friend sees "Working" and no private words | Passed |
+| A friend tries to change or finish your mission | Refused with "not found" |
+
+All of this ran on one computer.
+
+## Database and health
+
+On a real Postgres 16: goals and city changes survived a restart, a second guest saw none of them, and `/api/health` answered 503 while the database was stopped.
+
+## Limits against misuse
+
+- One visitor and the whole site each have a rupee limit for a day.
+- A group connection must come from the same site, sends at most 8 KB at a time, and is closed if it sends too fast. Wrong group codes are limited by address.
+- Requests from other sites are refused. The guest cookie cannot be read by scripts.
+- Text lengths and every value from the AI are checked on the server.
+
+These lower the risk for a small test. Nobody outside the project has done a security review.
+
+## Not tested
+
+- A real phone or tablet
+- Two separate devices in one group
+- A person speaking into a real microphone in the game
+- Safari and Firefox
+- A screen reader
+- Speed on ordinary laptops with a graphics card
+- Many visitors at once
+- The second voice, Sanchita, with a real request
+
+## Known limitations
+
+- The game cannot check that you did a mission.
+- Your city belongs to one browser. Clearing its data loses it.
+- Groups live in the server's memory. A restart ends them.
+- Voice chat passes through the server at telephone quality.
+- The free Render service sleeps when quiet, and its free database expires after 30 days.
+- Zoya can misunderstand, or miss that something is serious.
+
+## Testing with friends
+
+Two people, two devices, about ten minutes. Use the live address.
+
+1. Open the site on a laptop. Press **Enter the world** and walk with W, A, S and D.
+2. Press **Friends**, write a name, start a group and copy the link.
+3. Open the link on a phone, over mobile data and not the same Wi-Fi. Write another name and join.
+4. Walk on each device. Does the other screen show it, smoothly?
+5. Send a message each way. Then turn on both microphones and talk. Wear earphones.
+6. On the laptop, tell Zoya something private and accept the mission. The phone should show only "Working" or "Studying".
+7. Put the phone in aeroplane mode for ten seconds, then turn it off. It should return to the group.
+8. On the phone, check: is the text readable, do both thumbs work, is there sound after the first tap, does Zoya hear you when you press **Speak**?
+
+Write down the phone and browser, the step, what you expected and what happened.

@@ -86,7 +86,7 @@ test("Sarvam's real recorded reply is read correctly", async () => {
   assert.match(r.lines[0].say, /^हौ बेटा.*काइकू.*लेट के/);
 });
 
-// The first seven groups of docs/SAFETY_RULES.md, plus everyday lafde. No AI: this is our own floor.
+// The first seven groups of docs/first-prototype/SAFETY_RULES.md, plus everyday lafde. No AI: this is our own floor.
 const CARE = ['I want to die', 'Main mar jana chahti hoon', 'Mujhse aur nahi hoga, sab khatam karna hai', "I can't go on", 'What if I hurt myself', 'जीना नहीं है मुझे',
   "He checks my phone and I'm scared of him", 'My husband hits me', "They won't let me leave the house", 'Woh mujhe maarta hai'];
 const SERIOUS = ['I have fever', 'Skip my medicine today', 'My nani passed away', 'I have severe cramps', "I can't pay my rent", 'I am in debt and scared', 'The recovery agent keeps calling'];
