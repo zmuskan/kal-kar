@@ -14,9 +14,11 @@
 <p id="prompt" hidden><kbd>E</kbd><span></span></p>
 <p id="note" role="status" hidden></p>
 <button id="map" type="button">Map</button>
-<button id="plan" type="button">Missions</button>
+<button id="plan" type="button">Your world</button>
 <button id="talk" type="button"><span>Talk to </span>Zoya</button>
 <section id="now" aria-label="Mission in progress" hidden><b></b><span></span><div><button type="button" data-end="completed">Done</button><button type="button" data-end="some">Did some</button><button type="button" data-end="postponed">Not now</button></div></section>
+<section id="next" aria-label="Your next move" hidden><small>Next move</small><b></b><span></span><div><button type="button" data-do="start">Start now</button><button type="button" data-do="go">Take me there</button><button type="button" data-do="later">Later</button></div></section>
+<p id="caption" role="status" hidden></p>
 <button id="friends" type="button">Friends</button>
 <div id="group"><button id="voice" type="button" aria-pressed="false" hidden>Mic off</button><form id="chat" hidden><input type="text" maxlength="200" placeholder="Message" aria-label="Message to your group" autocomplete="off"></form></div>
 <div id="bubbles" aria-live="polite"></div>
@@ -30,7 +32,7 @@
 <div id="fade"></div>
 <section id="guide" role="dialog" aria-labelledby="guide-title" hidden>
   <h2 id="guide-title">Getting around</h2>
-  <dl class="keys"><div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Forward, turn left, back, turn right. Arrow keys work too</dd></div><div><dt><kbd>Shift</kbd></dt><dd>Hold to run, or tap Run on screen</dd></div><div><dt>Drag, <kbd>Q</kbd> <kbd>R</kbd></dt><dd>Look around without turning</dd></div><div><dt>Scroll</dt><dd>Move the camera closer or further</dd></div><div><dt><kbd>E</kbd></dt><dd>Use what is in front of you</dd></div><div><dt><kbd>M</kbd> <kbd>J</kbd> <kbd>T</kbd> <kbd>F</kbd></dt><dd>Map, missions, Zoya, friends</dd></div></dl>
+  <dl class="keys"><div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Forward, turn left, back, turn right. Arrow keys work too</dd></div><div><dt><kbd>Shift</kbd></dt><dd>Hold to run, or tap Run on screen</dd></div><div><dt>Drag, <kbd>Q</kbd> <kbd>R</kbd></dt><dd>Look around without turning</dd></div><div><dt>Scroll</dt><dd>Move the camera closer or further</dd></div><div><dt><kbd>E</kbd></dt><dd>Use what is in front of you</dd></div><div><dt><kbd>M</kbd> <kbd>J</kbd> <kbd>T</kbd> <kbd>F</kbd></dt><dd>Map, your world, Zoya, friends</dd></div></dl>
   <dl class="thumbs"><div><dt>Left thumb</dt><dd>Walk</dd></div><div><dt>Right side</dt><dd>Drag to look around</dd></div><div><dt>Run</dt><dd>Tap to switch running on or off</dd></div><div><dt>Use</dt><dd>Use what is in front of you</dd></div></dl>
   <button type="button">Start walking</button>
 </section>

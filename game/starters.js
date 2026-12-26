@@ -1,0 +1,36 @@
+// Small first moves that work without Sarvam: on the page that has no server, or when Zoya can't be reached.
+// They are suggestions kept in the game, and the page says so. They are never shown as Zoya's own words.
+import { read } from '../src/danger.js';
+export const STARTERS = [
+  { like: /\b(jobs?|career|resume|cv|interview|apply(ing)?|applications?|intern(ship)?|naukri|placement)\b/i, goal: 'Get a job I want', place: 'cowork', steps: [['Open my resume', 'Find the file', 5, 'Find where my resume is saved'], ['Fix one line in my resume', 'Pick the oldest line', 5, 'Read the first line of my resume'], ['Open one job listing', 'Search for one role', 10, 'Open the jobs page'], ['Write two lines for one application', 'Copy the job title into a note', 10, 'Write the first line']] },
+  { like: /\b(assignment|homework|study|studies|studying|exams?|college|syllabus|revis\w*|lab report|thesis|padh\w*)\b/i, goal: 'Get my studies moving', place: 'class', steps: [['Open the assignment and read the question', 'Open the file', 5, 'Open the file and look at it'], ['Write three rough lines', 'Write one bad sentence', 10, 'Write one bad sentence'], ['Do the easiest part', 'Find the easiest part', 15, 'Find the easiest part'], ['Do one more part', 'Open where I stopped', 15, 'Open where I stopped']] },
+  { like: /\b(fit|gym|exercis\w*|work ?outs?|yoga|run(ning)?|stamina|kasrat|stretch\w*)\b/i, goal: 'Move my body more', place: 'gym', steps: [['Stretch for five minutes', 'Stand up', 5, 'Stand up and reach for the ceiling'], ['Do ten slow squats', 'Put my shoes on', 5, 'Put my shoes on'], ['Walk for ten minutes', 'Open the front door', 10, 'Stand outside for two minutes']] },
+  { like: /\b(mornings?|wak(e|ing)|sleep|late night|alarm|subah|neend|uthna)\b/i, goal: 'Get my mornings back', place: 'flat', steps: [['Set my wake-up time', 'Pick one time', 5, 'Pick one time'], ['Put my charger away from the bed', 'Unplug it', 5, 'Unplug it'], ['Lay out clothes for tomorrow', 'Open the cupboard', 5, 'Pick one shirt']] },
+  { like: /\b(portfolio|website|project|code|coding|app|design|startup|business|github)\b/i, goal: 'Finish my project', place: 'cowork', steps: [['Open the project and look at it', 'Open the folder', 5, 'Open the folder'], ['Fix the smallest thing in it', 'Write down one small thing', 10, 'Write down one small thing'], ['Do one part of it', 'Open where I stopped', 15, 'Open where I stopped']] },
+  { like: /\b(emails?|inbox|repl(y|ies)|messages?|mails?)\b/i, goal: 'Clear the replies I owe', place: 'cowork', steps: [['Reply to one email', 'Open the oldest one', 5, 'Open the oldest one'], ['Reply to the scary one', 'Write one honest line', 5, 'Read it once']] },
+  { like: /\b(bills?|money|bank|tax|paperwork|documents?|insurance|forms?|paisa|paise)\b/i, goal: 'Sort out my paperwork', place: 'flat', steps: [['Open one bill', 'Find it', 5, 'Find it'], ['Put my documents in one place', 'Pick a drawer', 10, 'Pick a drawer']] },
+  { like: /\b(clean\w*|laundry|dishes|room|kapde|mess|tidy|kitchen|safai)\b/i, goal: 'Make my place livable', place: 'flat', steps: [['Clear one corner of my desk', 'Pick up one thing', 5, 'Pick up one thing'], ['Start one load of laundry', 'Collect the clothes', 10, 'Collect the clothes'], ['Wash five things', 'Turn on the tap', 5, 'Wash one cup']] },
+  { like: /\b(read(ing)?|books?|chapter|learn(ing)?|course|lecture|skills?|language|kitaab|seekh\w*)\b/i, goal: 'Learn something properly', place: 'class', steps: [['Read two pages', 'Open the book', 5, 'Open the book'], ['Watch ten minutes of the lecture', 'Open the lecture', 10, 'Open the lecture'], ['Write what I remember in three lines', 'Close the book', 5, 'Write one line']] },
+  { like: /\b(friends?|family|call|mummy|papa|mom|dad|dost|people|hobby|guitar|paint\w*|music)\b/i, goal: 'Make time for people and things I like', place: 'park', steps: [['Message one person', 'Pick one name', 5, 'Pick one name'], ['Do ten minutes of something I like', 'Take it out', 10, 'Take it out']] },
+  { like: /(so much|too much|everything|don'?t know where|overwhelm\w*|bahut kuch|bahut kaam|sab kuch)/i, goal: 'Get my head clear', place: 'flat', steps: [['Write down three things on my mind', 'Find paper or open notes', 5, 'Write down one thing'], ['Pick the one that matters most', 'Read the three things', 5, 'Read the list']] },
+];
+const clean = s => s.replace(/\s+/g, ' ').replace(/^(so|well|okay|ok|hi|hey)[, ]+/i, '').replace(/^(i|i'?ve|i'?m|mujhe|mera)\b.{0,12}?\b(need to|have to|want to|should|must|been avoiding|avoiding|keep putting off|putting off|been putting off|been meaning to|karna hai)\s*/i, '').replace(/[.!?]+$/, '').trim();
+const build = (s, i) => { const [title, first_step, minutes, easier] = s.steps[Math.min(i, s.steps.length - 1)]; return { goal: s.goal, why: '', place: s.place, title, first_step, done_when: '', minutes, easier, send_off: '' }; };
+
+// { care: true } or a move. `done`: titles they have already finished.
+export function suggest(said, done = []) {
+  const { mode } = read(said); if (mode !== 'aunty') return { [mode]: true }; const s = STARTERS.find(x => x.like.test(said)); if (s) return build(s, Math.max(0, s.steps.findIndex(x => !done.includes(x[0]))));
+  const goal = clean(said).slice(0, 60).replace(/^./, c => c.toUpperCase()) || 'The thing I keep avoiding'; return { goal, why: '', place: 'flat', title: 'Look at it for two minutes', first_step: 'Take it out or open it', done_when: '', minutes: 5, easier: 'Put it in front of me', send_off: '' };
+}
+// What comes after what they already did, for a goal that began here.
+export const nextFor = (goal, done) => { const s = STARTERS.find(x => x.goal === goal), i = s ? s.steps.findIndex(x => !done.includes(x[0])) : -1; return i < 0 ? null : build(s, i); };
+// What each place offers, a few at a time.
+export const OFFERS = {
+  class: { ask: 'What are we studying?', list: [['Open the assignment', 10], ['Read two pages', 5], ['Three practice questions', 15], ['Rewrite one page of notes', 10], ['Watch ten minutes of a lecture', 10], ['Start the lab report', 15]] },
+  books: { ask: 'Pick something to read', place: 'class', list: [['Read two pages', 5], ['Finish one chapter', 25], ['Read one article I saved', 10], ['Write three lines about what I read', 5]] },
+  cowork: { ask: 'What are we getting done?', list: [['Reply to one email', 5], ['Open one job listing', 10], ['Fix one line in my resume', 5], ['One slide of the presentation', 10], ['Send one invoice', 10], ['Work on my portfolio', 15]] },
+  notices: { ask: 'On the noticeboard', place: 'cowork', list: [['Open one job listing', 10], ['Ask one person about their work', 5], ['Write two lines for one application', 10], ['Update one line of my profile', 5]] },
+  gym: { ask: 'What does your body feel like?', list: [['Stretching', 5], ['Squats', 5], ['Jumping jacks', 5], ['Walk', 10]] },
+  flat: { ask: 'What\u2019s waiting at home?', list: [['Clear one corner of my desk', 5], ['Start the laundry', 10], ['Wash the dishes', 10], ['Open one bill', 5], ['Lay out clothes for tomorrow', 5], ['Call home', 10]] },
+  park: { ask: 'A break counts too', list: [['Walk without my phone', 10], ['Message one friend', 5], ['Sit and do nothing', 5], ['Read outside', 10]] },
+};
