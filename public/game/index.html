@@ -10,6 +10,7 @@
 <body>
 <canvas id="view" tabindex="0" aria-label="The city. Move with W A S D or the arrow keys."></canvas>
 <p id="place" role="status"></p>
+<div id="compass"><canvas aria-hidden="true"></canvas><p role="status"></p></div>
 <p id="prompt" hidden><kbd>E</kbd><span></span></p>
 <p id="note" role="status" hidden></p>
 <button id="map" type="button">Map</button>
@@ -18,7 +19,7 @@
 <section id="now" aria-label="Mission in progress" hidden><b></b><span></span><div><button type="button" data-end="completed">Done</button><button type="button" data-end="some">Did some</button><button type="button" data-end="postponed">Not now</button></div></section>
 <button id="help" type="button" aria-label="Show the controls">?</button>
 <div id="keys" role="group" aria-label="Controls">
-  <div class="pad"><button type="button" data-key="KeyW" aria-label="Forward (W or up arrow)"><b>↑</b>W</button><button type="button" data-key="KeyA" aria-label="Left (A or left arrow)"><b>←</b>A</button><button type="button" data-key="KeyS" aria-label="Back (S or down arrow)"><b>↓</b>S</button><button type="button" data-key="KeyD" aria-label="Right (D or right arrow)"><b>→</b>D</button></div>
+  <div class="pad"><button type="button" data-key="KeyW" aria-label="Forward (W or up arrow)"><b>↑</b>W</button><button type="button" data-key="KeyA" aria-label="Turn left (A or left arrow)"><b>←</b>A</button><button type="button" data-key="KeyS" aria-label="Back (S or down arrow)"><b>↓</b>S</button><button type="button" data-key="KeyD" aria-label="Turn right (D or right arrow)"><b>→</b>D</button></div>
   <div class="acts"><button type="button" data-key="KeyQ"><b>Q</b>Look left</button><button type="button" data-key="KeyR"><b>R</b>Look right</button><button type="button" data-key="Shift" aria-pressed="false"><b>Shift</b>Run</button><button type="button" data-key="KeyE" disabled><b>E</b>Use</button></div>
 </div>
 <div id="pads"><div id="stick" aria-hidden="true"><i></i></div><button id="run" type="button" aria-pressed="false">Run</button><button id="use" type="button" disabled>Use</button></div>
@@ -26,7 +27,7 @@
 <div id="fade"></div>
 <section id="guide" role="dialog" aria-labelledby="guide-title" hidden>
   <h2 id="guide-title">Getting around</h2>
-  <dl class="keys"><div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk. The arrow keys work too</dd></div><div><dt><kbd>Shift</kbd></dt><dd>Hold to run, or tap Run on screen</dd></div><div><dt>Drag, <kbd>Q</kbd> <kbd>R</kbd></dt><dd>Look around</dd></div><div><dt>Scroll</dt><dd>Move the camera closer or further</dd></div><div><dt><kbd>E</kbd></dt><dd>Use what is in front of you</dd></div><div><dt><kbd>M</kbd> <kbd>J</kbd> <kbd>T</kbd></dt><dd>Map, missions, talk to Zoya</dd></div></dl>
+  <dl class="keys"><div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Forward, turn left, back, turn right. Arrow keys work too</dd></div><div><dt><kbd>Shift</kbd></dt><dd>Hold to run, or tap Run on screen</dd></div><div><dt>Drag, <kbd>Q</kbd> <kbd>R</kbd></dt><dd>Look around without turning</dd></div><div><dt>Scroll</dt><dd>Move the camera closer or further</dd></div><div><dt><kbd>E</kbd></dt><dd>Use what is in front of you</dd></div><div><dt><kbd>M</kbd> <kbd>J</kbd> <kbd>T</kbd></dt><dd>Map, missions, talk to Zoya</dd></div></dl>
   <dl class="thumbs"><div><dt>Left thumb</dt><dd>Walk</dd></div><div><dt>Right side</dt><dd>Drag to look around</dd></div><div><dt>Run</dt><dd>Tap to switch running on or off</dd></div><div><dt>Use</dt><dd>Use what is in front of you</dd></div></dl>
   <button type="button">Start walking</button>
 </section>

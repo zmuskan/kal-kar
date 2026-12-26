@@ -4,7 +4,7 @@ const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
 export class Input {
   constructor(view, { stick, runButton, useButton, keys }) {
     this.caps = new Map([...keys.querySelectorAll('[data-key]')].map(b => [b.dataset.key, b]));
-    this.down = new Set(); this.x = this.y = 0; this.run = false; this.used = false; this.turn = [0, 0]; this.wheel = 1; this.pad = { x: 0, y: 0 }; this.touch = false; this.on = true; this.runButton = runButton;
+    this.down = new Set(); this.x = this.y = 0; this.run = false; this.used = false; this.turn = [0, 0]; this.wheel = 1; this.pad = { x: 0, y: 0 }; this.touch = false; this.on = true; this.steer = 0; this.runButton = runButton;
     const typing = e => e.target.closest?.('input,textarea,select,[contenteditable],dialog');
     addEventListener('keydown', e => { if (typing(e) || !this.on) return; if (KEYS[e.code]) { this.down.add(e.code); e.preventDefault(); } if (e.code.startsWith('Shift')) this.down.add('Shift'); if (e.code === 'KeyQ' || e.code === 'KeyR') { if (e.ctrlKey || e.metaKey) return; this.down.add(e.code); } if (e.code === 'KeyE' && !e.repeat) this.used = true; });
     addEventListener('keyup', e => this.down.delete(e.code.startsWith('Shift') ? 'Shift' : e.code)); addEventListener('blur', () => this.release()); document.addEventListener('visibilitychange', () => this.release());
@@ -25,14 +25,16 @@ export class Input {
     stick.addEventListener('pointerdown', e => { id = e.pointerId; stick.setPointerCapture(id); move(e); e.preventDefault(); }); stick.addEventListener('pointermove', e => e.pointerId === id && move(e)); this.dropStick = () => { id = null; this.pad = { x: 0, y: 0 }; knob.style.transform = ''; }; for (const n of ['pointerup', 'pointercancel']) stick.addEventListener(n, this.dropStick);
     runButton.addEventListener('click', () => { this.run = !this.run;  }); useButton.addEventListener('click', () => { this.used = true; });
   }
-  release() { this.down.clear(); this.dropStick(); }
+  release() { this.down.clear(); this.steer = 0; this.dropStick(); }
   read(dt = 0) {
-    let x = this.pad.x, y = this.pad.y; for (const c of this.down) if (KEYS[c]) { x += KEYS[c][0]; y += KEYS[c][1]; }
+    let x = this.pad.x, y = this.pad.y, keyX = 0; for (const c of this.down) if (KEYS[c]) { keyX += KEYS[c][0]; y += KEYS[c][1]; }
+    // Left and right turn you, so forward is always the way you are looking. With the mouse held (double-click), they step sideways.
+    const held = typeof document !== 'undefined' && document.pointerLockElement; if (held) { x += keyX; keyX = 0; } this.steer += (Math.sign(keyX) - this.steer) * (1 - Math.exp(-dt * 10)); if (Math.abs(this.steer) < .01) this.steer = 0; this.turn[0] += this.steer * dt * 1.8;
     const g = navigator.getGamepads?.().find?.(Boolean), dead = v => Math.abs(v) < .16 ? 0 : v; let run = this.down.has('Shift') || this.run;
     if (g) { x += dead(g.axes[0] || 0); y -= dead(g.axes[1] || 0); this.turn[0] += dead(g.axes[2] || 0) * .035; this.turn[1] += dead(g.axes[3] || 0) * .025; run ||= g.buttons[7]?.pressed || g.buttons[10]?.pressed; const a = g.buttons[0]?.pressed; if (a && !this.held) this.used = true; this.held = a; }
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
     this.turn[0] += ((this.down.has('KeyR') ? 1 : 0) - (this.down.has('KeyQ') ? 1 : 0)) * dt * 2;
     const lit = { KeyW: ['KeyW', 'ArrowUp'], KeyA: ['KeyA', 'ArrowLeft'], KeyS: ['KeyS', 'ArrowDown'], KeyD: ['KeyD', 'ArrowRight'], KeyQ: ['KeyQ'], KeyR: ['KeyR'] }; for (const [code, b] of this.caps) if (lit[code]) b.classList.toggle('on', lit[code].some(c => this.down.has(c))); this.caps.get('Shift').classList.toggle('on', run); this.caps.get('Shift').setAttribute('aria-pressed', this.run); this.runButton.setAttribute('aria-pressed', this.run);
-    const out = { x, y, run, turn: this.turn, wheel: this.wheel, used: this.used }; this.turn = [0, 0]; this.wheel = 1; this.used = false; return this.on ? out : { ...out, x: 0, y: 0, used: false };
+    const out = { x, y, run, steer: this.steer, turn: this.turn, wheel: this.wheel, used: this.used }; this.turn = [0, 0]; this.wheel = 1; this.used = false; return this.on ? out : { ...out, x: 0, y: 0, used: false, steer: 0 };
   }
 }
