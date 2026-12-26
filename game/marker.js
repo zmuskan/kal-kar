@@ -1,0 +1,12 @@
+// Where the next move is: a quiet light at the door, and again at the desk or mat inside.
+import * as THREE from 'three';
+export const DOOR = { flat: 'home', gym: 'gym', cowork: 'work', class: 'learn', park: 'park' }, INSIDE = { flat: 'desk', gym: 'workout', cowork: 'work-cowork', class: 'work-class', park: 'park-pond' };
+export class Marker {
+  constructor(scene, city, places, roomAt, ground) {
+    Object.assign(this, { city, places, roomAt, ground }); const g = this.group = new THREE.Group(), c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), q = x.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(255,205,130,.5)'); x.fillStyle = q; x.fillRect(0, 0, 4, 64);
+    this.beam = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, 1, 28, 1, true).translate(0, .5, 0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })); this.gem = new THREE.Mesh(new THREE.OctahedronGeometry(.13).scale(.8, 1.35, .8), new THREE.MeshStandardMaterial({ color: '#e0a354', emissive: '#c8792f', emissiveIntensity: .9, roughness: .4, flatShading: true })); this.ring = new THREE.Mesh(new THREE.RingGeometry(.38, .44, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f3dfae', transparent: true, opacity: .8, depthWrite: false, fog: false })); g.add(this.beam, this.gem, this.ring); g.visible = false; scene.add(g);
+  }
+  // Outside, inside the right room, or at the door of the wrong one.
+  at(place, p) { const room = this.roomAt(p.x, p.z), spot = id => this.city.spots.find(s => s.id === id); if (!room) return place === 'park' ? spot(INSIDE.park) : this.places.find(x => x.id === DOOR[place]); return room === place ? spot(INSIDE[place]) : spot(room === 'flat' ? 'leave' : `out-${room}`); }
+  update(t, place, p, calm) { const s = place && this.at(place, p); this.group.visible = !!s; if (!s) return; const low = p.x > 300; this.group.position.set(s.x, this.ground(s.x, s.z) + .02, s.z); const near = Math.hypot(s.x - p.x, s.z - p.z); this.beam.material.opacity = Math.min(1, Math.max(0, (near - .8) / 1.6)) * (low ? .45 : 1); this.beam.scale.y = low ? 1.7 : 3.4; this.gem.position.y = (low ? 1.95 : 2.75) + (calm ? 0 : Math.sin(t * 1.8) * .06); this.gem.rotation.y = calm ? 0 : t * .9; }
+}

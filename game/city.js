@@ -16,7 +16,7 @@ export const DISTRICTS = {
   hub: { name: 'The Square', hint: 'Every street starts here' }, home: { name: 'Nilgiri Lane', hint: 'Home' }, work: { name: 'Studio Row', hint: 'Career' }, learn: { name: 'Library Street', hint: 'Learning' }, play: { name: 'Neem Park', hint: 'Recreation' }, flat: { name: 'Your flat', hint: 'Nilgiri Residency' },
   ...Object.fromEntries(Object.entries(ROOMS).map(([id, r]) => [id, { name: r.name, hint: r.hint }])),
 };
-export const START = { x: -5.4, z: 63, turn: Math.PI };
+export const START = { x: -5.6, z: 59.6, turn: Math.PI };
 const TURN = { home: 0, play: Math.PI / 2, work: Math.PI, learn: -Math.PI / 2 };
 
 export const districtAt = (x, z) => x > 300 ? roomAt(x, z) || 'flat' : Math.max(Math.abs(x), Math.abs(z)) < EDGE ? 'hub' : Math.abs(x) > Math.abs(z) ? (x > 0 ? 'play' : 'learn') : z > 0 ? 'home' : 'work';
@@ -113,7 +113,7 @@ const PLAN = {
     // Low wall, railing and gate
     for (const [x0, z0, x1, z1] of [[-30, 45, -9, 45], [9, 45, 30, 45], [-30, 45, -30, E], [30, 45, 30, E], [-30, E, 30, E]]) { const X = (x0 + x1) / 2, Z = (z0 + z1) / 2, W = Math.abs(x1 - x0) || .3, D = Math.abs(z1 - z0) || .3; k.box('stone', X, -.1, Z, W, .55, D, '#968c7c', { skip: 'u' }); k.box('metal', X, 1.42, Z, Math.max(W, .05) === .3 ? .04 : W, .04, D === .3 ? .04 : D, '#2d2f32'); const n = Math.round(Math.max(W, D) / .34); for (let i = 0; i <= n; i++) k.box('metal', x0 + (x1 - x0) * i / n, .45, z0 + (z1 - z0) * i / n, .025, 1.1, .025, '#2d2f32', { skip: 'tu' }); k.solid(X, Z, W, D, 2.2); }
     P.hedge(k, -28.8, 47, -28.8, 96, 1.3, 3); P.hedge(k, 28.8, 47, 28.8, 96, 1.3, 4); P.hedge(k, -28, 96.8, 28, 96.8, 1.3, 5); for (const s of [-1, 1]) { k.box('stone', s * 4.4, 0, 46.4, .8, 3.3, .8, '#a0937e', { low: .8 }); k.box('stone', s * 4.4, 3.3, 46.4, 1, .16, 1, '#857a68'); k.solid(s * 4.4, 46.4, .8, .8, 4); wallLamp(k, s * 4.4 - s * .0, 2.4, 45.98 - .3); } k.within(0, 0, 46.4, Math.PI, () => { k.tube('metal', [[-4.2, 3.3, 0], [-2.4, 4.2, 0], [0, 4.55, 0], [2.4, 4.2, 0], [4.2, 3.3, 0]], .05, '#2d2f32', 6, 24); k.box('trim', 0, 3.5, 0, 3.9, .98, .08, '#3b4634'); k.quad('sign', [-1.9, 3.53, .045], [1.9, 3.53, .045], [1.9, 4.45, .045], [-1.9, 4.45, .045], '#fff', { uv: signUV('NEEM PARK') }); });
-    const p = k.world(0, 0, 60); spots.push({ id: 'park-pond', district: 'play', x: p.x, z: p.z, r: 2.6, label: 'Neem Park' });
+    const p = k.world(0, 0, 60); spots.push({ id: 'park-pond', district: 'play', x: p.x, z: p.z, r: 2.6, label: 'Take a break here', act: true });
   },
 };
 

@@ -27,6 +27,6 @@ export class Companion {
     const ox = this.p.x - player.p.x, oz = this.p.z - player.p.z, o = Math.hypot(ox, oz); if (o < .55 && o > .001) slide(this.p, ox / o * (.55 - o) * Math.min(1, dt * 10), oz / o * (.55 - o) * Math.min(1, dt * 10), .28, this.map.solids, this.p.y);
     this.moved = Math.min(this.speed, Math.hypot(this.p.x - x, this.p.z - z) / Math.max(dt, .001)); this.p.y += (this.map.ground(this.p.x, this.p.z) - this.p.y) * Math.min(1, dt * 12);
     const g = this.body.group; g.rotation.y = this.turn; g.visible = !camera || Math.hypot(camera.x - this.p.x, camera.y - this.p.y - 1.35, camera.z - this.p.z) > .8;
-    const at = turnTo(this.turn, this.facing ?? Math.atan2(player.p.x - this.p.x, player.p.z - this.p.z)); this.body.update(dt, t, { speed: this.moved, turning: this.spin, talking: this.talking, loud: this.loud, interact: null, lookAt: [moving && Math.sin(t * .4) < .4 && !this.talking ? 0 : at, -.06] });
+    const at = turnTo(this.turn, this.facing ?? Math.atan2(player.p.x - this.p.x, player.p.z - this.p.z)); this.body.update(dt, t, { speed: this.moved, turning: this.spin, talking: this.talking, loud: this.loud, interact: null, pose: this.pose || null, lookAt: [moving && Math.sin(t * .4) < .4 && !this.talking ? 0 : at, -.06] });
   }
 }

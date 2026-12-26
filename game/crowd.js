@@ -44,19 +44,23 @@ export class Crowd {
   // Bodies are made one at a time, nearest first, so that nothing stutters.
   #make(you) { let best = null, d = 42; for (const q of this.list) if (!q.body) { const e = Math.hypot(q.p.x - you.x, q.p.z - you.z); if (e < d) { d = e; best = q; } } if (!best) return; const c = best.body = new Character(best.look, { detail: .3 }); c.group.visible = false; c.ready.then(() => { this.scene.add(c.group); best.ok = true; }); for (const m of c.meshes) if (m.material.side === 1 || !m.castShadow) best.line = [...(best.line || []), m]; }
   near(p, r = 1.7) { let best = null; for (const q of this.list) { if (!q.ok) continue; const d = Math.hypot(q.p.x - p.x, q.p.z - p.z); if (d < r) { r = d; best = q; } } return best; }
+  // Zoya sets off for a place of her own accord.
+  send(to) { const q = this.zoya; q.path = this.ways.find(q.p, to); q.step = 1; q.end = { x: to.x, z: to.z, turn: to.turn || 0 }; q.met = 2; q.wait = 1; }
   // A passing word. Everyone goes through all their lines before repeating one.
   speak(q, you) { const s = q.says[q.said++ % q.says.length]; q.hush = 3.5; if (!q.mine && !(q.pose)) q.look = you; return s; }
   update(dt, t, you, camera) {
     if ((this.next = (this.next ?? .5) - dt) <= 0) { this.next = you.x > 300 ? .03 : .12; this.#make(you); }
     for (const q of this.list) {
-      if (q.off) continue; q.t += dt; q.hush = Math.max(0, (q.hush || 0) - dt); if (q.type && (q.ends -= dt) < 0) q.ends = q.mins * 60;
+      if (q.off) continue; q.t += dt; q.cheer = Math.max(0, (q.cheer || 0) - dt); q.hush = Math.max(0, (q.hush || 0) - dt); if (q.type && (q.ends -= dt) < 0) q.ends = q.mins * 60;
       const d = Math.hypot(q.p.x - you.x, q.p.z - you.z), seen = d < 60; if (q.walk && you.x < 300) this.#walk(q, dt, you); if (!q.ok) continue; const g = q.body.group; g.visible = seen && (!camera || Math.hypot(q.p.x - camera.x, q.p.z - camera.z) > 1.25); if (!g.visible) continue;
       if (!q.walk && !q.mine && !q.pose) { const face = q.hush > 0 ? Math.atan2(you.x - q.p.x, you.z - q.p.z) : q.home; q.spin = turnTo(q.turn, face) * Math.min(1, dt * 5); q.turn += q.spin; q.spin /= Math.max(dt, .001); }
       g.position.set(q.p.x, q.p.y, q.p.z); g.rotation.y = q.turn; for (const m of q.line || []) m.visible = d < 9; const shade = d < (this.high ? 18 : 7); if (shade !== q.shade) { q.shade = shade; for (const m of q.body.meshes) if (!q.line?.includes(m)) m.castShadow = shade; } q.skip = ((q.skip || 0) + 1) % (d > 30 ? 4 : d > 16 ? 2 : 1); q.left = (q.left || 0) + dt; if (q.skip) continue;
-      const at = turnTo(q.turn, Math.atan2(you.x - q.p.x, you.z - q.p.z)), care = q.hush > 0 || (d < 3.5 && Math.sin(q.t * .5) > .3); q.body.update(Math.min(.1, q.left), q.t, { speed: q.speed, turning: q.spin, talking: q.hush > 0 || (q.talk && Math.sin(q.t * .7 + q.talk * 3) > .25), pose: this.calm && q.pose !== 'type' && q.pose !== 'sit' ? null : q.pose || null, seat: q.mine?.y, lookAt: [care && Math.abs(at) < 1.6 ? at : 0, 0] }); q.left = 0;
+      const at = turnTo(q.turn, Math.atan2(you.x - q.p.x, you.z - q.p.z)), care = q.hush > 0 || (d < 3.5 && Math.sin(q.t * .5) > .3); q.body.update(Math.min(.1, q.left), q.t, { speed: q.speed, turning: q.spin, talking: (q.hush > 0 && !q.zoya) || q.speaking > q.t || (q.talk && Math.sin(q.t * .7 + q.talk * 3) > .25), pose: q.cheer > 0 ? 'cheer' : this.calm && q.pose !== 'type' && q.pose !== 'sit' ? null : q.pose || null, seat: q.mine?.y, lookAt: [care && Math.abs(at) < 1.6 ? at : 0, 0] }); q.left = 0;
     }
   }
   #walk(q, dt, you) {
+    // Zoya notices you coming, stops, and turns to you. She waits a little, then gets on with her evening.
+    if (q.zoya) { const d = Math.hypot(you.x - q.p.x, you.z - q.p.z); if (d > 7) q.met = 0; else if (d < 3.4 && q.met !== 2) { if (!q.met) { q.met = 1; q.stay = 9; this.noticed?.(q); } if ((q.stay -= dt) < 0) q.met = 2; else { q.hush = Math.max(q.hush, .1); } } }
     const stop = r => Math.hypot(you.x - q.p.x, you.z - q.p.z) < r && Math.abs(turnTo(q.turn, Math.atan2(you.x - q.p.x, you.z - q.p.z))) < .9; let want = 0;
     if (q.hush > 0) { const f = turnTo(q.turn, Math.atan2(you.x - q.p.x, you.z - q.p.z)); q.turn += f * Math.min(1, dt * 5); }
     else if (q.path) { const n = q.path[q.step]; if (Math.hypot(n.x - q.p.x, n.z - q.p.z) < .5) { if (++q.step >= q.path.length) { q.path = null; q.wait = 3 + this.rnd() * 9; } } else { want = stop(1.1) ? 0 : q.walk; const f = turnTo(q.turn, Math.atan2(n.x - q.p.x, n.z - q.p.z)); q.spin = f * 4; q.turn += f * Math.min(1, dt * 4); if (Math.abs(f) > 1) want *= .3; } }
