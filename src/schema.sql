@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS dreams (
   user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
   text text NOT NULL,
   short text NOT NULL,
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'achieved')),
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'achieved', 'dropped')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS goals (
   title text NOT NULL,
   why text NOT NULL DEFAULT '',
   district text NOT NULL CHECK (district IN ('home', 'work', 'learn', 'play')),
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'achieved')),
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'achieved', 'dropped')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS missions (

@@ -14,18 +14,22 @@ export function gameStore(db, store) {
   return {
     settings: async user => ({ look: null, lang: 'en', tone: 'dry', ...await one('SELECT look, lang, tone FROM worlds WHERE user_id = $1', user) }),
     set: (user, { look, lang, tone }) => all(`INSERT INTO worlds AS w (user_id, look, lang, tone) VALUES ($1, $2::jsonb, coalesce($3, 'en'), coalesce($4, 'dry')) ON CONFLICT (user_id) DO UPDATE SET look = coalesce($2::jsonb, w.look), lang = coalesce($3, w.lang), tone = coalesce($4, w.tone)`, user, look ? JSON.stringify(look) : null, lang ?? null, tone ?? null),
-    goals: user => all('SELECT id, title, why, district, status FROM goals WHERE user_id = $1 ORDER BY created_at, id', user),
-    missions: user => all(`SELECT ${MISSION} FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status <> 'abandoned' ORDER BY m.created_at, m.id`, user),
+    goals: user => all(`SELECT id, title, why, district, status FROM goals WHERE user_id = $1 AND status <> 'dropped' ORDER BY created_at, id`, user),
+    missions: user => all(`SELECT ${MISSION} FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status <> 'abandoned' AND g.status <> 'dropped' ORDER BY m.created_at, m.id`, user),
     mission: (user, id) => one(`SELECT ${MISSION} FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.id = $2`, user, id),
     unlocks: async user => (await all('SELECT item FROM unlocks WHERE user_id = $1 ORDER BY event_id', user)).map(r => r.item),
     progress: async user => Object.fromEntries((await all(`SELECT g.district, count(*)::int AS n FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status = 'completed' GROUP BY 1`, user)).map(r => [r.district, r.n])),
     addGoal: async (user, g) => {
       const { id } = await one('INSERT INTO goals (user_id, title, why, district) VALUES ($1, $2, $3, $4) RETURNING id', user, g.title, g.why, g.district);
-      for (const m of g.missions) await all('INSERT INTO missions (user_id, goal_id, title, first_step, done_when, type, minutes, difficulty) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', user, id, m.title, m.first_step, m.done_when, m.type, m.minutes, m.difficulty);
+      for (const [i, m] of g.missions.entries()) await all(`INSERT INTO missions (user_id, goal_id, title, first_step, done_when, type, minutes, difficulty, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,now() + $9 * interval '1 millisecond')`, user, id, m.title, m.first_step, m.done_when, m.type, m.minutes, m.difficulty, i);
       return id;
     },
     editGoal: (user, id, { title, status }) => one('UPDATE goals SET title = coalesce($3, title), status = coalesce($4, status) WHERE user_id = $1 AND id = $2 RETURNING id', user, id, title || null, status ?? null),
-    dropGoal: (user, id) => one('DELETE FROM goals WHERE user_id = $1 AND id = $2 RETURNING id', user, id),
+    // What was finished stays in the history, and so does what it changed in the city.
+    async dropGoal(user, id) {
+      const g = await one("UPDATE goals SET status = 'dropped' WHERE user_id = $1 AND id = $2 RETURNING id", user, id);
+      await all("UPDATE missions SET status = 'abandoned', started_at = NULL WHERE user_id = $1 AND goal_id = $2 AND status <> 'completed'", user, id); return g;
+    },
     // The change and its record are one statement, and only happen if the mission is still where we think it is.
     move: (user, id, to, progress, day) => one(`WITH old AS (SELECT id, status, started_at FROM missions WHERE user_id = $1 AND id = $2 AND status = ANY($5::text[]) FOR UPDATE),
         m AS (UPDATE missions x SET status = $3, started_at = CASE WHEN $3 = 'active' THEN now() END,

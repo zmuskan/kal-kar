@@ -1,6 +1,6 @@
 // The few screens that sit on top of the city: the wardrobe and the map.
 import { SKINS, HAIR_COLOURS, HAIR, TOPS, BOTTOMS, SHOES, EXTRAS, CLOTH, BODIES, cleanLook } from './looks.js';
-const el = (tag, o = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(o)) k in e && k !== 'role' ? e[k] = v : e.setAttribute(k, v); e.append(...kids); return e; };
+export const el = (tag, o = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(o)) k in e && k !== 'role' ? e[k] = v : e.setAttribute(k, v); e.append(...kids); return e; };
 const NAMES = { a: 'Slim', b: 'Broad', tee: 'T-shirt', chinos: 'Trousers' }, say = v => NAMES[v] || v[0].toUpperCase() + v.slice(1);
 const ROWS = [['Build', 'body', BODIES], ['Skin', 'skin', SKINS], ['Hair', 'hair', HAIR], ['Hair colour', 'hairColour', HAIR_COLOURS], ['Top', 'top', TOPS], ['Top colour', 'topColour', CLOTH], ['Bottoms', 'bottom', BOTTOMS], ['Bottoms colour', 'bottomColour', CLOTH], ['Shoes', 'shoes', SHOES], ['Shoe colour', 'shoeColour', CLOTH], ['Extras', 'extras', EXTRAS]];
 
