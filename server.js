@@ -1,6 +1,8 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { promisify } from 'node:util';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, makeStore, today, NEW_USER } from './src/store.js';
@@ -325,17 +327,28 @@ const HEADERS = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'microphone=(self), camera=(), geolocation=()',
 };
+const gzip = promisify(zlib.gzip), zipped = new Map();
 async function handle(req, res) {
   for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v);
   const url = new URL(req.url, 'http://x');
   if (url.pathname.startsWith('/api/')) return api(req, res, url);
   let name;
   try { name = path.normalize(decodeURIComponent(url.pathname)); } catch { throw new Fail(400, 'bad_path'); }
-  const file = path.join(PUBLIC, name === '/' ? 'index.html' : name);
+  if (name === '/game') { res.writeHead(308, { Location: '/game/' }); return res.end(); }
+  const file = path.join(PUBLIC, name.endsWith('/') ? `${name}index.html` : name);
   if (!file.startsWith(PUBLIC + path.sep)) throw new Fail(404, 'not_found');
   let data;
   try { data = await readFile(file); } catch { throw new Fail(404, 'not_found'); }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': /^\/(fonts|aunty)/.test(name) ? 'max-age=604800' : 'no-cache' });
+  const type = TYPES[path.extname(file)] || 'application/octet-stream', tag = `"${createHash('sha1').update(data).digest('base64url')}"`;
+  res.setHeader('ETag', tag); res.setHeader('Vary', 'Accept-Encoding');
+  res.setHeader('Cache-Control', /^\/(fonts|aunty)/.test(name) ? 'max-age=604800' : 'no-cache');
+  if (req.headers['if-none-match'] === tag) { res.writeHead(304); return res.end(); }
+  // Text travels compressed. Each version of a file is compressed once.
+  if (/^text|json|svg/.test(type) && data.length > 1400 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    if (zipped.get(file)?.tag !== tag) zipped.set(file, { tag, data: await gzip(data) });
+    data = zipped.get(file).data; res.setHeader('Content-Encoding', 'gzip');
+  }
+  res.writeHead(200, { 'Content-Type': type });
   res.end(data);
 }
 

@@ -548,3 +548,10 @@ test('saved lines: every one keeps the rules, drafts stay hidden, and Dakhni is 
     assert.ok(at(3, 'dakhni').every(l => !l.draft), 'drafts are never used');
   }
 });
+
+test('the 3D game page is served, compressed, and not sent twice', async () => {
+  const slash = await fetch(`${base}/game`, { redirect: 'manual' }); assert.equal(slash.headers.get('location'), '/game/');
+  const r = await fetch(`${base}/game/`); assert.equal(r.status, 200); assert.equal(r.headers.get('content-encoding'), 'gzip'); assert.match(await r.text(), /<canvas id="view"/);
+  const again = await fetch(`${base}/game/`, { headers: { 'if-none-match': r.headers.get('etag') } }); assert.equal(again.status, 304);
+  assert.equal((await fetch(`${base}/game/..%2f..%2fserver.js`)).status, 404);
+});
