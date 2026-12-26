@@ -27,8 +27,13 @@ html = html.replace('<html lang="en">', '<html lang="en" data-aunty="aunty/">')
   .replace('<title>Kal Kar scene prototype</title>', '<title>Kal Kar scene prototype</title>\n<meta name="claude:search" content="An interactive scene from an Indian television serial. You give an aunty on her sofa an excuse, she opens a paper case file on you, and she answers differently when you repeat it. Full-screen living room photo, burgundy tablecloth, film-style subtitles, sound effects.">')
   .replace('<script type="module" src="app.js"></script>', '<aside id="review" aria-label="About this review copy"><span>Review copy. Memory lasts until you reload.</span><button type="button" id="jump">Jump to the repeat excuse</button><button type="button" id="again">Start over</button></aside>\n<script type="module" src="scene.js"></script>');
 await writeFile(path.join(out, 'index.html'), html);
-await writeFile(path.join(out, 'next.css'), (await read('public/next/next.css')).replaceAll('../fonts/', 'fonts/') + await readFile(here('review.css'), 'utf8'));
+// The mask and fonts go inside the stylesheet, so that they load in the review page's sandbox.
+let css = await read('public/next/next.css') + await readFile(here('review.css'), 'utf8');
+for (const [, url] of [...css.matchAll(/url\(((?:art|\.\.\/fonts)\/[^)]+)\)/g)]) {
+  const type = url.endsWith('.webp') ? 'image/webp' : 'font/woff2';
+  css = css.replaceAll(`url(${url})`, `url(data:${type};base64,${(await readFile(path.join(ROOT, 'public/next', url))).toString('base64')})`);
+}
+await writeFile(path.join(out, 'next.css'), css);
 await cp(path.join(ROOT, 'public/next/art'), path.join(out, 'art'), { recursive: true });
 await cp(path.join(ROOT, 'public/aunty'), path.join(out, 'aunty'), { recursive: true, filter: f => !f.endsWith('entrance.webp') });
-await cp(path.join(ROOT, 'public/fonts'), path.join(out, 'fonts'), { recursive: true });
 await cp(clips, path.join(out, 'clips'), { recursive: true });
