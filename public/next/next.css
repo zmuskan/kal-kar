@@ -1,0 +1,131 @@
+@font-face{font-family:"Yatra One";src:url(../fonts/yatra.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Mukta;src:url(../fonts/mukta-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Mukta;src:url(../fonts/mukta-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--burgundy:#3c0a22;--wine:#5d0b32;--rani:#a3154f;--mustard:#ffc53d;--emerald:#0f4636;--cream:#fdf1d8;--kraft:#dcb673;--ink:#33111f}
+body{--cloth:var(--wine);--fg:#fff;--soft:#ffdbe8;--line:#c04a7f;--go:var(--mustard);--gofg:var(--ink);--trim:var(--rani)}
+[data-cloth=calm]{--cloth:var(--emerald);--soft:#d3ebdf;--line:#5b9a84;--trim:#0a3327}
+[data-cloth=win]{--cloth:var(--rani);--line:#e58bab;--trim:var(--wine)}
+[data-cloth=clock]{--cloth:#f3b52f;--fg:var(--ink);--soft:#4c1a2c;--line:#8a5200;--go:#7d1040;--gofg:#fff;--trim:var(--rani)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--burgundy);color:var(--fg);font:400 17px/1.45 Mukta,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+h1{font:400 30px/1.08 "Yatra One",Georgia,serif;margin:0;text-wrap:balance}h1:focus{outline:none}
+p,ol{margin:0;padding:0;list-style:none}
+button,textarea,a.go{font:600 17px/1.2 Mukta,system-ui,sans-serif}
+button,a.go{min-height:46px;padding:9px 16px;border:2px solid var(--line);border-radius:3px;background:none;color:inherit;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--fg) 13%,transparent)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+.busy main button{cursor:progress}
+.go,a.go{background:var(--go);border-color:var(--go);color:var(--gofg);font-size:20px;min-height:58px;box-shadow:0 5px 0 color-mix(in srgb,var(--go) 60%,#000);transition:transform .1s,box-shadow .1s;text-decoration:none;display:grid;place-items:center}
+button.go:hover{background:color-mix(in srgb,var(--go) 86%,#fff)}button.go:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--go) 60%,#000)}
+.plain{border-color:var(--fg)}
+.quiet{border:0;padding:6px 0;min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}.quiet:hover{background:none;color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+
+/* the room: wall and Aunty are separate layers, so the camera has real depth */
+#room{position:fixed;inset:0;overflow:hidden;background:#8d8453}
+#plate,#depth{position:absolute;left:0;top:0;width:1671px;height:941px;transform-origin:0 0;will-change:transform}
+#plate img{position:absolute;inset:0;width:100%;height:100%}
+#soft{opacity:0;transition:opacity .7s}.blur #soft{opacity:1}
+#her{position:absolute;inset:0;transform-origin:880px 941px;-webkit-mask:url(art/her-mask.webp) 0 0/100% 100%;mask:url(art/her-mask.webp) 0 0/100% 100%;transition:opacity .8s}
+#her.gone{opacity:0}
+#her img{position:absolute;max-width:none;opacity:0;transition:opacity .22s}
+#her img.on{opacity:1}#her .base{z-index:0}#her .face{z-index:1}#her .mouth{z-index:2;transition-duration:.05s}#her .eyes{z-index:3;transition-duration:.12s}#her [src*=blink]{z-index:4;transition-duration:.045s}
+body:not([data-state=recalled]) #depth{animation:breathe 4.6s infinite alternate ease-in-out}
+@keyframes breathe{to{translate:0 -2.5px}}
+#room::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(44 8 24/.72),transparent 96px)}
+[data-state=recalled] #room::after{background:linear-gradient(rgb(44 8 24/.72),transparent 96px),radial-gradient(ellipse at 58% 42%,transparent 38%,rgb(40 5 20/.78))}
+
+header{position:fixed;inset:0 0 auto;z-index:6;display:flex;align-items:center;gap:4px;padding:6px max(14px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));color:#fff}
+header b{font:400 28px/1 "Yatra One",Georgia,serif;color:var(--mustard);margin-right:auto;white-space:nowrap}
+header button{border:0;padding:6px 9px;font-size:15px;white-space:nowrap;text-shadow:0 1px 3px #2a0716}
+header button[aria-pressed=false]:not(#pause){color:#f3c6d6}
+
+main{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
+main>*{pointer-events:auto}
+/* her words: a television subtitle, big enough to be the point of the picture */
+#words{position:relative;z-index:2;padding:80px 18px 16px;pointer-events:none;color:#fff;text-align:center}
+#words::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent,rgb(36 6 20/.62) 46%,rgb(36 6 20/.93))}
+#words:not(:has(#line:not(:empty))){visibility:hidden}
+#line{font-weight:600;font-size:21px;line-height:1.32;text-wrap:balance;max-width:34em;margin:auto}
+#line.long{font-size:18px;text-wrap:pretty}
+#extras{align-items:center;display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;pointer-events:auto}#extras:empty{display:none}
+#extras .quiet{--soft:#ffdbe8;--fg:#fff;font-size:15px}#extras span{padding:10px 0;color:#ffdbe8;font-size:15px}
+#hear{min-height:44px;margin:8px 0 2px;padding:0 14px;border-color:var(--mustard);font-size:16px}
+#hear::before{content:"";display:inline-block;margin-right:9px;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:var(--mustard)}
+#hear[data-on]::before{width:11px;height:11px;border:0;background:var(--mustard)}
+
+/* the case file: kraft folder, a ruled sheet, red thread, rubber stamps */
+#file{position:relative;z-index:3;margin:0 0 -8px;padding:12px 14px 16px;background:var(--kraft);color:var(--ink);box-shadow:0 14px 26px rgb(30 4 14/.5),inset 0 0 0 1px #b98d47}
+.tab{position:absolute;left:0;top:-25px;height:26px;padding:0 26px 0 14px;font:600 15px/27px Mukta;background:var(--kraft);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 100%,0 100%)}
+.sheet{padding:12px 14px 10px;background:repeating-linear-gradient(transparent 0 31px,#eed9ac 31px 32px),#fff8e8;box-shadow:0 2px 5px rgb(60 25 0/.35);transform:rotate(-.6deg);position:relative}
+.sheet header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.sheet h1{font-size:25px;color:#8a1048}
+.tally{height:30px;flex:none;overflow:visible}.tally path{stroke:#8a1048;stroke-width:4;stroke-linecap:round;fill:none}
+.sheet ol{margin:8px 0 6px;position:relative}
+.sheet ol::before{content:"";position:absolute;left:5px;top:16px;bottom:22px;border-left:2.5px solid #d3203f}
+.sheet li{position:relative;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding:6px 0 6px 26px}
+.sheet li::before{content:"";position:absolute;left:0;top:13px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fa3,#c3253f 55%);box-shadow:1px 2px 2px rgb(60 10 0/.45)}
+.sheet small{grid-column:1;font-size:14px;line-height:1.2;color:#6b3a4c}.sheet q{grid-column:1;font-weight:600;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.stamp{grid-area:1/2/3/3;font:400 18px/1 "Yatra One",Georgia,serif;padding:8px 10px 6px;border:3px double;transform:rotate(-5deg);max-width:118px;text-align:center;mix-blend-mode:multiply}
+.stamp.bad{color:#b01550}.stamp.good{color:#15614a}.stamp.open{border:2px dashed #a88457;color:#76552b;transform:none;font:600 15px/1.1 Mukta}
+.stamp.fresh{animation:thump .3s .12s backwards cubic-bezier(.3,1.5,.5,1)}@keyframes thump{from{transform:rotate(-14deg) scale(2.8);opacity:0}}
+.why{font-size:16px;line-height:1.3}.why b{color:#8a1048}
+#chit{position:absolute;z-index:5;left:20px;bottom:calc(var(--edge,200px) + 96px);max-width:min(330px,76vw);padding:12px 18px;background:#fff8e8;color:var(--ink);font-weight:600;font-size:20px;line-height:1.25;transform:rotate(-2deg);transform-origin:0 0;box-shadow:0 8px 18px rgb(30 4 14/.45);overflow-wrap:anywhere;clip-path:polygon(0 0,100% 0,100% 100%,94% 96%,87% 100%,80% 96%,72% 100%,64% 96%,56% 100%,48% 96%,40% 100%,32% 96%,24% 100%,16% 96%,8% 100%,0 96%)}
+
+/* the table: a cloth with the border of a sari, and your move on it */
+#cloth{position:relative;z-index:4;background:var(--cloth);transition:background-color .5s;max-height:66svh;overflow-y:auto;overscroll-behavior:contain}
+#cloth::before{content:"";display:block;position:sticky;top:0;height:16px;z-index:1;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='16'%3E%3Cpath d='M0 14L6 3l6 11 6-11 6 11 6-11 6 11 6-11 6 11 6-11 6 11 6-11 6 11' fill='none' stroke='%23fdf1d8' stroke-width='1.600'/%3E%3Cpath d='M0 1h72' stroke='%23ffc53d' stroke-width='2'/%3E%3C/svg%3E"),var(--trim)}
+.in{max-width:1320px;margin:auto;padding:14px 18px max(14px,env(safe-area-inset-bottom));display:grid;gap:10px}
+.task{color:var(--soft);font-size:17px;line-height:1.35}
+.rule{font-size:16px;line-height:1.35;color:var(--soft)}.rule b{color:var(--mustard);font-weight:600}
+.split{display:grid;gap:12px}.split>div{display:grid;gap:9px;align-content:start}
+.move{display:grid;gap:12px}
+.second{display:flex;gap:12px;align-items:stretch}.second .plain{flex:1;padding-inline:8px}
+.sizes{display:flex}.sizes button{flex:0 0 auto;min-width:58px;margin-right:-2px;border-color:var(--fg);border-radius:0;padding-inline:6px;min-height:46px;white-space:nowrap}.sizes [aria-pressed=true]{background:var(--fg);color:var(--cloth)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:18px}.chips button{flex:none;font-size:16px;min-height:44px}
+form{display:grid;gap:8px}label{font-weight:600}
+textarea{width:100%;font-weight:400;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:3px;background:#fffdf7;color:var(--ink);resize:none;display:block}::placeholder{color:#7b5a67;opacity:1}
+#problem{color:#fff;background:#33111f;padding:8px 12px}#problem:empty{display:none}
+#time{font:400 64px/.9 "Yatra One",Georgia,serif;font-variant-numeric:tabular-nums}
+.score b{font:400 44px/1 "Yatra One";color:var(--mustard);margin-left:.2em}.score b:first-child{margin-left:0}
+#cloth a:not(.go){color:var(--mustard);font-weight:600;font-size:20px;display:inline-block;padding:4px 0}
+i{font-style:normal}u{display:none;text-decoration:inherit}
+.wait::after{content:"…"}
+
+@media(max-width:899px){
+  /* the slip of paper lies on the table; once the file is out, the table gives way to it */
+  body:is([data-state=weighing],[data-state=recalled]):not(.filed) #cloth{min-height:34svh}
+  #chit{bottom:calc(34svh - 150px)}
+  .row i,#extras i,header i,[data-state=answered] .why i{display:none}#extras u{display:inline}#extras{flex-wrap:nowrap}#line.long{font-size:17px}.chips.all{flex-wrap:wrap}
+  #words{padding:60px 16px 8px}.stamp{font-size:16px;padding:7px 8px 5px;max-width:none}.stamp.open{font-size:14px}.sheet q{font-size:17px}.row .quiet{font-size:16px}.in{gap:8px}
+  /* while you decide, the file keeps only what she is holding against you */
+  [data-state=answered] .sheet header,[data-state=answered] .now:not(:only-child){display:none}
+  [data-state=answered] .sheet ol::before,[data-state=answered] .tab{display:none}
+  .filed:not([data-state=answered]) #words{padding-bottom:32px}
+  #hear{white-space:nowrap;padding-inline:12px}#extras{gap:0 14px}
+}
+@media(max-width:899px) and (max-height:740px){
+  [data-state=answered] .sheet ol{display:none}[data-state=answered] .sheet{padding-block:8px}
+  #cloth{flex:none;max-height:none}#words{padding-top:40px}#line{font-size:18px}#line.long{font-size:16px}.in{padding-block:10px;gap:6px}.task,.rule{font-size:15px}
+}
+@media(min-width:900px){
+  h1{font-size:38px}header{padding:12px 32px}header b{font-size:36px}header button{font-size:16px;padding-inline:14px}
+  #words{position:absolute;right:0;bottom:var(--edge,180px);width:58%;padding:110px 48px 20px}
+  #words::before{left:-14%;-webkit-mask:linear-gradient(90deg,transparent,#000 34%);mask:linear-gradient(90deg,transparent,#000 34%)}
+  #line{font-size:30px;line-height:1.28}#line.long{font-size:25px}
+  #hear{margin-top:12px}
+  #file{position:absolute;left:4vw;bottom:calc(var(--edge,180px) - 14px);width:min(39vw,560px);margin:0;padding:16px 16px 30px;transform-origin:0 100%}
+  .tab{top:-31px;height:32px;font-size:17px;line-height:33px}
+  .sheet{padding:20px 24px 18px;transform:rotate(-1.2deg)}.sheet h1{font-size:36px}.sheet q{font-size:22px}.sheet li{padding-block:11px 9px;padding-left:32px}.sheet li::before{top:18px;width:15px;height:15px}.sheet ol::before{left:6.5px;top:24px;bottom:36px}.sheet small{font-size:15px}
+  .stamp{font-size:23px;max-width:170px}.stamp.open{font-size:17px}.why{font-size:18px}.tally{height:38px}
+  #chit{left:7vw;bottom:calc(var(--edge,180px) + 120px);font-size:26px;padding:20px 26px;max-width:36vw}
+  .in{padding:18px 48px 16px;gap:8px}
+  .split{grid-template-columns:1fr 1fr;gap:20px 56px;align-items:end}.split form{grid-template-columns:1fr auto;align-items:end}.split label{grid-column:1/-1}.split form .go{align-self:stretch}
+  .chips{flex-wrap:wrap;margin:0;padding:0}[data-state=listening] .split{grid-template-columns:1.35fr 1fr}
+  .second .sizes button{padding-inline:12px}
+}
+@media(min-width:900px) and (max-height:760px){.sheet li{padding-block:6px}.sheet h1{font-size:28px}.sheet q{font-size:19px}#line{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

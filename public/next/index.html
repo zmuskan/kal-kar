@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kal Kar scene prototype</title>
+<meta name="theme-color" content="#3c0a22">
+<link rel="stylesheet" href="next.css">
+</head>
+<body data-state="loading" data-cloth="talk">
+<header>
+  <b>Kal Kar</b>
+  <button type="button" id="pause" aria-pressed="false">Pause Aunty</button>
+  <button type="button" id="voice" aria-pressed="true">Voice on</button>
+  <button type="button" id="effects" aria-pressed="true">Effects on</button>
+</header>
+<main>
+  <div id="room" role="img" aria-label="Aunty on the sofa in her living room">
+    <div id="plate"><img src="art/room.webp" alt=""><img id="soft" src="art/room-soft.webp" alt=""></div>
+    <div id="depth"><div id="her"></div></div>
+  </div>
+  <section id="words" aria-label="What Aunty says"><p id="line" role="status"></p><div id="extras"></div></section>
+  <article id="file" aria-label="Case file" hidden></article>
+  <p id="chit" aria-hidden="true" hidden></p>
+  <section id="cloth" aria-label="Your move"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
