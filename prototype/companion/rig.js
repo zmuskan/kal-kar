@@ -5,7 +5,7 @@
 const INK = '#2b1620';
 
 // Drawn for the eye on the left of the picture; the other one is mirrored.
-const EYES = {
+export const EYES = {
   open: (c, id) => `
     <path d="M-18 1C-13-11 5-16 17-2C17 5 11 11 1 12C-9 12-15 8-18 1Z" fill="#fffaf4"/>
     <g clip-path="url(#${id}-eye)"><path d="M-20-14H20V-3C8-9-8-9-20 0Z" fill="#b99aa0" opacity=".55"/>
@@ -31,7 +31,7 @@ const line = (d, w = 2) => `<path d="${d}" fill="none" stroke="${INK}" stroke-wi
 const mouth = (d, tongue = '', teeth = '') => `<path d="${d}" fill="#7b1f2f" stroke="${INK}" stroke-width="1.900" stroke-linejoin="round"/>${tongue && `<path d="${tongue}" fill="#ea7d82"/>`}${teeth && `<path d="${teeth}" fill="#fffaf4"/>`}`;
 const lip = c => `<path d="M-6 7C-3 9 3 9 6 7" fill="none" stroke="${c.shade}" stroke-width="2" stroke-linecap="round"/>`;
 // Centred on 0,0 at the middle of the lips.
-const MOUTHS = {
+export const MOUTHS = {
   rest: c => line('M-11-0C-5 2 5 2 11-1') + lip(c),
   smirk: c => line('M-11 2C-3 4 7 2 14-5M14-5L17-7') + lip(c),
   smile: c => line('M-15-3C-8 5 8 5 15-3M-17-5L-14-3M17-5L14-3') + lip(c),

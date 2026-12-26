@@ -7,12 +7,16 @@
     "node": ">=22.9"
   },
   "scripts": {
+    "build": "esbuild game/main.js --bundle --format=esm --minify --target=es2022 --outfile=public/game/game.js --log-level=warning",
+    "prestart": "npm run build",
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test",
     "check:sarvam": "node --env-file-if-exists=.env scripts/check-sarvam.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "pg": "^8.23.1"
+    "esbuild": "^0.28.2",
+    "pg": "^8.23.1",
+    "three": "^0.188.0"
   }
 }
