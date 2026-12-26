@@ -42,7 +42,7 @@ export async function talk(ip, w, said, data) {
   // The message is judged on its own first, by a separate call that sees nothing else.
   const kind = said ? await sort({ ip }, said) : 'ordinary'; if (kind === 'care') return { mode: 'care' };
   if (PLAIN[kind]) return { mode: 'serious', say: PLAIN[kind][w.lang], mood: 'serious', ready: false };
-  const r = await ask(ip, w, data.just_happened ? 'Reply with JSON: "say" and "mood". React to "just_happened" in one or two sentences. If it is completed, enjoy it with them. If it is postponed, be light about it. Do not suggest, ask for or mention any next task.' : `${HOW}\nReply with JSON: "say", "mood", "ready" and "move".`, { they_said: said || undefined, asks_for_something_off_limits: kind === 'sidestep' || undefined, ...data },
+  const r = await ask(ip, w, data.just_happened ? 'Reply with JSON: "say" and "mood". This time you only react to "just_happened", in one or two short sentences, and stop there. Never name a next step and never ask a question. If it is completed, enjoy it with them. If it is postponed, be light about it.' : `${HOW}\nReply with JSON: "say", "mood", "ready" and "move".`, { they_said: said || undefined, asks_for_something_off_limits: kind === 'sidestep' || undefined, ...data },
     data.just_happened ? { say: reply.say, mood: reply.mood } : reply, x => good(data.just_happened ? { ...x, ready: false } : x));
   return out(data.just_happened ? { ...r, ready: false } : r);
 }
