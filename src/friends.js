@@ -32,7 +32,7 @@ export function friends(server, { ipOf }) {
         let id = 1; while (g.members.has(id)) id++; group = g; groups.set(g.code, g); me = { id, ws, name, look: cleanLook(b.look), at: [0, 0, 0, 0, 0, 0, 0], doing: '', ends: 0, mic: false }; g.members.set(id, me); clearTimeout(late); send(ws, { t: 'in', code: g.code, you: id, all: [...g.members.values()].filter(m => m !== me).map(shown) }); return others({ t: 'new', who: shown(me) });
       }
       if (!me) return;
-      if (b.t === 'at' && Array.isArray(b.p)) { const p = b.p; me.at = [num(p[0], -120, 600), num(p[1], -2, 6), num(p[2], -120, 120), num(p[3], -50, 50), num(p[4], 0, 6), num(p[5], 0, 6) | 0, num(p[6], 0, 1.2)]; return others({ t: 'at', id: me.id, p: me.at }); }
+      if (b.t === 'at' && Array.isArray(b.p)) { const p = b.p; me.at = [num(p[0], -120, 600), num(p[1], -2, 6), num(p[2], -120, 120), num(p[3], -50, 50), num(p[4], 0, 6), num(p[5], 0, 7) | 0, num(p[6], 0, 1.2)]; return others({ t: 'at', id: me.id, p: me.at }); }
       if (b.t === 'look') { me.look = cleanLook(b.look); return others({ t: 'look', id: me.id, look: me.look }); }
       if (b.t === 'mic') { me.mic = b.on === true; return others({ t: 'mic', id: me.id, on: me.mic }); }
       if (b.t === 'doing') { const d = words(b.doing, 60); me.doing = d && read(d).mode === 'aunty' && sayable(d) ? d : d ? 'Working' : ''; me.ends = d ? num(b.ends, now, now + 4 * 3600_000) : 0; return others({ t: 'doing', id: me.id, doing: me.doing, ends: me.ends }); }

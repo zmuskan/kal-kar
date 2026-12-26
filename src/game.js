@@ -1,32 +1,36 @@
 // The game's facts and rules: goals, missions, what may follow what, and what recorded work changes in the city.
 import { cleanLook } from '../game/looks.js';
-import { NEXT, REWARDS, MAX_OPEN, OPEN } from '../game/rules.js';
+import { NEXT, PLACE, MAX_OPEN, OPEN, earned } from '../game/rules.js';
 import { Fail, live, voiceOn } from './sarvam.js';
 import { safety, read, excuseKind, lafdaOf } from './safety.js';
-import { talk, draft, cleanGoals, voiceOf } from './guide.js';
+import { talk, welcome, draft, cleanGoals, voiceOf } from './guide.js';
 
 
 const before = to => Object.keys(NEXT).filter(s => NEXT[s].includes(to));
-const MISSION = `m.id, m.goal_id, m.title, m.first_step, m.done_when, m.type, m.minutes, m.difficulty, m.status, g.district, m.worked_seconds + CASE WHEN m.status = 'active' THEN extract(epoch FROM now() - m.started_at)::int ELSE 0 END AS seconds`;
+const MISSION = `m.id, m.goal_id, m.title, m.first_step, m.done_when, m.type, m.minutes, m.difficulty, m.status, m.place, g.district, m.worked_seconds + CASE WHEN m.status = 'active' THEN extract(epoch FROM now() - m.started_at)::int ELSE 0 END AS seconds`;
 
 export function gameStore(db, store) {
   const all = async (sql, ...p) => (await db.query(sql, p)).rows, one = async (sql, ...p) => (await all(sql, ...p))[0];
   return {
-    settings: async user => ({ look: null, lang: 'en', tone: 'dry', sleep_at: null, wake_at: null, ...await one('SELECT look, lang, tone, sleep_at, wake_at FROM worlds WHERE user_id = $1', user) }),
+    settings: async user => ({ look: null, lang: 'en', tone: 'dry', sleep_at: null, wake_at: null, room: [], ...await one('SELECT look, lang, tone, sleep_at, wake_at, room FROM worlds WHERE user_id = $1', user) }),
     set: (user, { look, lang, tone }) => all(`INSERT INTO worlds AS w (user_id, look, lang, tone) VALUES ($1, $2::jsonb, coalesce($3, 'en'), coalesce($4, 'dry')) ON CONFLICT (user_id) DO UPDATE SET look = coalesce($2::jsonb, w.look), lang = coalesce($3, w.lang), tone = coalesce($4, w.tone)`, user, look ? JSON.stringify(look) : null, lang ?? null, tone ?? null),
     times: (user, a, b) => all('UPDATE worlds SET sleep_at = $2, wake_at = $3 WHERE user_id = $1', user, a, b),
+    putAway: (user, list) => all('UPDATE worlds SET room = $2::jsonb WHERE user_id = $1', user, JSON.stringify(list)),
+    change: (user, id, m) => one(`UPDATE missions SET title = $3, minutes = $4, first_step = $5, done_when = $6 WHERE user_id = $1 AND id = $2 AND status IN ('proposed', 'accepted', 'paused', 'postponed') RETURNING id`, user, id, m.title, m.minutes, m.first_step, m.done_when),
+    // The last thing they really did, and how long ago.
+    last: user => one(`SELECT m.title, g.title AS goal, e.to_state = 'completed' AS finished, (now()::date - e.at::date) AS days_ago FROM mission_events e JOIN missions m ON m.id = e.mission_id JOIN goals g ON g.id = m.goal_id WHERE e.user_id = $1 AND e.progress AND g.status <> 'dropped' ORDER BY e.id DESC LIMIT 1`, user),
     upToday: (user, day) => one('UPDATE worlds SET up_on = $2 WHERE user_id = $1 AND up_on IS DISTINCT FROM $2::date RETURNING user_id', user, day),
     goals: user => all(`SELECT id, title, why, district, status FROM goals WHERE user_id = $1 AND status <> 'dropped' ORDER BY created_at, id`, user),
     missions: user => all(`SELECT ${MISSION} FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status <> 'abandoned' AND g.status <> 'dropped' ORDER BY m.created_at, m.id`, user),
     mission: (user, id) => one(`SELECT ${MISSION} FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.id = $2`, user, id),
     unlocks: async user => (await all('SELECT item FROM unlocks WHERE user_id = $1 ORDER BY event_id', user)).map(r => r.item),
-    progress: async user => Object.fromEntries((await all(`SELECT g.district, count(*)::int AS n FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status = 'completed' GROUP BY 1`, user)).map(r => [r.district, r.n])),
+    progress: async user => Object.fromEntries((await all(`SELECT CASE WHEN m.place = 'gym' THEN 'gym' ELSE g.district END AS district, count(*)::int AS n FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status = 'completed' GROUP BY 1`, user)).map(r => [r.district, r.n])),
     async addGoal(user, g) {
       const { id } = await one('INSERT INTO goals (user_id, title, why, district) VALUES ($1, $2, $3, $4) RETURNING id', user, g.title, g.why, g.district);
       await this.addMissions(user, id, g.missions); return id;
     },
     async addMissions(user, goal, missions) {
-      let last; for (const [i, m] of missions.entries()) last = (await one(`INSERT INTO missions (user_id, goal_id, title, first_step, done_when, type, minutes, difficulty, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,now() + $9 * interval '1 millisecond') RETURNING id`, user, goal, m.title, m.first_step, m.done_when, m.type, m.minutes, m.difficulty, i)).id;
+      let last; for (const [i, m] of missions.entries()) last = (await one(`INSERT INTO missions (user_id, goal_id, title, first_step, done_when, type, minutes, difficulty, place, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now() + $10 * interval '1 millisecond') RETURNING id`, user, goal, m.title, m.first_step, m.done_when, m.type, m.minutes, m.difficulty, m.place, i)).id;
       return last;
     },
     editGoal: (user, id, { title, status }) => one('UPDATE goals SET title = coalesce($3, title), status = coalesce($4, status) WHERE user_id = $1 AND id = $2 RETURNING id', user, id, title || null, status ?? null),
@@ -49,12 +53,12 @@ export function gameStore(db, store) {
 export function gameRoutes(db, store, { voice, care, need, str }) {
   const game = gameStore(db, store), chats = new Map();
   const chat = user => { if (!chats.has(user)) { chats.set(user, []); if (chats.size > 500) chats.delete(chats.keys().next().value); } return chats.get(user); };
-  const world = async c => { const [s, goals, missions, unlocks, progress, u] = await Promise.all([game.settings(c.user), game.goals(c.user), game.missions(c.user), game.unlocks(c.user), game.progress(c.user), store.user(c.user)]); return { ...s, look: s.look && cleanLook(s.look), goals, missions, unlocks, progress, live, voice: voiceOn, memory_on: u?.memory_on ?? true, chatted: chat(c.user).length > 0 }; };
+  const world = async c => { const [s, goals, missions, unlocks, progress, u, last] = await Promise.all([game.settings(c.user), game.goals(c.user), game.missions(c.user), game.unlocks(c.user), game.progress(c.user), store.user(c.user), game.last(c.user)]); return { ...s, last: last || null, look: s.look && cleanLook(s.look), goals, missions, unlocks, progress, live, voice: voiceOn, memory_on: u?.memory_on ?? true, chatted: chat(c.user).length > 0 }; };
   // What Zoya may know: the plan, and the last few excuses with what followed, unless memory is off.
-  const facts = async c => { const u = await store.user(c.user), past = u?.memory_on === false ? [] : (await store.history(c.user)).filter(p => p.outcome && !lafdaOf(p.kind).private).slice(0, 3); return { goals: (await game.goals(c.user)).map(g => g.title), open_missions: (await game.missions(c.user)).filter(m => m.status !== 'completed').slice(0, 6).map(m => ({ title: m.title, state: m.status })), before: past.map(p => ({ excuse: p.text || p.kind, about: p.task, then: p.outcome })), said_so_far: chat(c.user).slice(-8) }; };
+  const facts = async c => { const u = await store.user(c.user), past = u?.memory_on === false ? [] : (await store.history(c.user)).filter(p => p.outcome && !lafdaOf(p.kind).private).slice(0, 3); return { goals: (await game.goals(c.user)).map(g => g.title), open_missions: (await game.missions(c.user)).filter(m => m.status !== 'completed').slice(0, 6).map(m => ({ title: m.title, state: m.status })), before: past.map(p => ({ excuse: p.text || p.kind, about: p.task, then: p.outcome })), last_time: await game.last(c.user), finished_lately: (await game.missions(c.user)).filter(m => m.status === 'completed').slice(-5).map(m => m.title), said_so_far: chat(c.user).slice(-8) }; };
   const speakUp = async (c, w, said, extra) => {
     const r = await talk(c.ip, w, said, { ...await facts(c), ...extra }); if (r.mode === 'care') { chats.delete(c.user); await care(c); return { mode: 'care' }; }
-    if (r.mode === 'talk') { if (said) chat(c.user).push({ they: said }); chat(c.user).push({ you: r.say }); chat(c.user).splice(0, Math.max(0, chat(c.user).length - 12)); }
+    if (r.mode === 'talk') { if (said) chat(c.user).push({ they: said }); chat(c.user).push({ you: r.say, offered: r.move?.title }); chat(c.user).splice(0, Math.max(0, chat(c.user).length - 12)); }
     return { ...r, voice: voice(r.say, voiceOf(w.lang)) };
   };
 
@@ -63,10 +67,26 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
     'GET /api/world': world,
     'PATCH /api/world': async (c, b) => {
       need(b.lang === undefined || ['en', 'hi'].includes(b.lang), 'bad_language'); need(b.tone === undefined || ['gentle', 'dry', 'blunt'].includes(b.tone), 'bad_setting'); need(b.look === undefined || (b.look && typeof b.look === 'object'), 'bad_look');
-      const time = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v); need((b.sleep_at === undefined && b.wake_at === undefined) || (time(b.sleep_at) && time(b.wake_at)), 'bad_time');
-      await store.ensureUser(c.user); await game.set(c.user, { lang: b.lang, tone: b.tone, look: b.look && cleanLook(b.look) }); if (b.wake_at) await game.times(c.user, b.sleep_at, b.wake_at);
+      const time = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v); need((b.sleep_at === undefined && b.wake_at === undefined) || (time(b.sleep_at) && time(b.wake_at)), 'bad_time'); need(b.room === undefined || (Array.isArray(b.room) && b.room.length <= 20 && b.room.every(x => typeof x === 'string' && x.length < 30)), 'bad_setting');
+      await store.ensureUser(c.user); await game.set(c.user, { lang: b.lang, tone: b.tone, look: b.look && cleanLook(b.look) }); if (b.wake_at) await game.times(c.user, b.sleep_at, b.wake_at); if (b.room) await game.putAway(c.user, [...new Set(b.room.filter(x => x.startsWith('flat-')))]);
     },
     'POST /api/talk': async (c, b) => { const said = need(str(b.text, 400), 'no_text'); await store.ensureUser(c.user); return speakUp(c, await game.settings(c.user), said); },
+    // The first words of a visit. Someone with no goals yet is greeted by the page itself, which costs nothing.
+    'POST /api/hello': async c => { need((await game.goals(c.user)).length, 'not_found'); const w = await game.settings(c.user), r = await welcome(c.ip, w, await facts(c)); chat(c.user).push({ you: r.say, offered: r.move?.title }); return { ...r, voice: voice(r.say, voiceOf(w.lang)) }; },
+    // "Let's go": the goal and its one small mission are saved together, already accepted. Pressing it is the approval.
+    'POST /api/move': async (c, b) => {
+      const place = Object.hasOwn(PLACE, b.place) ? b.place : 'flat', [g] = need(cleanGoals([{ title: b.goal, why: b.why, district: PLACE[place], missions: [{ ...b, place }] }]), 'bad_goals'); need(g?.missions.length, 'bad_goals'); if (safety(JSON.stringify(g)) === 'care') { await care(c); return { mode: 'care' }; }
+      await store.ensureUser(c.user); const goals = await game.goals(c.user);
+      const same = goals.find(x => x.title.toLowerCase() === g.title.toLowerCase()), waiting = same && (await game.missions(c.user)).find(m => m.goal_id === same.id && ['proposed', 'postponed', 'accepted', 'paused'].includes(m.status) && m.title.toLowerCase() === g.missions[0].title.toLowerCase());
+      if (waiting) return { ...(NEXT[waiting.status].includes('accepted') ? await routes['PATCH /api/missions/:id'](c, { to: 'accepted' }, waiting.id) : await world(c)), mission: waiting.id };
+      if ((await game.missions(c.user)).filter(m => OPEN.includes(m.status)).length >= MAX_OPEN) throw new Fail(409, 'enough_open'); if (!same && goals.length >= 9) throw new Fail(400, 'too_many_goals'); const id = await game.addMissions(c.user, same?.id || await game.addGoal(c.user, { ...g, missions: [] }), g.missions);
+      return { ...await routes['PATCH /api/missions/:id'](c, { to: 'accepted' }, id), mission: id };
+    },
+    // A mission can be made smaller or different until it is running.
+    'POST /api/missions/:id/change': async (c, b, id) => {
+      const m = need(await game.mission(c.user, id), 'not_found'), [g] = need(cleanGoals([{ title: 'x', district: m.district, missions: [{ first_step: '', done_when: '', ...b, minutes: b.minutes ?? m.minutes }] }]), 'bad_goals'); need(g.missions.length, 'no_text'); if (safety(g.missions[0].title) === 'care') { await care(c); return { mode: 'care' }; }
+      if (!await game.change(c.user, id, g.missions[0])) throw new Fail(409, 'wrong_state'); return world(c);
+    },
     // A draft from the conversation. Nothing is saved until the person sends it back with PUT.
     'POST /api/blueprint': async c => {
       const said = chat(c.user); need(said.some(x => x.they), 'talk_first'); const d = await draft(c.ip, await game.settings(c.user), await facts(c)); return { goals: cleanGoals(d.goals) };
@@ -89,14 +109,14 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
         if (b.to === 'active') await store.startChallenge(c.user, task, c.day);
         else { if (reason && seen.mode === 'aunty') { const keep = u.memory_on && !lafdaOf(kind).private; await store.addExcuse(c.user, task, { kind: keep ? kind : null, text: keep ? reason : null }, c.day); } await store.finish(c.user, task, b.to === 'completed' ? 'done' : did ? 'started' : seen.mode === 'serious' ? 'rested' : 'postponed', c.day); }
       }
-      const fresh = []; if (b.to === 'completed') { const n = (await game.progress(c.user))[m.district]; for (const [at, item] of REWARDS[m.district]) if (n >= at && await game.unlock(c.user, item, e.id)) fresh.push(item); }
+      const fresh = []; if (b.to === 'completed') { for (const item of earned(await game.progress(c.user))) if (await game.unlock(c.user, item, e.id)) fresh.push(item); }
       return { ...await world(c), fresh, serious: seen.mode === 'serious' || undefined };
     },
     // Zoya's word on something that has just happened. The facts come from the database, not from the page.
     'POST /api/missions/:id/remark': async (c, b, id) => { const m = need(await game.mission(c.user, id), 'not_found'); const reason = m.status === 'postponed' ? str(b.reason, 200) : ''; return speakUp(c, await game.settings(c.user), reason, { just_happened: { mission: m.title, now: m.status, minutes_worked: Math.round(m.seconds / 60), planned_minutes: m.minutes, first_step: m.first_step, new_in_the_city: m.status === 'completed' || undefined } }); },
     // Something you sit down and start straight away. It is a mission like any other, under one everyday goal for that part of the city.
     'POST /api/quick': async (c, b) => {
-      const title = need(str(b.title, 90), 'no_text'); need(Object.hasOwn(EVERYDAY, b.district), 'bad_goals'); if (safety(title) === 'care') { await care(c); return { mode: 'care' }; } const [clean] = cleanGoals([{ title: EVERYDAY[b.district], why: '', district: b.district, missions: [{ title, minutes: b.minutes }] }]) || []; need(clean?.missions.length, 'bad_goals');
+      const title = need(str(b.title, 90), 'no_text'); need(Object.hasOwn(EVERYDAY, b.district), 'bad_goals'); if (safety(title) === 'care') { await care(c); return { mode: 'care' }; } const [clean] = cleanGoals([{ title: str(b.goal, 80) || EVERYDAY[b.district], why: '', district: b.district, missions: [{ title, minutes: b.minutes, place: b.place }] }]) || []; need(clean?.missions.length, 'bad_goals');
       await store.ensureUser(c.user); const mine = await game.missions(c.user), goals = await game.goals(c.user), running = mine.find(m => m.status === 'active'); if (mine.filter(m => OPEN.includes(m.status)).length >= MAX_OPEN) throw new Fail(409, 'enough_open'); if (running) await routes['PATCH /api/missions/:id'](c, { to: 'paused' }, running.id);
       const goal = goals.find(g => g.title === clean.title && g.district === b.district); if (!goal && goals.length >= 9) throw new Fail(400, 'too_many_goals'); const id = await game.addMissions(c.user, goal?.id || await game.addGoal(c.user, { ...clean, missions: [] }), clean.missions);
       await routes['PATCH /api/missions/:id'](c, { to: 'accepted' }, id); return routes['PATCH /api/missions/:id'](c, { to: 'active' }, id);

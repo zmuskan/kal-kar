@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS worlds (
   lang text NOT NULL DEFAULT 'en' CHECK (lang IN ('en', 'hi')),
   tone text NOT NULL DEFAULT 'dry' CHECK (tone IN ('gentle', 'dry', 'blunt')),
   sleep_at text, wake_at text, -- HH:MM, in Indian time
+  room jsonb NOT NULL DEFAULT '[]', -- earned things they have put away
   up_on date -- the last morning they said they were up
 );
 -- Goals the person has read and approved. A draft is never saved.
@@ -129,6 +130,7 @@ CREATE TABLE IF NOT EXISTS missions (
   first_step text NOT NULL DEFAULT '',
   done_when text NOT NULL DEFAULT '',
   type text NOT NULL DEFAULT 'side' CHECK (type IN ('main', 'side', 'daily', 'milestone')),
+  place text NOT NULL DEFAULT 'flat' CHECK (place IN ('flat', 'gym', 'cowork', 'class', 'park')), -- where in the city it is started
   minutes int NOT NULL DEFAULT 15,
   difficulty int NOT NULL DEFAULT 1 CHECK (difficulty BETWEEN 1 AND 3),
   status text NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed', 'accepted', 'active', 'paused', 'completed', 'postponed', 'abandoned')),

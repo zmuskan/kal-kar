@@ -39,7 +39,7 @@ function person() {
 }
 const promptOf = call => { const m = JSON.parse(Buffer.from(call.body, 'latin1')).messages; return { system: m[0].content, data: JSON.parse(m[1].content) }; };
 
-const zoya = say => ({ say, mood: 'teasing', ready: true });
+const zoya = say => ({ say, mood: 'teasing', ready: true, move: { goal: 'Finish my portfolio', why: '', place: 'cowork', title: 'Open one case study', first_step: 'Open the file', done_when: 'It is open', minutes: 10, easier: 'Find the file', send_off: 'Go on.' } });
 const plan2 = { goals: [{ title: 'Finish my portfolio', why: 'I want design work', district: 'work', missions: [1, 2, 3, 4].map(n => ({ title: `Case study part ${n}`, first_step: 'Open the file', done_when: 'One page is written', minutes: 15, type: 'main', difficulty: 1 })) }] };
 const other = { goals: [{ title: 'Read more', why: '', district: 'learn', missions: [{ title: 'Read ten pages', minutes: 10 }] }] };
 
@@ -53,11 +53,11 @@ test('talk, draft, approve, work, record, and the city changes for good', async 
   const [a, b, c] = w.missions.map(m => m.id), move = (id, to, o = {}) => go('PATCH', `/api/missions/${id}`, { to, ...o });
   assert.equal((await move(a, 'completed')).error, 'wrong_state', 'nothing can be finished before it is started'); await move(a, 'accepted'); assert.equal((await move(a, 'completed')).error, 'wrong_state');
   await move(a, 'active'); await move(b, 'accepted'); assert.equal((await move(b, 'active')).error, 'one_at_a_time');
-  w = await move(a, 'paused', { progress: true }); assert.deepEqual(w.unlocks, []); await move(a, 'active'); w = await move(a, 'completed'); assert.deepEqual([w.fresh, w.unlocks, w.progress], [['work-banners'], ['work-banners'], { work: 1 }]);
+  w = await move(a, 'paused', { progress: true }); assert.deepEqual(w.unlocks, []); await move(a, 'active'); w = await move(a, 'completed'); assert.deepEqual([w.fresh, w.unlocks, w.progress], [['work-banners', 'flat-plant'], ['work-banners', 'flat-plant'], { work: 1 }]);
   assert.equal((await move(a, 'completed')).error, 'wrong_state', 'the same work is not counted twice');
   for (const id of [b, c]) { if (id === c) await move(id, 'accepted'); await move(id, 'active'); w = await move(id, 'completed'); } assert.deepEqual([w.fresh, w.progress.work], [['work-garden'], 3]);
-  assert.deepEqual((await go('GET', '/api/world')).unlocks, ['work-banners', 'work-garden']); assert.equal((await go('GET', '/api/me')).proof.done, 3, 'the older app sees the same work');
-  w = await go('DELETE', `/api/goals/${w.goals[0].id}`); assert.deepEqual([w.goals, w.missions, w.unlocks, w.progress.work], [[], [], ['work-banners', 'work-garden'], 3], 'dropping a goal keeps what the finished work changed');
+  assert.deepEqual((await go('GET', '/api/world')).unlocks, ['work-banners', 'flat-plant', 'flat-poster', 'work-garden']); assert.equal((await go('GET', '/api/me')).proof.done, 3, 'the older app sees the same work');
+  w = await go('DELETE', `/api/goals/${w.goals[0].id}`); assert.deepEqual([w.goals, w.missions, w.unlocks, w.progress.work], [[], [], ['work-banners', 'flat-plant', 'flat-poster', 'work-garden'], 3], 'dropping a goal keeps what the finished work changed');
 });
 test('a postponed mission is remembered, and Zoya is told what followed', async () => {
   const go = person(); let w = await go('PUT', '/api/blueprint', other); const id = w.missions[0].id, move = (to, o = {}) => go('PATCH', `/api/missions/${id}`, { to, ...o });
@@ -86,4 +86,28 @@ test('getting up counts once, and only near the time you set', async () => {
   const you = person(), at = m => new Date(Date.now() + 5.5 * 36e5 + m * 6e4).toISOString().slice(11, 16), set = m => you('PATCH', '/api/world', { sleep_at: '23:00', wake_at: at(m) }); assert.equal((await you('POST', '/api/up')).status, 400); assert.equal((await you('PATCH', '/api/world', { sleep_at: '25:00', wake_at: '07:00' })).status, 400);
   await set(180); assert.equal((await you('POST', '/api/up')).error, 'too_early'); await set(-180); assert.equal((await you('POST', '/api/up')).error, 'too_late'); const near = at(5); await you('PATCH', '/api/world', { sleep_at: '23:00', wake_at: near }); const ok = await you('GET', '/api/world'); assert.equal(ok.wake_at, near);
   const up = await you('POST', '/api/up'); assert.equal(up.status, 200); assert.equal(up.missions[0].status, 'completed'); assert.equal((await you('POST', '/api/up')).error, 'already_up');
+});
+
+const step = { goal: 'Get my first ML job', why: 'I want to earn', place: 'cowork', title: 'Open my resume', first_step: 'Find the file', done_when: 'It is on my screen', minutes: 10 };
+test('one yes saves the goal and its first mission, ready to start', async () => {
+  const go = person(); let w = await go('POST', '/api/move', step); assert.equal(w.goals.length, 1); const m = w.missions[0];
+  assert.deepEqual([w.goals[0].title, w.goals[0].why, m.title, m.first_step, m.done_when, m.minutes, m.place, m.status, m.id], ['Get my first ML job', 'I want to earn', 'Open my resume', 'Find the file', 'It is on my screen', 10, 'cowork', 'accepted', w.mission]);
+  assert.deepEqual([w.unlocks, w.progress], [[], {}], 'saying yes is not progress');
+  w = await go('POST', '/api/move', { ...step, title: 'Fix one line' }); assert.deepEqual([w.goals.length, w.missions.length], [1, 2], 'the same goal is not made twice');
+  w = await go('POST', `/api/missions/${m.id}/change`, { title: 'Find my resume', minutes: 5 }); const now = w.missions.find(x => x.id === m.id); assert.deepEqual([now.title, now.minutes, now.status], ['Find my resume', 5, 'accepted']);
+  const kept = (await go('GET', '/api/world')).missions; assert.deepEqual(kept.map(x => x.title).sort(), ['Find my resume', 'Fix one line']);
+});
+test('a mission can only be changed by its owner, and distress in a mission brings care', async () => {
+  const go = person(), thief = person(), id = (await go('POST', '/api/move', step)).mission; assert.equal((await thief('POST', `/api/missions/${id}/change`, { title: 'Mine', minutes: 5 })).status, 404); assert.equal((await go('GET', '/api/world')).missions[0].title, 'Open my resume');
+  const n = calls.length, r = await go('POST', '/api/move', { ...step, title: 'I want to end my life' }); assert.equal(r.mode, 'care'); assert.equal(calls.length, n); assert.equal((await go('GET', '/api/world')).missions.length, 1);
+});
+test('coming back, Zoya is told what was finished, and offers one move', async () => {
+  const go = person(); assert.equal((await go('POST', '/api/hello', {})).status, 404); const id = (await go('POST', '/api/move', step)).mission; for (const to of ['active', 'completed']) await go('PATCH', `/api/missions/${id}`, { to });
+  assert.equal((await go('GET', '/api/world')).last.title, 'Open my resume'); reply = { ...zoya('You are back.'), move: { ...step, title: 'Fix one line', easier: 'Read it once', send_off: 'Go.' } };
+  const r = await go('POST', '/api/hello', {}); assert.deepEqual([r.say, r.move.title, r.move.place, r.move.easier], ['You are back.', 'Fix one line', 'cowork', 'Read it once']); assert.match(JSON.stringify(promptOf(calls.at(-1)).data), /Open my resume/);
+  assert.equal((await go('GET', '/api/world')).missions.length, 1, 'an offer is not saved until you say yes');
+});
+test('the gym and the flat grow only from finished missions, and things can be put away', async () => {
+  const go = person(); let w = await go('POST', '/api/move', { ...step, goal: 'Get fit', place: 'gym', title: 'Ten squats' }); assert.deepEqual(w.unlocks, []); for (const to of ['active', 'completed']) w = await go('PATCH', `/api/missions/${w.missions[0].id}`, { to });
+  assert.deepEqual([...w.unlocks].sort(), ['flat-plant', 'gym-bag']); await go('PATCH', '/api/world', { room: ['flat-plant', 'flat-shelf', 'nonsense'] }); const room = (await go('GET', '/api/world')).room; assert.ok(room.includes('flat-plant') && !room.includes('nonsense'));
 });
