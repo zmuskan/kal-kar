@@ -77,3 +77,18 @@ test('every hair style can be built, and a person keeps their face when they cha
   assert.deepEqual(faceOf(cleanLook({ skin: 'wheat', top: 'tee' })), faceOf(cleanLook({ skin: 'wheat', top: 'hoodie', hair: 'bun' }))); assert.notDeepEqual(faceOf(cleanLook({ skin: 'wheat', body: 'a' })), faceOf(cleanLook({ skin: 'wheat', body: 'b' })));
 });
 test('every place offers something that can be done for real', async () => { const { OFFERS } = await import('../game/starters.js'), { MINUTES, PLACE } = await import('../game/rules.js'); for (const [k, o] of Object.entries(OFFERS)) { assert.ok(Object.hasOwn(PLACE, o.place || k), k); for (const [t, m] of o.list) assert.ok(t && MINUTES.includes(m), `${k}: ${t}`); } });
+test('the soundscape: every sound exists, each side is the right side, and near is louder than far', async () => {
+  const { Sound, PLACES, heard, floorAt } = await import('../game/sound.js'), s = new Sound({});
+  for (const [place, P] of Object.entries(PLACES)) { assert.ok(P.now.length > 3, place); for (const [name, a, z, g, when] of P.now) { assert.equal(typeof s[`_${name}`], 'function', name); assert.ok(a > 0 && z >= a && g > 0 && g <= .06, `${place} ${name}`); assert.ok([undefined, 'day', 'night'].includes(when)); } }
+  // Looking along +z, +x is on the left. Looking the other way, it is on the right.
+  const me = { x: 0, z: 0 }; assert.ok(heard({ x: 4, z: 0 }, me, 0).pan < -.5); assert.ok(heard({ x: 4, z: 0 }, me, Math.PI).pan > .5); assert.ok(Math.abs(heard({ x: 0, z: 4 }, me, 0).pan) < .01); assert.ok(heard({ x: 2, z: 0 }, me, 0).gain > 2 * heard({ x: 9, z: 0 }, me, 0).gain);
+  assert.deepEqual([floorAt('hub', 0), floorAt('hub', .15), floorAt('play', .1), floorAt('gym', 0), floorAt('class', 0), floorAt('flat', 0)], ['tar', 'stone', 'grass', 'rubber', 'tile', 'wood']);
+});
+test('other people are heard walking, a focus session quiets the city, and mute stops everything', async () => {
+  const { Sound } = await import('../game/sound.js'), made = [], sets = [], param = () => ({ value: 1, setValueAtTime() {}, setTargetAtTime(v) { sets.push(v); }, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} });
+  const node = () => ({ gain: param(), pan: param(), frequency: param(), Q: param(), threshold: param(), ratio: param(), playbackRate: param(), connect(x) { return x; }, disconnect() {}, start() { made.push(this); }, stop() {} }), ctx = { currentTime: 0, state: 'running', destination: {}, createBuffer: (_, n) => ({ duration: n / 22050, copyToChannel() {} }) }; for (const k of ['Gain', 'Oscillator', 'BufferSource', 'BiquadFilter', 'StereoPanner', 'DynamicsCompressor']) ctx[`create${k}`] = node;
+  globalThis.document ??= { hidden: false }; const s = new Sound({}); s.clock = () => 0; s.open(ctx); const body = {}, at = (phase, x) => ({ place: 'work', p: { x: 0, z: 0 }, y: .15, phase: 0, moved: 0, cars: [], people: [{ x, z: 1, y: .15, body, moved: 1.4, phase }] });
+  s.tick(.001, at(.2, 1)); let n = made.length; s.tick(.001, at(.6, 1)); assert.equal(made.length, n + 2, 'one footstep is a scuff and a thud'); assert.equal(s.steps, undefined, 'and it is not mine'); n = made.length; s.tick(.001, at(.2, 13)); assert.equal(made.length, n, 'too far to hear');
+  s.focus(true); assert.equal(sets.at(-1), .4); s.speaking(true); assert.ok(Math.abs(sets.at(-1) - .12) < 1e-9); s.speaking(false); s.focus(false); assert.equal(sets.at(-1), 1);
+  s.set({ on: false }); assert.deepEqual(sets.slice(-3), [0, 0, 0]); n = made.length; for (let i = 0; i < 50; i++) s.tick(5, at(.2, 13)); s.fx('done'); s.press(); assert.equal(made.length, n);
+});

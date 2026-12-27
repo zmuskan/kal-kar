@@ -4,7 +4,7 @@ Development build, 27 December 2026.
 
 ## Automated tests
 
-`npm test` runs 124 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 126 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -37,6 +37,8 @@ Run in Chromium at desktop and phone size unless a row says otherwise. No Sarvam
 | A mission of 62 seconds adds to the city and survives a reload. One of a second is recorded and adds nothing | Passed, long one on phone size, short one on desktop |
 | Light changes from noon to night without moving the player or the mission | Passed, desktop |
 | Changed look survives a reload | Passed, phone size |
+| Soundscape by place: level, no clipping, no broken samples | Measured in Chromium for eight of the ten places. Not yet judged by a person's ear on a phone |
+| No sound engine before the first click, city quieter in focus, mute kept after a reload | Passed, desktop and phone size |
 | Two browsers in one group: movement and chat | Passed |
 | Sarvam unreachable, and visitor limit reached | Passed, desktop. The game says which, and offers its own moves |
 
