@@ -2,6 +2,7 @@
 // under the same rules, and Zoya stays quiet: she never says made-up lines in place of the real thing.
 import { UNSURE_SAYS } from './heavy.js';
 import { NEXT, MAX_OPEN, OPEN, PLACE, HOUSE, earned } from './rules.js';
+import { firstTwo } from './help.js';
 import { readTask } from '../src/danger.js';
 
 const PROBLEMS = {
@@ -22,8 +23,10 @@ const read = () => { try { return JSON.parse(localStorage.getItem('kk-plan')) ||
 let memory = null;
 const heavy = text => { const { mode } = readTask(text); return mode === 'care' ? { mode } : mode === 'unsure' ? { mode, say: UNSURE_SAYS.en.say } : null; };
 function offline(method, url, body) {
-  const w = memory ??= { goals: [], missions: [], unlocks: [], progress: {}, ...read() }, id = url.split('/')[3], out = () => { try { localStorage.setItem('kk-plan', JSON.stringify(w)); } catch { /* kept until the page closes */ } return structuredClone({ ...w, look: null, lang: 'en', tone: 'dry', live: false, voice: false, local: true, room: w.room || [], last: w.last ? { ...w.last, days_ago: Math.floor((Date.now() - w.last.at) / 864e5) } : null, missions: w.missions.filter(m => m.status !== 'abandoned').map(m => ({ ...m, seconds: Math.round(m.worked + (m.status === 'active' ? (Date.now() - m.since) / 1000 : 0)) })) }); };
+  const w = memory ??= { goals: [], missions: [], unlocks: [], progress: {}, ...read() }, id = url.split('/')[3], out = () => { try { localStorage.setItem('kk-plan', JSON.stringify(w)); } catch { /* kept until the page closes */ } return structuredClone({ ...w, look: null, lang: 'en', tone: 'dry', live: false, voice: false, local: true, room: w.room || [], last: w.last ? { ...w.last, days_ago: Math.floor((Date.now() - w.last.at) / 864e5) } : null, missions: w.missions.filter(m => m.status !== 'abandoned').map(m => ({ ...m, target: m.target || m.minutes * 60, seconds: Math.round(m.worked + (m.status === 'active' ? (Date.now() - m.since) / 1000 : 0)) })) }); };
   if (url === '/api/world' && method === 'GET') return out();
+  if (/^\/api\/missions\/[^/]+\/(time|away)$/.test(url)) { const m = w.missions.find(x => x.id === id); if (!m || (url.endsWith('away') && m.status !== 'active')) throw new Problem('wrong_state'); if (url.endsWith('time')) m.target = body.target; else m.since = Math.min(Date.now(), m.since + body.seconds * 1000); return out(); }
+  if (url === '/api/help') return heavy(body.text) || { ...firstTwo(body.text, body.kind), by: 'game' };
   if (url === '/api/blueprint' && method === 'PUT') { if (w.goals.length + body.goals.length > 9) throw new Problem('too_many_goals'); for (const g of body.goals) { const goal = { id: crypto.randomUUID(), title: g.title, why: g.why || '', district: g.district, status: 'active' }; w.goals.push(goal); for (const m of g.missions) w.missions.push({ first_step: '', done_when: '', type: 'side', minutes: 15, difficulty: 1, ...m, id: crypto.randomUUID(), goal_id: goal.id, district: g.district, status: 'proposed', worked: 0 }); } return out(); }
   if (/^\/api\/goals\//.test(url) && method === 'DELETE') { w.goals = w.goals.filter(g => g.id !== id); w.missions = w.missions.filter(m => m.goal_id !== id); return out(); }
   if (url === '/api/move') {
@@ -34,7 +37,7 @@ function offline(method, url, body) {
   if (/^\/api\/missions\/[^/]+\/change$/.test(url)) { const m = w.missions.find(x => x.id === id); if (!m || ['active', 'completed', 'abandoned'].includes(m.status)) throw new Problem('wrong_state'); { const s = heavy(body.title); if (s) return s; } Object.assign(m, { title: body.title, minutes: body.minutes, first_step: body.first_step || '', done_when: body.done_when || '' }); return out(); }
   if (/^\/api\/missions\/[^/]+$/.test(url)) {
     const m = w.missions.find(x => x.id === id), to = body.to, fresh = []; if (!m || !NEXT[m.status].includes(to)) throw new Problem('wrong_state'); if (['accepted', 'active'].includes(to) && !OPEN.includes(m.status) && w.missions.filter(x => OPEN.includes(x.status)).length >= MAX_OPEN) throw new Problem('enough_open'); if (to === 'active' && w.missions.some(x => x.status === 'active')) throw new Problem('one_at_a_time');
-    if (to === 'completed' || body.progress) w.last = { title: m.title, goal: w.goals.find(g => g.id === m.goal_id)?.title, finished: to === 'completed', at: Date.now() }; if (m.status === 'active') m.worked += (Date.now() - m.since) / 1000; if (to === 'active') m.since = Date.now(); m.status = to;
+    if (to === 'completed' || body.progress) w.last = { title: m.title, goal: w.goals.find(g => g.id === m.goal_id)?.title, finished: to === 'completed', at: Date.now() }; if (m.status === 'active') m.worked += (Date.now() - m.since) / 1000; if (to === 'active') { m.since = Date.now(); if (m.worked >= (m.target || m.minutes * 60)) m.target = m.worked + m.minutes * 60; } m.status = to;
     if (to === 'completed') { const k = m.place === 'gym' ? 'gym' : m.district; w.progress[k] = (w.progress[k] || 0) + 1; for (const item of earned(w.progress)) if (!w.unlocks.includes(item)) { w.unlocks.push(item); fresh.push(item); } } return { ...out(), fresh };
   }
   if (url === '/api/world' || url === '/api/quick') {

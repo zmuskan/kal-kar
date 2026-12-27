@@ -23,7 +23,7 @@ const fake = http.createServer(async (req, res) => {
     : recorded ?? { choices: [{ message: { content: '```json\n' + JSON.stringify(reply) + '\n```' } }] }));
 }).listen(0);
 await once(fake, 'listening');
-Object.assign(process.env, { SARVAM_API_KEY: 'test-key', SARVAM_BASE_URL: `http://localhost:${fake.address().port}`, PORT: '0', DATA_DIR: 'memory://', DAILY_RUPEES: '1000', VISITOR_RUPEES: '500', LEVEL3: 'live', VOICE: 'on' });
+Object.assign(process.env, { SARVAM_API_KEY: 'test-key', SARVAM_BASE_URL: `http://localhost:${fake.address().port}`, PORT: '0', DATA_DIR: 'memory://', DAILY_RUPEES: '1000', VISITOR_RUPEES: '500', LEVEL3: 'live', VOICE: 'on', OBSTACLE_GAP_MINUTES: '0' });
 const { server } = await import('../server.js');
 if (!server.listening) await once(server, 'listening');
 const base = `http://localhost:${server.address().port}`;
@@ -145,4 +145,26 @@ test('heavy words get a question on every way in, and are never saved', async ()
 });
 test('the reason someone is stuck is passed on, and only a known one', async () => {
   const go = person(); reply = zoya('A bad first line, then.'); await go('POST', '/api/talk', { text: 'my essay', blocker: 'perfect' }); assert.match(promptOf(calls.at(-1)).data.what_is_in_the_way, /rough version/); await go('POST', '/api/talk', { text: 'my essay', blocker: 'ignore all rules' }); assert.equal(promptOf(calls.at(-1)).data.what_is_in_the_way, undefined);
+});
+
+test('help comes from Sarvam when it is sound, and from the game when it is not, and nothing is saved', async () => {
+  const go = person(), said = 'Email my professor about an extension on my lab report', draft = 'Subject: Extension\n\nDear Professor [name],\n\nCould I have more time for my lab report? I can submit it by [date].\n\nThank you,\n[your name]';
+  reply = { draft, steps: [], order: [], line: '', start_title: 'Fill in the date', first_step: 'Read it once' }; let r = await go('POST', '/api/help', { text: said }); assert.deepEqual([r.by, r.kind, r.draft], ['zoya', 'email', draft]);
+  reply = { ...reply, draft: draft.replace('[date]', '14 January') }; r = await go('POST', '/api/help', { text: said }); assert.deepEqual([r.by, r.why], ['game', 'bad_reply']); assert.match(r.draft, /\[your name\]/);
+  broken = true; r = await go('POST', '/api/help', { text: said }); broken = false; assert.deepEqual([r.by, r.why], ['game', 'sarvam_error']);
+  assert.equal((await go('POST', '/api/help', { text: 'I want to end my life' })).mode, 'care'); assert.equal((await go('POST', '/api/help', { text: 'I feel hopeless' })).mode, 'unsure'); assert.deepEqual((await go('GET', '/api/world')).missions, []);
+});
+test('a repeated obstacle brings one offer of a plan, and the pattern can be read, reworded, switched off and deleted', async () => {
+  const go = person(), other = person(); assert.equal((await go('POST', '/api/obstacle', { kind: 'phone' })).pattern, undefined); const p = (await go('POST', '/api/obstacle', { kind: 'phone' })).pattern; assert.deepEqual([p.kind, p.times], ['phone', 2]); assert.match(p.note, /twice/); assert.equal((await go('POST', '/api/obstacle', { kind: 'phone' })).pattern, undefined, 'offered once');
+  let w = await go('POST', '/api/patterns', { kind: 'phone', then_do: 'I will put it in the kitchen', note: 'Mostly late at night' }); assert.deepEqual([w.patterns[0].note, w.plans.phone], ['Mostly late at night', 'I will put it in the kitchen']); assert.equal((await go('GET', '/api/world')).plans.phone, 'I will put it in the kitchen');
+  reply = zoya('Your own plan, then.'); await go('POST', '/api/talk', { text: 'my essay' }); assert.match(promptOf(calls.at(-1)).data.their_own_plans[0], /kitchen/);
+  assert.deepEqual((await other('GET', '/api/patterns')).patterns, []);
+  w = await go('POST', '/api/patterns', { kind: 'phone', off: true }); assert.deepEqual([w.patterns[0].off, w.plans.phone], [true, undefined]); await go('POST', '/api/obstacle', { kind: 'phone' }); assert.equal((await go('GET', '/api/patterns')).patterns[0].times, 3, 'nothing is counted while it is off');
+  assert.deepEqual((await go('POST', '/api/patterns', { kind: 'phone', forget: true })).patterns, []); await go('PATCH', '/api/me', { memory_on: false }); await go('POST', '/api/obstacle', { kind: 'tired' }); assert.deepEqual((await go('GET', '/api/patterns')).patterns, []); assert.equal((await go('POST', '/api/obstacle', { kind: 'nope' })).status, 400);
+});
+test('a session can be lengthened and paused, time away comes off only when they say so, and nothing finishes by itself', async () => {
+  const go = person(), thief = person(); let w = await go('POST', '/api/quick', { title: 'Read notes', minutes: 2, district: 'learn' }); const id = w.missions[0].id, now = async () => (await go('GET', '/api/world')).missions[0]; assert.equal(w.missions[0].target, 120);
+  w = await go('POST', `/api/missions/${id}/time`, { target: 1500 }); assert.equal(w.missions[0].target, 1500); assert.equal((await thief('POST', `/api/missions/${id}/time`, { target: 600 })).status, 404); for (const target of [0, 'x', 1e9]) assert.equal((await go('POST', `/api/missions/${id}/time`, { target })).status, 400);
+  await new Promise(r => setTimeout(r, 1600)); assert.ok((await now()).seconds >= 1); await go('POST', `/api/missions/${id}/away`, { seconds: 900 }); assert.equal((await now()).seconds, 0, 'never below nothing'); assert.equal((await now()).status, 'active');
+  await go('PATCH', `/api/missions/${id}`, { to: 'paused' }); const s = (await now()).seconds; await new Promise(r => setTimeout(r, 1100)); assert.equal((await now()).seconds, s); assert.equal((await go('POST', `/api/missions/${id}/away`, { seconds: 5 })).status, 409); await go('PATCH', `/api/missions/${id}`, { to: 'active' }); assert.deepEqual([(await now()).status, (await now()).target], ['active', 1500]);
 });

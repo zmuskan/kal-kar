@@ -5,12 +5,12 @@ import { el } from './panels.js';
 import { Kit } from './kit.js';
 import { Board, ROOMS, laptop } from './rooms.js';
 import { PLACE } from './rules.js';
+import { leftOf } from './focus.js';
 import { OFFERS } from './starters.js';
 import { HOME, HOME_START } from './home.js';
 
 const poseOf = title => /squat/i.test(title) ? 'squat' : /jack/i.test(title) ? 'jack' : /walk|run|treadmill/i.test(title) ? 'walk' : 'stretch', TIMES = [5, 10, 15, 25, 45];
 const escape = (panel, close) => { const f = e => { if (!panel.isConnected) return removeEventListener('keydown', f); if (e.key === 'Escape') { removeEventListener('keydown', f); close(); } }; addEventListener('keydown', f); };
-// The bell for “time’s up” and the morning alarm is in sound.js.
 
 // A place offers a few small things. One tap starts one; the time is a button, not a question.
 let turnOf = 0;
@@ -27,7 +27,7 @@ function dish(k, kind) { if (kind === 'cup') { k.turned('metal', 0, 0, 0, [[.001
 
 export class Daily {
   constructor(ctx) {
-    Object.assign(this, ctx); this.extra = {}; this.kitGroup = draw => { const k = new Kit(), g = new THREE.Group(); draw(k); for (const m of k.build(this.mats, g)) m.castShadow = false; this.scene.add(g); return g; };
+    Object.assign(this, ctx); this.kitGroup = draw => { const k = new Kit(), g = new THREE.Group(); draw(k); for (const m of k.build(this.mats, g)) m.castShadow = false; this.scene.add(g); return g; };
     this.laptops = new Map(); this.boards = Object.fromEntries(Object.entries(this.city.boards).map(([id, at]) => [id, new Board(this.scene, at)])); for (const q of this.crowd.list) if (q.type) this.#open(q.mine);
   }
   #open(seat) { if (!seat?.desk || this.laptops.has(seat)) return; const g = this.kitGroup(k => laptop(k)); g.position.set(seat.desk.x, seat.desk.y, seat.desk.z); g.rotation.y = seat.turn + Math.PI; this.laptops.set(seat, g); }
@@ -47,7 +47,7 @@ export class Daily {
   // Starts the clock on a mission, wherever you are. At a desk the laptop opens; at the gym you begin to move.
   async begin(p, place = p.mission?.place, seat = null) {
     let w; if (p.mission) { if (p.mission.status === 'proposed') await api('PATCH', `/api/missions/${p.mission.id}`, { to: 'accepted' }); w = await api('PATCH', `/api/missions/${p.mission.id}`, { to: 'active' }); } else w = await api('POST', '/api/quick', { title: p.title, minutes: p.minutes, first_step: p.first_step, goal: p.goal, district: PLACE[place], place }); if (w.mode === 'unsure') { this.root.lastElementChild?.remove(); this.tell(w.say); this.talk(); return false; } if (w.mode === 'care') { this.root.lastElementChild?.remove(); this.care(); return false; } this.set(w); const m = this.current();
-    if (!seat && this.room === place && ROOMS[place]?.kind === 'desk') seat = this.player.seat || this.seatNear(place); if (!seat && this.room === 'flat' && place === 'flat') seat = this.city.seats.find(s => Math.hypot(s.x - HOME.x, s.z - HOME.z) < 6); this.seat = seat; this.pose = place === 'gym' && this.room === 'gym' ? poseOf(m.title) : null; this.#settle(); this.tell(m.first_step ? `Next move: ${m.first_step}.` : this.pose ? 'Move with your character. Stop if anything hurts.' : 'Your time has started. Do the real thing now.');
+    if (!seat && this.room === place && ROOMS[place]?.kind === 'desk') seat = this.player.seat || this.seatNear(place); if (!seat && this.room === 'flat' && place === 'flat') seat = this.city.seats.find(s => Math.hypot(s.x - HOME.x, s.z - HOME.z) < 6); this.seat = seat; this.pose = place === 'gym' && this.room === 'gym' ? poseOf(m.title) : null; this.#settle(); if (p.target && p.target !== m.target) this.set(await api('POST', `/api/missions/${m.id}/time`, { target: Math.round(m.seconds) + p.target })); if (this.pose) this.tell('Move with your character. Stop if anything hurts.'); this.began();
   }
   #settle() {
     const p = this.player; if (this.pose) { const g = ROOMS.gym, walk = this.pose === 'walk', m = this.city.mats[2]; this.at = walk ? { x: g.x - g.w / 2 + 1.42, z: 1.0, turn: Math.PI / 2, y: 0 } : { x: m.x, z: m.z, turn: m.turn, y: 0 }; p.sit(this.at, this.pose); p.p.y = walk ? .18 : .02; p.held = true; this.chase.yaw = this.at.turn + 2.5; this.chase.pitch = .08; this.chase.dist = 4; return; }
@@ -61,12 +61,7 @@ export class Daily {
   after(m, to, was, remark) {
     if (!was || !this.room) return false; this.busy(true); const shown = choices(this.root, to === 'completed' ? 'That\u2019s done.' : 'That counts.', to === 'completed' ? `${m.title}. Recorded.` : `You worked on ${m.title}. The rest will keep.`, [['What\u2019s next?', () => { this.busy(false); this.talk(); }, true], ['Stay a while', null], ...(this.room === 'flat' ? [] : [['Go home', () => { this.busy(false); this.go(HOME_START); }]])], () => this.busy(false)); remark?.then(r => { if (r?.say && shown.isConnected) shown.querySelector('p').textContent = `Zoya: ${r.say}`; }); return true;
   }
-  left(m) { return m.minutes * 60 + (this.extra[m.id] || 0) - m.seconds - (performance.now() - this.life().at) / 1000; }
-  // When the time is up, ask how it went. Nothing is recorded until you answer.
-  check() {
-    const m = this.current(); if (!m || this.left(m) > 0 || this.rung === m.id || !this.input.on) return; this.rung = m.id; this.settings.sound.fx('time'); this.busy(true);
-    choices(this.root, 'Time\u2019s up', `How did ${m.title} go?`, [['I finished', () => { this.busy(false); this.end('completed'); }, true], ['Did some of it', () => { this.busy(false); this.end('some'); }], ['10 more minutes', () => { this.extra[m.id] = (this.extra[m.id] || 0) + 600 - this.left(m); this.rung = null; this.busy(false); }]], () => { this.busy(false); });
-  }
+  left(m) { return leftOf(m, this.life().at, Date.now()); }
 
   eat() {
     this.busy(true); choices(this.root, 'What will you have?', 'It\u2019s on the house. Real food still needs a real kitchen.', FOOD.dhaba.map(([name, kind]) => [name, () => { this.busy(false); const s = this.player.seat || this.seatNear('dhaba'); if (!s) return this.tell('Every chair is taken. Try again in a minute.'); this.player.sit(s); if (this.plate) this.scene.remove(this.plate); this.plate = this.kitGroup(k => dish(k, kind)); this.plate.position.set(s.desk.x, s.desk.y + .005, s.desk.z); this.tell(`${name}. Eat slowly, then get back to it.`); }]), () => this.busy(false));

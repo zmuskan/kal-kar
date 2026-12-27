@@ -54,7 +54,15 @@ export class Sound {
     this.noise = { white: noise(c, 'white'), pink: noise(c, 'pink'), brown: noise(c, 'brown'), crowd: crowd(c) }; this.set({});
   }
   set(o) { Object.assign(this.levels, o); const l = this.levels; if (this.ctx) for (const k of ['place', 'effects', 'voice']) this.bus[k].gain.setTargetAtTime(l.on ? l.all * l[k] : 0, this.now(), .05); this.keep?.({ ...l }); }
-  hidden(h) { if (!this.ctx || this.clock) return; if (h) this.ctx.suspend(); else this.ctx.resume(); }
+  // While a session runs the sound stays awake behind a hidden tab, with the city silent, so that the bell can ring.
+  hidden(h) { this.away = h; if (!this.ctx || this.clock) return; if (h && !this.due) this.ctx.suspend(); else this.ctx.resume(); this.bus.place.gain.setTargetAtTime(h || !this.levels.on ? 0 : this.levels.all * this.levels.place, this.now(), .05); }
+  // The end-of-session bell is set in advance, on the sound clock, which a browser doesn't slow down. bell(0) calls it off.
+  bell(seconds) {
+    if (this.belfry) { const b = this.belfry; b.gain.cancelScheduledValues(0); b.gain.value = 0; b.disconnect(); this.belfry = null; } this.due = 0; if (!this.ctx || !(seconds > 0) || !this.levels.on) { if (this.away && this.ctx && !this.clock && !(seconds > 0)) setTimeout(() => this.away && !this.due && this.ctx.suspend(), 4000); return; }
+    this.belfry = this.ctx.createGain(); this.belfry.connect(this.bus.effects); this.due = this.now() + seconds; this.$time(this.belfry, seconds);
+  }
+  // Time is up. If the bell set in advance has not rung, because the device slept or the sound had stopped, it rings now.
+  ring() { const rang = this.due && this.now() >= this.due - 1.5; if (!rang) { this.bell(0); this.fx('time'); } this.due = 0; }
   // The street steps back while someone speaks.
   speaking(on) { this.duck?.gain.setTargetAtTime(on ? .3 : 1, this.now(), on ? .12 : .6); }
 
@@ -104,7 +112,7 @@ export class Sound {
   $start(b) { this.#pluck(b, 294, 0, .12); this.#puff(b, 500, { at: .02, len: .1, gain: .06, q: 1 }); }
   $done(b) { for (const [i, f] of [392, 494, 587, 784].entries()) this.#pluck(b, f, i * .12, .12); }
   $unlock(b) { for (const [i, f] of [294, 440, 587, 740, 880].entries()) this.#pluck(b, f, i * .2, .075); this.#puff(b, 3000, { len: 1.4, gain: .02, q: .5, to: 6500, attack: .7 }); }
-  $time(b) { for (const [i, f] of [523, 659, 784].entries()) this.#note(b, f, { at: i * .22, len: 1.2, gain: .16, attack: .02 }); }
+  $time(b, later = 0) { for (const [i, f] of [523, 659, 784].entries()) this.#note(b, f, { at: later + i * .22, len: 1.2, gain: .16, attack: .02 }); }
   $later(b) { this.#pluck(b, 330, 0, .07); this.#pluck(b, 262, .14, .06); }
   $sit(b) { this._chair(.07, 0); this.#puff(b, 420, { at: .1, len: .12, gain: .09, q: .7 }); }
   $hello(b) { this.#pluck(b, 494, 0, .05); }

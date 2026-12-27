@@ -1,6 +1,7 @@
 // Sound, Zoya's voice and language, and what she remembers. One panel, opened from the "?" button.
 import { el } from './panels.js';
 import { api } from './api.js';
+import { patternList } from './patternview.js';
 
 export function optionsPanel(root, { sound, settings, world, set, controls, done }) {
   const W = world(), problem = el('p', { className: 'problem', role: 'alert' }), close = () => { removeEventListener('keydown', esc); panel.remove(); done(); }, esc = e => { if (e.key === 'Escape') close(); };
@@ -18,6 +19,6 @@ export function optionsPanel(root, { sound, settings, world, set, controls, done
   const panel = el('section', { className: 'panel side world options', role: 'dialog', 'aria-label': 'Settings and controls' }, el('h2', { textContent: 'Settings' }), el('div', { className: 'rows' },
     block('Sound', ...(sound.works ? [tick('Sound on', sound.levels.on, on => { sound.open(); sound.set({ on }); }), slide('Everything', 'all'), slide('Surroundings', 'place'), slide('Effects', 'effects', () => sound.fx('accept')), slide('Voice', 'voice')] : [el('p', { className: 'soft', textContent: 'This browser can\u2019t make the city\u2019s sounds. Everything else works.' })])),
     block('Zoya', ...(W.voice ? [tick('Speak her replies aloud', !!settings.voice, on => { settings.voice = on; settings.keep(); }), pick('Her voice', W.speaker || 'shalini', [['shalini', 'Shalini'], ['sanchita', 'Sanchita']], speaker => save({ speaker }))] : []), pick('Language', W.lang, [['en', 'English'], ['hi', 'Hinglish']], lang => save({ lang })), pick('Manner', W.tone, [['gentle', 'Gentle'], ['dry', 'Dry'], ['blunt', 'Blunt']], tone => save({ tone })), el('p', { className: 'soft', textContent: W.voice ? 'Her words are always on screen. The voice is AI, made by Sarvam.' : 'Her words are always on screen.' })),
-    ...(W.local ? [] : [memory]), block('Controls', controls)), problem, el('div', { className: 'ends' }, el('button', { type: 'button', className: 'main', textContent: 'Done', onclick: close })));
+    ...(W.local ? [] : [patternList({ set: plans => { W.plans = plans; } }), memory]), block('Controls', controls)), problem, el('div', { className: 'ends' }, el('button', { type: 'button', className: 'main', textContent: 'Done', onclick: close })));
   if (!W.local) remember(); addEventListener('keydown', esc); root.append(panel); panel.querySelector('input,select').focus({ preventScroll: true });
 }

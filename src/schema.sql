@@ -159,3 +159,16 @@ CREATE TABLE IF NOT EXISTS unlocks (
   event_id bigint NOT NULL REFERENCES mission_events ON DELETE CASCADE,
   PRIMARY KEY (user_id, item)
 );
+
+-- What the person has said about a pattern in what gets in their way: their own wording, or "leave this one alone".
+-- The count itself is never stored: it is read from their own recorded obstacles each time.
+CREATE TABLE IF NOT EXISTS pattern_notes (
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  kind text NOT NULL,
+  note text,
+  off boolean NOT NULL DEFAULT false,
+  asked_at timestamptz, -- when a plan was last offered, so that it isn't offered every time
+  PRIMARY KEY (user_id, kind)
+);
+-- Focus sessions. The length is in seconds, and empty means the mission's own minutes, so it can be extended without rewriting the mission.
+ALTER TABLE missions ADD COLUMN IF NOT EXISTS target_seconds int;
