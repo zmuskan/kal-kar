@@ -211,5 +211,6 @@ export class Character {
     this.meshes = meshes; this.motion = new Motion(this); this.ready = this.face.ready;
   }
   #clear() { if (!this.meshes) return; for (const m of this.meshes) { m.geometry.dispose(); if (!m.material.isMeshBasicMaterial) m.material.dispose(); this.group.remove(m); } this.group.remove(this.bones.hips); this.skeleton.dispose(); this.face.dispose(); }
+  dispose() { this.#clear(); this.meshes = null; } // for someone who has left for good
   update(dt, t, state) { this.motion.update(dt, t, state); this.face.update(t, state.loud); }
 }

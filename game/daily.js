@@ -31,7 +31,7 @@ export class Daily {
     this.laptops = new Map(); this.boards = Object.fromEntries(Object.entries(this.city.boards).map(([id, at]) => [id, new Board(this.scene, at)])); this.crowd.laptop = (seat, on) => (on ? this.#open(seat) : this.#shut(seat)); for (const q of this.crowd.list) if (q.type) this.#open(q.mine);
   }
   #open(seat) { if (!seat?.desk || this.laptops.has(seat)) return; const g = this.kitGroup(k => laptop(k)); g.position.set(seat.desk.x, seat.desk.y, seat.desk.z); g.rotation.y = seat.turn + Math.PI; this.laptops.set(seat, g); }
-  #shut(seat) { const g = this.laptops.get(seat); if (g) { this.scene.remove(g); this.laptops.delete(seat); } }
+  #shut(seat) { const g = this.laptops.get(seat); if (g) { this.scene.remove(g); g.traverse(m => m.geometry?.dispose()); this.laptops.delete(seat); } }
   free(id) { const r = ROOMS[id] || HOME; if (id === 'flat') return []; return this.city.seats.filter(s => s !== this.seat && Math.abs(s.x - r.x) < 12 && !this.crowd.taken.has(s) && !this.friends.sits(s)); }
   get room() { return this.where(); }
 

@@ -33,7 +33,7 @@ export class Friends {
   }
   leave() { this.trying = this.last = this.key = null; const ws = this.ws; this.ws = null; ws?.close(); this.#clear(); }
   #clear() { this.ws = null; this.code = null; this.mute(); for (const f of [...this.all.values()]) this.#drop(f); this.log = []; this.on.change?.(); }
-  #drop(f) { this.all.delete(f.id); f.gone = true; if (f.body) this.scene.remove(f.body.group); this.bubbles.drop(`f${f.id}`); }
+  #drop(f) { this.all.delete(f.id); f.gone = true; if (f.body) { this.scene.remove(f.body.group); f.body.dispose(); } this.bubbles.drop(`f${f.id}`); }
   #add(w) { const f = { ...w, to: w.at, p: { x: w.at[0], y: w.at[1], z: w.at[2] }, turn: w.at[3], speed: 0, t: Math.random() * 9, loud: 0 }; this.all.set(w.id, f); f.body = new Character(w.look, { detail: this.detail }); f.body.ready.then(() => { if (!f.gone) this.scene.add(f.body.group); }); return f; }
   #hear(b) {
     if (b.t === 'new') { const f = this.#add(b.who); this.on.note?.(`${f.name} is here.`); return this.on.change?.(); } if (b.t === 'care') return this.on.care?.(); if (b.t === 'say') { const mine = b.id === this.id, name = mine ? this.name : this.all.get(b.id)?.name; if (!name) return; if (this.all.get(b.id)?.quiet) return; this.log.push([name, b.text, b.id]); this.log.splice(0, this.log.length - 40); this.bubbles.say(mine ? 'me' : `f${b.id}`, b.text); return this.on.chat?.(); }
