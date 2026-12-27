@@ -22,9 +22,25 @@ export const MEMORIES = {
   measure: ['Pencil marks', 'Somebody has been measuring the ceiling, once a week, to prove it is coming down. The marks do go down. So does the handwriting: they were sitting, by the end. The ceiling is where it was.'],
   bed: ['A bed, turned down', 'The only room with anything different in it: a window, a clean sheet, and a card saying \u201CStay as long as you want. Not a minute longer.\u201D'],
   air: ['Outside air', 'It smells of rain on a hot road, and somebody frying something. It was on the other side of a coat of paint the whole time.'],
+  boots: ['Rubber boots, five pairs', 'All different sizes. Inside the smallest pair, a name has been crossed out and the next child\u2019s written under it, and the next.'],
+  log: ['The pump man\u2019s log', '\u201CTuesday: water up. Wednesday: water up. Thursday: asked for help. Friday: water down.\u201D He has underlined Thursday.'],
+  shelf: ['The top shelf', 'Everything that mattered was carried up here first: the photographs, the school certificates, a radio, and the cat\u2019s bowl.'],
+  floor: ['The floor', 'Small coloured tiles, set by hand, a whole wheel of them. It took somebody a year. It was under there the entire time, and nothing has happened to it.'],
   plain: ['An ordinary mirror', 'Cheap, clean, a little too low. It shows you the way a friend would see you across a table.'],
 };
+export const HELPERS = {
+  latha: { name: 'Latha', lines: ['I\u2019ve been at this with a bucket since morning. I know how it looks. It was that or watch it.', 'There\u2019s a pump in the laundry with two handles. I\u2019ve only got the one pair of hands. Give me a minute and I\u2019ll meet you there.', 'It looks bottomless when the lights are bad. It comes up to here on me. I\u2019ve measured.'] },
+};
 export const NOTES = {
+  edge: ['The water', 'It is perfectly black and perfectly still, and it could be any depth. Somebody has painted a line on the wall with a note: \u201CWaist. It only looks like more.\u201D'],
+  mark: ['The tide mark', 'A brown line runs round every wall at the same height. Below it the plaster is a different colour. Somebody has written the date the water left, and drawn a small sun.'],
+  shaft6: ['The shaft', 'Water is running down all four sides of it, past every lit window, and there is no sound of it reaching anything.'],
+  twohandles: ['A pump with two handles', 'One on each side, too far apart for one person\u2019s arms. It wasn\u2019t made that way by mistake. There was a woman on the ledge with a bucket.'],
+  boat: ['A tin boat', 'It has had the best week of its life.'],
+  kettle: ['The stove', 'The gas still works. There is a kettle on it and a note: \u201CFeet wet, tea hot.\u201D'],
+  washing: ['Everyone\u2019s washing', 'Nobody has sorted it by flat. It goes back to whoever it fits. The whole room smells of soap, and it is the driest place in the building.'],
+  levels: ['Marks on the wall', 'One for every flood, each with a year. They are all below the ceiling. Every single one has a later date written beside it: when it went down.'],
+  waiting: ['The waiting room', 'Rows of seats, a stopped clock, luggage resting against the ceiling. It is very quiet. You are breathing. You check, and you still are.'],
   lodge: ['The bell', 'It rings in another room, and then in the room after that, and then in one below you. Nobody comes. On the counter: \u201CPlease let yourself in. Please let yourself out.\u201D'],
   rules: ['House rules', '1. All rooms are number 5. 2. Do not run in the corridor; it doesn\u2019t like it. 3. The windows do not open. (Someone has crossed out \u201Cdo not\u201D and written \u201Chave not been\u201D.)'],
   shaft5: ['The shaft', 'After the corridors it is almost too much room. You notice your shoulders come down. Behind one of the lit windows somebody is standing exactly as you are, getting their breath.'],

@@ -15,6 +15,9 @@ export const KINDS = {
   reader: { brain: 'wander', speed: .7, gap: 2, sound: 'meter', every: [3, 7], caption: 'a meter, counting' }, // the light sinks as it comes near
   folded: { brain: 'fold', speed: 0, gap: 2, sound: 'creak', every: [6, 14], caption: 'something too big for its room, shifting' },
   inwall: { brain: 'inwall', speed: 1.3, gap: 1.4, sound: 'scrape', every: [4, 9], caption: 'something in the wall, keeping pace with you' },
+  umbrella: { brain: 'wander', speed: .6, gap: 2, sound: 'wade', every: [1.5, 2.6], caption: 'somebody walking, with rain falling only on them' },
+  shade: { brain: 'glide', speed: .8, gap: 5.5, sound: 'gulp', every: [7, 15], caption: 'something passing under the water', tags: ['water'] },
+  drowned: { brain: 'watch', speed: 0, gap: 7, sound: 'groan', every: [12, 24], caption: 'a low sound, through the water', tags: ['water'] },
   dummy: { brain: 'still', speed: 1.5, gap: 1.7, sound: 'wood', every: [2, 5], caption: 'wood knocking on tile', tags: ['dolls'], sneaks: true },
 };
 
@@ -29,7 +32,7 @@ export class Creature {
     if (d < this.gap * .55 && this.brain !== 'listen' && this.brain !== 'ceiling') this.vanish(18);
     if ((this.due -= dt) <= 0) { this.due = rand(this.rnd, ...this.every); if (this.shown > .5 && this.loud(w)) return this.sound; } return null;
   }
-  loud() { return this.brain === 'wander' || this.brain === 'still' || this.brain === 'inwall' ? this.moved > 0 : this.brain === 'listen' ? this.state !== 'hush' : this.brain === 'follow' ? this.state === 'walk' || this.state === 'extra' : true; }
+  loud() { return this.brain === 'wander' || this.brain === 'still' || this.brain === 'inwall' || this.brain === 'glide' ? this.moved > 0 : this.brain === 'listen' ? this.state !== 'hush' : this.brain === 'follow' ? this.state === 'walk' || this.state === 'extra' : true; }
   vanish(seconds) { this.is('gone', seconds); this.path = null; }
   face(p) { this.goal = Math.atan2(p.x - this.p.x, p.z - this.p.z); }
   // Along a path, one corner at a time.
@@ -66,6 +69,8 @@ export class Creature {
   $fold(dt, w, d) { const near = d < 7 && w.sees(this.p); this.state = near ? 'notice' : 'idle'; const to = near ? Math.max(-.9, Math.min(.9, turnTo(this.turn, Math.atan2(w.p.x - this.p.x, w.p.z - this.p.z)))) : 0; this.look += (to - this.look) * (1 - Math.exp(-dt * .9)); }
   // Behind the plaster. It slides along its stretch of wall to stay level with you, and flattens out when you come close.
   $inwall(dt, w, d) { const k = this.along || 'z', at = this.home[k], [a, b] = this.line || [at - 4, at + 4], to = Math.max(a, Math.min(b, w.p[k])), gap = to - this.p[k]; this.press = Math.max(0, Math.min(1, (this.press || 0) + dt * (d < 6.5 && d > 1.5 ? .5 : -1.4))); if (d < 9 && Math.abs(gap) > .5) { const s = Math.min(Math.abs(gap) - .4, this.speed * dt) * Math.sign(gap); this.p[k] += s; this.moved = Math.abs(s) / dt; this.state = 'walk'; } else this.state = 'idle'; }
+  // A shape under the surface, going round and round. It dives long before you reach it, and there is nothing to dive into.
+  $glide(dt, w, d) { if (this.hidden?.()) return this.vanish(20); if (d < this.gap * .7) return this.vanish(rand(this.rnd, 8, 16)); if (this.state === 'walk') { if (this.walk(dt, this.speed)) this.is('idle', rand(this.rnd, 0, 2)); return; } if ((this.wait -= dt) <= 0) { const to = this.stops[Math.floor(this.rnd() * this.stops.length)]; this.path = to && w.nav.path(this.p, to); this.is(this.path?.length && this.path.length < 14 ? 'walk' : 'idle', 2); } }
   // Never moves while you can see it. It wants to be a little nearer each time, and stops well short of you.
   $still(dt, w, d) { if (w.looked(this.p) || w.gentle) { this.state = 'still'; return; } if (d < this.gap + .6 || d > 16) return; this.state = 'creep'; if (!this.path?.length) this.path = w.nav.path(this.p, w.p)?.slice(0, 2); if (this.path?.length && dist(this.p, this.home) < (this.leash || 7)) this.walk(dt, this.speed); else { this.path = null; this.face(w.p); } this.face(w.p); this.pose = Math.floor(this.t * 1.3); }
 }

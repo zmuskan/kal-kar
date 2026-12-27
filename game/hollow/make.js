@@ -54,4 +54,4 @@ export class Maker extends Kit {
     for (const m of group.children) { m.geometry.applyMatrix4(inv); m.matrixAutoUpdate = true; } group.position.set(at.x, at.y || 0, at.z); group.rotation.y = turn; return group;
   }
 }
-export const wipe = root => { root.traverse(o => { if (o.isMesh || o.isPoints || o.isInstancedMesh) { o.geometry?.dispose(); o.dispose?.(); if (o.userData.own) for (const m of [o.material].flat()) { m.map?.dispose?.(); m.dispose(); } } if (o.isSkinnedMesh) o.skeleton?.dispose(); }); root.clear(); };
+export const wipe = root => { root.traverse(o => { if (o.isMesh || o.isPoints || o.isLine) { o.geometry?.dispose(); o.dispose?.(); if (o.userData.own) for (const m of [o.material].flat()) { m.map?.dispose?.(); m.dispose(); } } if (o.isSkinnedMesh) o.skeleton?.dispose(); }); root.clear(); };

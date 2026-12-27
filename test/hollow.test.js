@@ -12,7 +12,7 @@ import { lift } from '../game/hollow/lift.js';
 import { Party } from '../game/hollow/party.js';
 import { slide } from '../game/physics.js';
 
-const ALL = [0, 1, 2, 3, 4, 5], HOUSES = await Promise.all(ALL.map(n => import(`../game/hollow/floor${n}.js`))), blank = () => recall(null).memory;
+const ALL = [0, 1, 2, 3, 4, 5, 6], HOUSES = await Promise.all(ALL.map(n => import(`../game/hollow/floor${n}.js`))), blank = () => recall(null).memory;
 const lay = (n, set = {}, memory = blank()) => { const settings = clean(set), allows = t => !settings.off.includes(t), s = new Stage(n, HOUSES[n].plan({ allows }), { settings, memory }); HOUSES[n].furnish(s); lift(s, { doors: 1 }); return s; };
 // Which things can be stood next to, starting from where you come in.
 const reach = (s, from) => { const nav = s.plan.nav(s.solids), d = nav.flood(from.x, from.z), got = (x, z) => nav.free(x, z) && d[Math.floor(z) * s.plan.w + Math.floor(x)] >= 0; return { nav, got, use: u => { u.move?.(u); for (let a = -2; a <= 2; a += .5) for (let b = -2; b <= 2; b += .5) if (Math.hypot(a, b) < u.r && got(u.x + a, u.z + b)) return true; return false; } }; };
@@ -28,7 +28,7 @@ test('everything on every built floor can be walked to, at any comfort setting',
   for (const n of ALL) for (const set of SETS) {
     const s = lay(n, set), at = `floor ${n} with ${JSON.stringify(set)}`, h = hand(s); let R = reach(s, HOUSES[n].START);
     // Open whatever says it can be opened, as a player would, until nothing new comes within reach.
-    for (let round = 0; round < 6; round++) { let any = false; for (const u of s.uses) for (let k = 0; k < 4; k++) if (/^(shelf|clutter|through|almirah|curtain|yours|narrow)/.test(u.id) && (!u.when || u.when()) && R.use(u)) { u.act(h); any = true; R = reach(s, HOUSES[n].START); if (!u.when || !u.when()) break; } if (!any) break; }
+    for (let round = 0; round < 6; round++) { let any = false; for (const u of s.uses) for (let k = 0; k < 4; k++) if (/^(shelf|clutter|through|almirah|curtain|yours|narrow|deep|pump|talk-latha)/.test(u.id) && (!u.when || u.when()) && R.use(u)) { u.act(h); any = true; R = reach(s, HOUSES[n].START); if (!u.when || !u.when()) break; } if (!any) break; }
     for (const u of s.uses) if (u.id !== 'mine') assert.ok(R.use(u), `${u.id} is out of reach on ${at}`);
     assert.ok(R.got(31, 3.5) || R.nav.near(31, 3.5, 1), `the lift is out of reach on ${at}`);
   }
@@ -112,3 +112,11 @@ test('Floor 5: the tight route is behind a question, and is not there at all whe
   const off = lay(5, { off: ['closed'] }); assert.ok(!off.plan.rooms.some(r => /^narrow/.test(r.id)) && !off.uses.some(u => /^narrow/.test(u.id)) && !off.things.some(t => /^wall/.test(t.id))); for (const r of off.plan.rooms) if (!r.pit && !/way|side|lift|stair|down/.test(r.id)) assert.ok(r.h - (r.low || 0) >= 2.5, `${r.id} is ${r.h} m high`);
 });
 test('Floor 5: three shutters let the air in, and stay open', () => { const s = lay(5), h = hand(s), end = s.uses.find(u => u.id === 'memory-air'); assert.ok(!end.when()); for (const i of [0, 1, 2]) s.uses.find(u => u.id === `shutter${i}`).act(h); assert.ok(end.when() && s.glad > .4); assert.ok(lay(5, {}, s.memory).uses.find(u => u.id === 'memory-air').when()); assert.ok(s.plan.ground(47, 50) < -1.5); });
+test('Floor 6: the pumps bring the water down, and the last one takes two people', () => {
+  const s = lay(6), h = hand(s), W = s.water, use = id => s.uses.find(u => u.id === id), run = n => { for (let i = 0; i < n * 20; i++) { W.tick(.05); for (const f of s.each) f(.05, h); } }; h.p = { x: 31, y: 0, z: 24 }; assert.ok(W.depth({ x: 31, z: 24 }) > .4 && W.depth({ x: 31, z: 24 }) < .8, 'never past the waist'); assert.equal(W.depth({ x: 31, z: 8 }), 0); assert.equal(W.depth({ x: 20, z: 40 }), 0, 'the ledge is dry');
+  use('pump0').act(h); run(20); const one = W.level; assert.ok(one < -.2); use('pump2').act(h); assert.match(h.stood.at(-1), /two handles/); assert.ok(use('pump2').when()); use('talk-latha').act(h); run(1); use('pump1').act(h); assert.ok(!use('memory-floor').when()); use('pump2').act(h); run(30); assert.equal(W.depth({ x: 31, z: 24 }), 0); assert.ok(use('memory-floor').when()); const again = lay(6, {}, s.memory); assert.ok(again.water.level < -.6 && !again.uses.find(u => u.id === 'pump0').when());
+});
+test('Floor 6: the drowned stairs are asked for, have two ways out, and there is no water at all when water is off', () => {
+  const s = lay(6), h = hand(s), at = () => reach(s, HOUSES[6].START); assert.ok(!at().got(42.5, 63.5)); s.uses.find(u => u.id === 'deep0').act(h); const from = HOUSES[6].START, R = at(); assert.ok(R.got(42.5, 63.5)); for (const x of [37.5, 47.5]) assert.ok(R.nav.path({ x: 42.5, z: 63.5 }, { x, z: 52.5 }) && R.got(x, 54.5)); assert.ok(s.water.under({ x: 42, y: -1.7, z: 66 }) && !s.water.under({ x: 31, y: -.3, z: 24 }) && from);
+  const off = lay(6, { off: ['water'] }); assert.equal(off.water, undefined); assert.ok(!off.plan.rooms.some(r => r.wet === 'deep') && !off.uses.some(u => /^deep/.test(u.id)) && !off.beasts.some(b => ['shade', 'drowned'].includes(b.kind)) && !off.loops.some(l => l.name === 'flow')); assert.ok(off.uses.find(u => u.id === 'memory-floor').when());
+});

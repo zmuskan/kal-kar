@@ -4,7 +4,7 @@ import { slide } from '../physics.js';
 
 export class Plan {
   constructor(w, d) { this.w = w; this.d = d; this.cell = new Int16Array(w * d).fill(-1); this.rooms = []; this.ramps = []; }
-  // h: ceiling height. look: which wall, floor and ceiling to use. pit: no floor or ceiling, and nobody can step in. low: the floor is this far below (a negative number).
+  // h: ceiling height. look: which wall, floor and ceiling to use. pit: no floor or ceiling, and nobody can step in. low: the floor is this far below (a negative number). wet: 'pool' or 'deep', if water stands in it.
   room(id, x0, z0, x1, z1, o = {}) { const r = { id, x0, z0, x1, z1, h: 3, look: 'plain', ...o }; const n = this.rooms.push(r) - 1; for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) this.cell[z * this.w + x] = n; return r; }
   at(x, z) { const i = Math.floor(x), j = Math.floor(z); return i < 0 || j < 0 || i >= this.w || j >= this.d ? null : this.rooms[this.cell[j * this.w + i]] || null; }
   open(x, z) { const r = this.at(x, z); return !!r && !r.pit; }
@@ -30,20 +30,23 @@ export class Plan {
   }
   // Squares where somebody `r` wide can stand, given everything solid.
   nav(solids, r = .34) {
-    const ok = new Uint8Array(this.w * this.d); for (let z = 0; z < this.d; z++) for (let x = 0; x < this.w; x++) { if (!this.open(x + .5, z + .5)) continue; const p = slide({ x: x + .5, z: z + .5 }, 0, 0, r, solids, 0); ok[z * this.w + x] = Math.hypot(p.x - x - .5, p.z - z - .5) < .22 ? 1 : 0; }
-    return new Nav(this, ok);
+    const ok = new Uint8Array(this.w * this.d); for (let z = 0; z < this.d; z++) for (let x = 0; x < this.w; x++) { if (!this.open(x + .5, z + .5)) continue; const p = slide({ x: x + .5, z: z + .5 }, 0, 0, r, solids, this.ramps.some(q => !q.inner && x + .5 > q.x0 && x + .5 < q.x1 && z + .5 > q.z0 && z + .5 < q.z1) ? 0 : this.ground(x + .5, z + .5)); ok[z * this.w + x] = Math.hypot(p.x - x - .5, p.z - z - .5) < .22 ? 1 : 0; }
+    // A rail or a gate thinner than a square lies on the line between two of them.
+    const cut = new Uint8Array(this.w * this.d), thin = solids.filter(b => !b.round && Math.min(b.x1 - b.x0, b.z1 - b.z0) < .5), shut = (x, z) => { const y = this.ground(x, z); return thin.some(b => x > b.x0 - .04 && x < b.x1 + .04 && z > b.z0 - .04 && z < b.z1 + .04 && y + .3 < b.y1 && y + 1.7 > b.y0); }; if (thin.length) for (let z = 0; z < this.d; z++) for (let x = 0; x < this.w; x++) if (ok[z * this.w + x]) cut[z * this.w + x] = (shut(x + 1, z + .5) ? 1 : 0) | (shut(x + .5, z + 1) ? 2 : 0);
+    return new Nav(this, ok, cut);
   }
 }
 export class Nav {
-  constructor(plan, ok) { this.plan = plan; this.ok = ok; }
+  constructor(plan, ok, cut) { this.plan = plan; this.ok = ok; this.cut = cut; }
+  joined(a, b) { const m = Math.min(a, b); return !(this.cut[m] & (Math.abs(a - b) === 1 ? 1 : 2)); }
   free(x, z) { const { w, d } = this.plan, i = Math.floor(x), j = Math.floor(z); return i >= 0 && j >= 0 && i < w && j < d && !!this.ok[j * w + i]; }
   // The nearest square to stand on.
   near(x, z, max = 4) { let best = null, far = max; for (let j = -max; j <= max; j++) for (let i = -max; i <= max; i++) { const a = Math.floor(x) + i + .5, b = Math.floor(z) + j + .5, e = Math.hypot(a - x, b - z); if (e < far && this.free(a, b)) { far = e; best = { x: a, z: b }; } } return best; }
   // How many steps every reachable square is from here.
-  flood(x, z) { const { w, d } = this.plan, dist = new Int32Array(w * d).fill(-1), s = this.near(x, z); if (!s) return dist; const q = [Math.floor(s.z) * w + Math.floor(s.x)]; dist[q[0]] = 0; for (let n = 0; n < q.length; n++) { const c = q[n], cx = c % w; for (const [i, k] of [[1, c + 1], [-1, c - 1], [0, c + w], [0, c - w]]) if (cx + i >= 0 && cx + i < w && k >= 0 && k < w * d && dist[k] < 0 && this.ok[k]) { dist[k] = dist[c] + 1; q.push(k); } } return dist; }
+  flood(x, z) { const { w, d } = this.plan, dist = new Int32Array(w * d).fill(-1), s = this.near(x, z); if (!s) return dist; const q = [Math.floor(s.z) * w + Math.floor(s.x)]; dist[q[0]] = 0; for (let n = 0; n < q.length; n++) { const c = q[n], cx = c % w; for (const [i, k] of [[1, c + 1], [-1, c - 1], [0, c + w], [0, c - w]]) if (cx + i >= 0 && cx + i < w && k >= 0 && k < w * d && dist[k] < 0 && this.ok[k] && this.joined(c, k)) { dist[k] = dist[c] + 1; q.push(k); } } return dist; }
   path(a, b) {
     const e = this.near(b.x, b.z), s = this.near(a.x, a.z); if (!e || !s) return null; const { w } = this.plan, dist = this.flood(e.x, e.z); let c = Math.floor(s.z) * w + Math.floor(s.x); if (dist[c] < 0) return null; const out = [];
-    while (dist[c] > 0) { const n = [c + 1, c - 1, c + w, c - w].find(k => dist[k] === dist[c] - 1); c = n; out.push({ x: c % w + .5, z: Math.floor(c / w) + .5 }); }
+    while (dist[c] > 0) { const n = [c + 1, c - 1, c + w, c - w].find(k => dist[k] === dist[c] - 1 && this.joined(c, k)); c = n; out.push({ x: c % w + .5, z: Math.floor(c / w) + .5 }); }
     return out.filter((p, i) => i === out.length - 1 || !i || (out[i + 1].x - p.x) !== (p.x - out[i - 1].x) || (out[i + 1].z - p.z) !== (p.z - out[i - 1].z)); // corners only
   }
 }
