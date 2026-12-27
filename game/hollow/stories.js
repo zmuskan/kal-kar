@@ -14,6 +14,10 @@ export const MEMORIES = {
   tin: ['A biscuit tin', 'Small notes and coins, and a list of everyone who put them in. At the top: \u201CFor whoever needs it. Don\u2019t ask who.\u201D'],
   plate: ['A covered plate', 'Two rotis, dal, half an onion. A slip of paper says \u201Clate shift\u201D. It doesn\u2019t say whose. It is still warm.'],
   lamp: ['The whole colony, lit', 'Nothing new came into this place tonight. There is exactly as much as there was before. It only goes further.'],
+  coat: ['In a coat pocket', 'A folded list, in small neat writing: \u201CThings to say. 1. How do you know the host. 2. Nice lights. 3. Ask about them.\u201D Somebody else practised for this too.'],
+  frame: ['The frame with a mirror in it', 'Every other picture has a gap in it. This one is only the gap. It is a perfectly good picture.'],
+  chairs: ['Two chairs', 'One is still warm. Someone came out here to be alone and then, by the look of it, left the other chair ready in case.'],
+  space: ['The space at the table', 'Nobody says anything clever. Somebody passes you a cup. After a while you notice you have stopped listening to the music.'],
   plain: ['An ordinary mirror', 'Cheap, clean, a little too low. It shows you the way a friend would see you across a table.'],
 };
 export const NOTES = {
@@ -33,6 +37,12 @@ export const NOTES = {
   television: ['The television', 'It gets one channel, and only the sound. The whole lane comes to listen on match days. There are ring marks from eleven different cups.'],
   wire: ['A coil of wire', 'Good copper, wound carefully. A label: \u201CSpare. Belongs to all of us.\u201D There is a board at the end of the lane that could use it.'],
   board: ['The board', 'Three lines, and a supply that was only ever built for two. If they were joined, they would share. It would take a length of good wire.'],
+  badges: ['Name badges', 'Every name you can think of. There are eleven blank ones and a pen, for people who weren\u2019t on the list and came anyway. Several of the blank ones have been used.'],
+  photos: ['The photographs', 'Weddings, trips, somebody\u2019s roof at Diwali. In each one there is a space, about a person wide. Nobody in the pictures seems to have noticed it.'],
+  emptymirror: ['The mirror', 'You, and a big bright empty room. The laughing behind you hasn\u2019t stopped.'],
+  pose: ['The photograph', 'They shuffle up. They smile. They leave exactly enough room for you, in exactly the wrong way: nobody is standing next to it.'],
+  sofa: ['The sofa', 'You sit. The conversation flows round you like water round a stone. It isn\u2019t about you. You check: it really isn\u2019t about you.'],
+  table: ['Four cups', 'A round table, four cups, nobody. The kitchen is the only quiet room here. You passed three people on their own on the way.'],
   cover: ['A dust sheet', 'You pull the cloth over the glass. The hall is a little quieter.'],
 };
 // What is written on the doors nobody has opened.
@@ -47,4 +57,10 @@ export const NEIGHBOURS = {
   meena: { name: 'Meena', lines: ['Everyone puts in what they have. Today that was onions, onions and a lemon.', 'I cook for the number of doors, not the number of people who said they\u2019d eat.', 'The kitchen goes dark when the rooms are on. Joseph keeps choosing. I wouldn\u2019t want to be Joseph.'] },
   pooja: { name: 'Pooja', lines: ['The exam is in nine days. The candle is good for six. So I read fast.', 'It\u2019s loud in here, but it\u2019s my kind of loud. I can\u2019t study when it\u2019s quiet.', 'That almirah rolls, you know. Don\u2019t tell the meter.'] },
   joseph: { name: 'Joseph', lines: ['Three lines, and power for two. Every evening I decide who sits in the dark. It\u2019s only a switch. It doesn\u2019t feel like one.', 'I asked for a bigger machine. They sent me a form to ask for the form.', 'If somebody had a length of wire, I\u2019d try something my teacher once drew on the back of his hand.'] },
+};
+// Three people on the fourth floor who came by themselves.
+export const ALONE = {
+  anu: { name: 'Anu', lines: ['Oh! Hi. I\u2019ve been reading this label for twenty minutes. It\u2019s a fire notice. I know a lot about the fire exits now. I might go and stand in the kitchen.', 'I nearly didn\u2019t come. I say that every time.'] },
+  dev: { name: 'Dev', lines: ['I\u2019m not hiding. I\u2019m looking for my coat. I\u2019m not wearing a coat today, so it could take a while. Is there tea somewhere?', 'Everyone in there looks like they\u2019ve known each other for years. Half of them met tonight. I asked.'] },
+  noor: { name: 'Noor', lines: ['There\u2019s nothing playing in these. The headphones. They\u2019re so I look busy. You\u2019re the first person I\u2019ve told. Come to the kitchen later?', 'It\u2019s easier with one person. It was always easier with one person.'] },
 };

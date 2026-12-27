@@ -9,22 +9,23 @@ import { THEMES, DEFAULTS, clean, recall, howMany } from '../game/hollow/setting
 import { Creature, KINDS, SELVES, self } from '../game/hollow/creatures.js';
 import { MEMORIES } from '../game/hollow/stories.js';
 import { lift } from '../game/hollow/lift.js';
+import { Party } from '../game/hollow/party.js';
 import { slide } from '../game/physics.js';
 
-const HOUSES = await Promise.all([0, 1, 2, 3].map(n => import(`../game/hollow/floor${n}.js`))), blank = () => recall(null).memory;
+const HOUSES = await Promise.all([0, 1, 2, 3, 4].map(n => import(`../game/hollow/floor${n}.js`))), blank = () => recall(null).memory;
 const lay = (n, set = {}, memory = blank()) => { const settings = clean(set), allows = t => !settings.off.includes(t), s = new Stage(n, HOUSES[n].plan({ allows }), { settings, memory }); HOUSES[n].furnish(s); lift(s, { doors: 1 }); return s; };
 // Which things can be stood next to, starting from where you come in.
 const reach = (s, from) => { const nav = s.plan.nav(s.solids), d = nav.flood(from.x, from.z), got = (x, z) => nav.free(x, z) && d[Math.floor(z) * s.plan.w + Math.floor(x)] >= 0; return { nav, got, use: u => { u.move?.(u); for (let a = -2; a <= 2; a += .5) for (let b = -2; b <= 2; b += .5) if (Math.hypot(a, b) < u.r && got(u.x + a, u.z + b)) return true; return false; } }; };
 const hand = s => ({ stage: s, p: { x: 0, y: 0, z: 0 }, memory: s.memory, settings: s.settings, stood: [], fx() {}, say(t) { this.stood.push(t); }, note(...a) { this.stood.push(a.join(' ')); }, dust() {}, done(id) { s.memory.done.push(id); }, collect(id) { s.memory.memories.push(id); }, leave() { this.left = true; }, panel() { this.lift = true; }, bring() {}, words: { caption() {} }, steady: 0 });
 
 test('players cannot see the building until it is switched on, and floors that are not built stay shut', () => {
-  assert.equal(OPEN, false); assert.equal(FLOORS.length, 9); assert.deepEqual(FLOORS.filter(f => f.built).map(f => f.n), [0, 1, 2, 3]);
+  assert.equal(OPEN, false); assert.equal(FLOORS.length, 9); assert.deepEqual(FLOORS.filter(f => f.built).map(f => f.n), [0, 1, 2, 3, 4]);
   const m = blank(), s = clean({}); assert.deepEqual(openFloors(m, s), [0, 1]); m.reached = [1]; assert.deepEqual(openFloors(m, s), [0, 1, 2]); assert.deepEqual(openFloors({ ...m, reached: [1, 2] }, s), [0, 1, 2, 3]);
-  assert.deepEqual(openFloors(blank(), clean({ skip: [1] })), [0, 2]); assert.equal(nextFloor(0, 1, s), 1); assert.equal(nextFloor(0, 1, clean({ skip: [1] })), 2); assert.equal(nextFloor(3, 1, s), null); assert.equal(nextFloor(2, -1, clean({ skip: [1] })), 0);
+  assert.deepEqual(openFloors(blank(), clean({ skip: [1] })), [0, 2]); assert.equal(nextFloor(0, 1, s), 1); assert.equal(nextFloor(0, 1, clean({ skip: [1] })), 2); assert.equal(nextFloor(4, 1, s), null); assert.equal(nextFloor(2, -1, clean({ skip: [1] })), 0);
 });
 test('everything on every built floor can be walked to, at any comfort setting', () => {
   const SETS = [{}, { level: 0 }, { level: 2 }, { off: Object.keys(THEMES) }, ...Object.keys(THEMES).map(t => ({ off: [t] }))];
-  for (const n of [0, 1, 2, 3]) for (const set of SETS) {
+  for (const n of [0, 1, 2, 3, 4]) for (const set of SETS) {
     const s = lay(n, set), at = `floor ${n} with ${JSON.stringify(set)}`, h = hand(s); let R = reach(s, HOUSES[n].START);
     // Open whatever says it can be opened, as a player would, until nothing new comes within reach.
     for (let round = 0; round < 6; round++) { let any = false; for (const u of s.uses) for (let k = 0; k < 4; k++) if (/^(shelf|clutter|through|almirah|curtain|yours)/.test(u.id) && (!u.when || u.when()) && R.use(u)) { u.act(h); any = true; R = reach(s, HOUSES[n].START); if (!u.when || !u.when()) break; } if (!any) break; }
@@ -33,11 +34,11 @@ test('everything on every built floor can be walked to, at any comfort setting',
   }
 });
 test('the lift can be reached from the door and from both stairs before anything has been opened', () => {
-  for (const n of [0, 1, 2, 3]) { for (const from of [HOUSES[n].START, { x: 20, z: 8.9 }, { x: 23, z: 8.9 }]) { const s = lay(n), { nav, got } = reach(s, from); const spots = nav.ok.reduce((k, v) => k + v, 0); assert.ok(spots > 150, `floor ${n} has ${spots} squares`); assert.ok(s.uses.some(u => u.id === 'lift')); assert.ok(got(31.5, 4) || got(30.5, 4) || got(31.5, 5.5), `lift on ${n} from ${from.x}`); } }
+  for (const n of [0, 1, 2, 3, 4]) { for (const from of [HOUSES[n].START, { x: 20, z: 8.9 }, { x: 23, z: 8.9 }]) { const s = lay(n), { nav, got } = reach(s, from); const spots = nav.ok.reduce((k, v) => k + v, 0); assert.ok(spots > 150, `floor ${n} has ${spots} squares`); assert.ok(s.uses.some(u => u.id === 'lift')); assert.ok(got(31.5, 4) || got(30.5, 4) || got(31.5, 5.5), `lift on ${n} from ${from.x}`); } }
 });
 test('walls hold: nobody can be pushed out of a room', () => {
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (const n of [0, 1, 2, 3]) { const s = lay(n), p = { x: HOUSES[n].START.x, z: HOUSES[n].START.z }; let a = 0; for (let i = 0; i < 6000; i++) { if (i % 25 === 0) a = rnd() * 6.283; const q = slide(p, Math.sin(a) * .2, Math.cos(a) * .2, .28, s.solids, 0); p.x = q.x; p.z = q.z; assert.ok(s.plan.open(p.x, p.z), `floor ${n}: outside at ${p.x.toFixed(2)}, ${p.z.toFixed(2)}`); } }
+  for (const n of [0, 1, 2, 3, 4]) { const s = lay(n), p = { x: HOUSES[n].START.x, z: HOUSES[n].START.z }; let a = 0; for (let i = 0; i < 6000; i++) { if (i % 25 === 0) a = rnd() * 6.283; const q = slide(p, Math.sin(a) * .2, Math.cos(a) * .2, .28, s.solids, 0); p.x = q.x; p.z = q.z; assert.ok(s.plan.open(p.x, p.z), `floor ${n}: outside at ${p.x.toFixed(2)}, ${p.z.toFixed(2)}`); } }
 });
 test('a theme that is switched off is left out of every floor', () => {
   const off = t => [1, 2].map(n => lay(n, { off: [t] })); assert.ok(lay(1).beasts.some(b => b.kind === 'ticker')); for (const s of off('spiders')) assert.ok(!s.beasts.some(b => b.kind === 'ticker'));
@@ -48,14 +49,14 @@ test('a theme that is switched off is left out of every floor', () => {
 test('creature settings: none, few and gentle', () => {
   for (const n of [1, 2, 3]) { const all = lay(n).beasts.length, few = lay(n, { creatures: 'few' }).beasts.length; assert.equal(lay(n, { creatures: 'none' }).beasts.length, 0); assert.ok(few > 0 && few < all, `${few} of ${all}`); assert.ok(!lay(n, { level: 0 }).beasts.some(b => KINDS[b.kind].sneaks && b.sneaks)); } assert.equal(howMany(clean({ creatures: 'few' }), 6), 2);
 });
-test('every floor sounds and looks like itself', () => { const a = [0, 1, 2, 3].map(n => lay(n)); assert.equal(new Set(a.map(s => s.loops.map(l => l.name).sort().join())).size, 4); assert.ok(a[1].hands.length >= 100, 'clocks'); assert.ok(a[2].glass.flatMap(g => g.panels).length >= 20, 'mirrors'); });
+test('every floor sounds and looks like itself', () => { const a = [0, 1, 2, 3, 4].map(n => lay(n)); assert.equal(new Set(a.map(s => s.loops.map(l => l.name).sort().join())).size, 5); assert.ok(a[1].hands.length >= 100, 'clocks'); assert.ok(a[2].glass.flatMap(g => g.panels).length >= 20, 'mirrors'); });
 test('settings and memory survive a reload, and anything broken falls back to the defaults', () => {
   const box = {}, store = { getItem: k => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }, a = recall(store); assert.equal(a.known, false); a.settings = clean({ off: ['dolls', 'nonsense'], skip: [2, 99], level: 9, volume: { all: 5, effects: .2 } }); a.memory.reached.push(1); a.memory.memories.push('timer'); a.memory.brought = 'my application'; a.save();
   const b = recall(store); assert.equal(b.known, true); assert.deepEqual(b.settings.off, ['dolls']); assert.deepEqual(b.settings.skip, [2]); assert.equal(b.settings.level, 1); assert.equal(b.settings.volume.all, 1); assert.equal(b.settings.volume.effects, .2); assert.deepEqual(b.memory.reached, [1]); assert.equal(b.memory.brought, 'my application'); b.forget(); assert.equal(recall(store).memory.brought, null); assert.deepEqual(recall(store).settings.off, ['dolls']);
   box['kk-hollow'] = '{broken'; assert.deepEqual(recall(store).settings, clean(DEFAULTS)); assert.deepEqual(recall({ getItem() { throw new Error('no'); } }).memory.done, []); assert.deepEqual(Object.keys(box), ['kk-hollow']);
 });
 test('what was opened stays open when you come back', () => { const m = blank(); m.done = ['cleared', 'shelf']; const s = lay(1, {}, m), R = reach(s, HOUSES[1].START); assert.ok(R.use(s.uses.find(u => u.id === 'memory-timer'))); assert.ok(!s.layers.some(l => /^block/.test(l.id) && l.shown)); });
-test('every keepsake has its words', () => { for (const n of [0, 1, 2, 3]) for (const u of lay(n).uses) if (u.memory) assert.equal(MEMORIES[u.memory]?.length, 2, u.memory); });
+test('every keepsake has its words', () => { for (const n of [0, 1, 2, 3, 4]) for (const u of lay(n).uses) if (u.memory) assert.equal(MEMORIES[u.memory]?.length, 2, u.memory); });
 test('nothing is taken from your life unless you carry it in', () => { const s = lay(1); assert.ok(!s.uses.find(u => u.id === 'mine')?.when?.()); for (const f of readdirSync(new URL('../game/hollow/', import.meta.url))) assert.doesNotMatch(readFileSync(new URL(`../game/hollow/${f}`, import.meta.url), 'utf8'), /fetch\(|XMLHttp|\/api\//, `${f} talks to a server`); });
 
 const room = () => { const P = new Plan(40, 40); P.room('a', 2, 2, 38, 38); return P.nav(P.walls()); }, nav = room(), world = o => ({ p: { x: 20, y: 0, z: 20 }, speed: 0, noise: 0, yaw: 0, sees: () => true, looked: () => false, nav, gentle: false, ...o }), run = (c, w, secs, each) => { for (let i = 0; i < secs * 20; i++) { c.update(.05, w); each?.(c); } };
@@ -90,3 +91,12 @@ test('Floor 3: the tap asks three times, there is power for two, and joining the
   assert.match(use('switch2').label(), /on/); use('switch2').act(h); assert.match(h.stood.at(-1), /enough for two/); assert.match(use('switch0').label(), /on/); use('join').act(h); assert.ok(!lights.shown, 'not without the wire'); use('wire').act(h); use('join').act(h); assert.ok(lights.shown); assert.ok(use('memory-lamp').when()); assert.ok(!use('switch0').when()); assert.equal(s.drain({ beasts: [] }), 1);
 });
 test('the people on Floor 3 are neighbours, not creatures, and are there at every setting', () => { const a = lay(3), b = lay(3, { creatures: 'none', off: Object.keys(THEMES) }); assert.ok(a.people.length >= 7); assert.equal(b.people.length, a.people.length); assert.equal(b.beasts.length, 0); for (const q of a.people) assert.ok(!a.beasts.some(c => c.at === q.at) && q.name); });
+test('Floor 4: circles close as you come near, nobody ever touches you, and the laugh comes from behind', () => {
+  const g = lay(4).party, P = new Party(g.groups, { some: 1, rnd: () => .37 }), gapOf = c => { const a = P.list.filter(q => q.g === c).map(q => Math.atan2(q.x - c.x, q.z - c.z)).sort((x, y) => x - y); return Math.max(...a.map((v, i) => (i ? v - a[i - 1] : v - a.at(-1) + 6.28319))); }, c = P.groups[0]; assert.ok(P.list.length > 150, `${P.list.length} guests`);
+  for (let i = 0; i < 60; i++) P.update(.05, { x: -50, z: 0 }); const wide = gapOf(c); let said = []; const you = { x: c.x + c.r + 1, z: c.z }; for (let i = 0; i < 120; i++) said.push(...P.update(.05, you)); assert.ok(gapOf(c) < wide * .8, `${wide.toFixed(2)} to ${gapOf(c).toFixed(2)}`); assert.ok(said.some(e => e.say === 'laugh' && e.behind));
+  for (let i = 0; i < 1200; i++) { you.x = 28 + 12 * Math.sin(i * .011); you.z = 33 + 11 * Math.sin(i * .017); P.update(.05, you); if (i > 40) for (const q of P.list) assert.ok(Math.hypot(q.x - you.x, q.z - you.z) > .3, 'nobody walks through you'); } assert.ok(P.thick(you) >= 0 && P.thick({ x: -99, z: 0 }) === 0);
+});
+test('Floor 4: fewer guests, or none, when creatures are turned down', () => { const n = c => { const g = lay(4, { creatures: c }).party; return g ? new Party(g.groups, { some: g.some }).list.length : 0; }; assert.equal(n('none'), 0); assert.ok(n('few') < n('all') / 2); });
+test('Floor 4: three people on their own, and a table with a space', () => {
+  const s = lay(4), h = hand(s), seat = s.uses.find(u => u.id === 'memory-space'); assert.equal(s.people.length, 3); assert.ok(!seat.when()); for (const q of s.people) s.uses.find(u => u.id === `talk-${q.id}`).act(h); h.p = { x: 31, y: 0, z: 8 }; for (const f of s.each) f(.05, h); assert.ok(seat.when()); assert.ok(s.people.every(q => Math.hypot(q.at.x - 7.2, q.at.z - 27.6) < 1.6)); assert.ok(reach(s, HOUSES[4].START).use(seat)); const again = lay(4, {}, s.memory); assert.ok(again.uses.find(u => u.id === 'memory-space').when(), 'they are still there next time');
+});
