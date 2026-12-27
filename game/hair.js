@@ -20,8 +20,8 @@ export function addHair(b, style, [root, tip], f, side = 1) {
   const outward = (p, o) => o.set(p.x, .02, p.z + .012).normalize();
 
   // The cap: hair lying on the skull, down to the hairline.
-  const line = { crop: [.172, .075], curls: [.176, .055], bun: [.184, .05], textured: [.176, .062], swept: [.18, .062], ponytail: [.182, .05], bob: [.178, .02], long: [.178, .02] }[style];
-  const cap = [], rows = 14, seg = 40, idx = [], p = V(), thick = style === 'crop' ? .006 : .011;
+  const line = { crop: [.172, .075], buzz: [.176, .07], braid: [.182, .05], curls: [.176, .055], bun: [.184, .05], textured: [.176, .062], swept: [.18, .062], ponytail: [.182, .05], bob: [.178, .02], long: [.178, .02] }[style];
+  const cap = [], rows = 14, seg = 40, idx = [], p = V(), thick = style === 'buzz' ? .004 : style === 'crop' ? .006 : .011;
   for (let j = 0; j <= rows; j++) for (let i = 0; i < seg; i++) {
     const a = i / seg * Math.PI * 2, front = Math.max(0, Math.sin(a)), ear = Math.max(0, 1 - Math.abs(Math.abs(Math.cos(a)) - 1) * 9) * (front > 0 ? 1 : .4);
     const low = THREE.MathUtils.lerp(line[1], line[0], smooth(.12, .62, front)) + (style === 'bob' || long ? 0 : ear * .022);
@@ -53,6 +53,15 @@ export function addHair(b, style, [root, tip], f, side = 1) {
     around(9, FRONT - 1.2, FRONT + 1.2, a => lock({ a: a * .6 + FRONT * .4, a2: a + Math.sign(a - FRONT) * .5, top: .234, leave: .165, width: .036, lift: .015 }));
     for (let i = 0; i < 9; i++) { const s = (i / 8 - .5) * 2, k = r(); b.strand([V(s * .012, .185, -.105), V(s * .03, .2, -.15), V(s * .042, .12, -.185 - k * .01), V(s * .04, .0, -.17), V(s * .03 + k * .01, -.14 - k * .05, -.15)], { width: .038, out: (q, o) => o.set(s * .5, .1, -1).normalize(), rows: 16, taper: t => (t < .1 ? .6 + t * 4 : 1) * (1 - smooth(.6, 1, t) * .97), color: shade(-.1), weights: hang, matrix: HEAD }); }
     for (const s of [-1, 1]) lock({ a: FRONT + s * .55, a2: FRONT + s * 1.02, leave: .09, drop: .05, width: .016, lift: .016 });
+  }
+  if (style === 'braid') {
+    around(16, Math.PI * .95, Math.PI * 2.05, a => lock({ a, a2: a + (Math.PI * 1.5 - a) * .55, top: .222, leave: .09, width: .04, lift: .014 }));
+    around(10, FRONT - 1.25, FRONT + 1.25, a => lock({ a: a * .45 + FRONT * .55, a2: a + Math.sign(a - FRONT) * .5, top: .236, leave: .15, width: .036, lift: .014 }));
+    // Two crossing strands, twist by twist, down the middle of the back.
+    const mid = t => V(0, .1 - t * .43, -.108 - .05 * smooth(0, .3, t) - .008 * Math.sin(t * 9));
+    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const t = (i + (s > 0 ? .5 : 0)) / 9.5, k = 1 - t * .45, a = mid(t), c = mid(Math.min(1, t + .1)); b.strand([V(a.x + s * .021 * k, a.y + .016, a.z), V(a.x + s * .017 * k, a.y - .008, a.z - .014 * k), V(c.x - s * .012 * k, c.y, c.z - .004)], { width: .034 * k, depth: .026 * k, out: (p, o) => o.set(s * .35, 0, -1).normalize(), rows: 8, taper: v => .5 + .6 * Math.sin(Math.PI * v), color: shade(-.2), weights: hang, matrix: HEAD }); }
+    const e = mid(1); b.strand([V(e.x, e.y + .01, e.z), V(e.x, e.y - .04, e.z - .006), V(e.x + .004, e.y - .085, e.z + .004)], { width: .03, depth: .022, out: (p, o) => o.set(0, 0, -1), rows: 8, taper: v => 1 - smooth(.4, 1, v) * .9, color: shade(-.3), weights: hang, matrix: HEAD });
+    for (const s of [-1, 1]) lock({ a: FRONT + s * .6, a2: FRONT + s * 1.05, leave: .085, drop: .06, width: .014, lift: .016, curl: .005 });
   }
   if (style === 'textured' || style === 'swept') {
     const sw = style === 'swept';

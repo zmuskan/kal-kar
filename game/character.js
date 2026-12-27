@@ -58,7 +58,7 @@ function build(look, B, f, detail) {
     const sleeve = (g, cut, colour, amp) => { const all = armRings(g); all.splice(cut); b.loft([...all, { ...all.at(-1), y: all.at(-1).y - .004, rx: all.at(-1).rx - .005, rf: all.at(-1).rf - .005 }], { seg: 22, rows: 34, color: colour, weights: limb, matrix: m, bump: (a, v) => fold(amp, 30)(a, v) * smooth(.12, .4, v) }); };
     if (look.top === 'tee') sleeve(.011, 5, top, .0012);
     else {
-      sleeve(look.top === 'kurta' ? .009 : .0165, 9, top, .0034);
+      sleeve({ kurta: .009, shirt: .0115 }[look.top] || .0165, 9, top, .0034);
       const cuff = look.top === 'kurta' ? mix(top, '#ffffff', .22) : mix(top, '#15171a', .4);
       b.loft([{ y: W + .042, rx: .033 * A, rf: .037 * A }, { y: W + .03, rx: .0365 * A, rf: .041 * A }, { y: W + .004, rx: .034 * A, rf: .038 * A }, { y: W - .004, rx: .024 * A, rf: .029 * A }], { seg: 20, color: cuff, weights: limb, matrix: m });
     }
@@ -89,14 +89,14 @@ function leg(b, m, s, d, look, f, { bottom, skin, broad }) {
   const K = f.knee - f.hip, N = f.ankle - f.hip, L = broad ? 1.06 : 1;
   const w = p => { const k = smooth(K + .055, K - .055, p.y), a = smooth(N + .03, N - .02, p.y), h = smooth(-.06, .05, p.y) * .85; return [[`leg${s}`, (1 - k) * (1 - h)], [`shin${s}`, k * (1 - a)], [`foot${s}`, k * a], ['hips', (1 - k) * h]]; };
   b.loft([{ y: N + .12, z: -.012, rx: .032 * L, rf: .034 * L, rb: .04 }, { y: N + .04, z: -.008, rx: .026 * L, rf: .03, rb: .034 }, { y: N - .02, z: -.004, rx: .027 * L, rf: .034, rb: .034 }], { seg: 14, color: skin, weights: w, matrix: m });
-  const wide = { jeans: [.012, .012, .014], joggers: [.02, .022, .016], chinos: [.015, .018, .02] }[look.bottom], [t, k, h] = wide, dark = mix(bottom, '#101114', .28);
+  const wide = { jeans: [.012, .012, .014], joggers: [.02, .022, .016], chinos: [.015, .018, .02], skirt: [-.004, -.002, 0] }[look.bottom], [t, k, h] = wide, dark = mix(bottom, '#101114', .28);
   const rings = [{ y: .03, x: -d * .02, z: -.008, rx: .034 * L + t, rf: .05 + t, rb: .06 + t, n: 2.2 }, { y: -.03, x: -d * .01, z: -.006, rx: .056 * L + t, rf: .068 + t, rb: .078 + t, n: 2.2 }, { y: -.11, z: -.006, rx: .07 * L + t, rf: .078 + t, rb: .084 + t, n: 2.15 }, { y: K * .55, z: 0, rx: .059 * L + t, rf: .066 + t, rb: .064 + t }, { y: K + .02, z: .004, rx: .046 * L + k, rf: .05 + k, rb: .046 + k }, { y: K - .07, z: -.004, rx: .045 * L + k, rf: .043 + k, rb: .054 + k }, { y: K - .17, z: -.01, rx: .043 * L + k, rf: .04 + k, rb: .056 + k }, { y: N + .1, z: -.01, rx: .031 * L + h, rf: .034 + h, rb: .04 + h }, { y: N + .025, z: -.004, rx: .032 * L + h, rf: .037 + h, rb: .038 + h }];
   b.loft([...rings, { ...rings.at(-1), y: N + .02, rx: .026 * L + h * .6, rf: .03 + h * .6, rb: .032 + h * .6 }], {
     seg: 24, rows: 52, weights: w, matrix: m,
     color: p => { const a = Math.atan2(p.z, p.x * d); return look.bottom === 'jeans' && Math.abs(a) < .07 ? dark : look.bottom === 'joggers' && Math.abs(a) < .17 ? mix(bottom, '#ffffff', .35) : bottom; },
     bump: (a, v) => (fold(.0032, 34)(a, v)) * (smooth(.42, .5, v) * (1 - smooth(.5, .64, v)) + smooth(.82, .95, v) * 1.7 + .25),
   });
-  if (look.bottom !== 'chinos') { const e = look.bottom === 'jeans' ? .017 : .008; b.loft([{ y: N + .062, z: -.007, rx: .031 * L + e, rf: .036 + e, rb: .04 + e }, { y: N + .055, z: -.006, rx: .034 * L + e, rf: .039 + e, rb: .042 + e }, { y: N + .022, z: -.004, rx: .034 * L + e, rf: .039 + e, rb: .041 + e }, { y: N + .016, z: -.004, rx: .029 * L + e, rf: .034 + e, rb: .036 + e }], { seg: 22, color: look.bottom === 'jeans' ? mix(bottom, '#ffffff', .16) : dark, weights: w, matrix: m }); }
+  if (look.bottom !== 'chinos' && look.bottom !== 'skirt') { const e = look.bottom === 'jeans' ? .017 : .008; b.loft([{ y: N + .062, z: -.007, rx: .031 * L + e, rf: .036 + e, rb: .04 + e }, { y: N + .055, z: -.006, rx: .034 * L + e, rf: .039 + e, rb: .042 + e }, { y: N + .022, z: -.004, rx: .034 * L + e, rf: .039 + e, rb: .041 + e }, { y: N + .016, z: -.004, rx: .029 * L + e, rf: .034 + e, rb: .036 + e }], { seg: 22, color: look.bottom === 'jeans' ? mix(bottom, '#ffffff', .16) : dark, weights: w, matrix: m }); }
 }
 
 function foot(b, m, s, d, look, shoe, broad) {
@@ -116,9 +116,18 @@ function clothes(b, look, f, trunk, w, { top, inner, bottom, skin, broad }) {
   const H = f.hip, dark = mix(top, '#15171a', .4), light = mix(top, '#ffffff', .14), kind = look.top;
   // Seat of the trousers and a belt line, under every top.
   b.loft(trunk(.003).slice(-3).concat([{ y: H - .125, z: -.004, rx: (broad ? .142 : .148) * f.sx, rf: .092, rb: .106, n: 2.5 }, { y: H - .15, z: -.004, rx: .06, rf: .05, rb: .06 }]), { seg: 30, rows: 18, color: p => p.y > H + .02 && p.y < H + .055 ? '#2a2320' : bottom, weights: p => { const v = w(p); return v; } });
+  if (look.bottom === 'skirt') { // full length and gathered. The front and back follow whichever leg is on that side.
+    const K = f.knee, up = { z: -.004, n: 2.4 }, r = [{ ...up, y: H + .04, rx: (broad ? .124 : .128) * f.sx, rf: .094, rb: .097 }, { ...up, y: H - .06, rx: (broad ? .152 : .16) * f.sx, rf: .1, rb: .116 }, { ...up, y: H - .22, rx: .188 * f.sx, rf: .13, rb: .146 }, { ...up, y: K, rx: .212, rf: .16, rb: .176 }, { ...up, y: f.ankle + .09, rx: .238, rf: .196, rb: .206 }];
+    b.loft(r, { seg: 48, rows: 40, caps: false, color: p => p.y < f.ankle + .125 && p.y > f.ankle + .108 ? mix(bottom, '#ffffff', .4) : p.y > H + .02 ? mix(bottom, '#15171a', .3) : bottom, bump: (a, v) => .009 * Math.sin(a * 17) * smooth(.24, .75, v), weights: p => { const l = smooth(H - .02, H - .28, p.y), k = smooth(-.13, .13, p.x), s = smooth(H - .28, K - .25, p.y) * .8; return l < 1 ? [['hips', 1 - l], ['legL', l * k], ['legR', l * (1 - k)]] : [['legL', k * (1 - s)], ['legR', (1 - k) * (1 - s)], ['shinL', k * s], ['shinR', (1 - k) * s]]; } }); // a point can follow four bones at most
+  }
   const shirt = (g, colour, low, neckline = .012, amp = .0016) => { const r = trunk(g, low); r[0] = { ...r[0], y: r[1].y + neckline, rx: r[1].rx * .8, rf: r[1].rf * .92, rb: r[1].rb * .92 }; b.loft([...r, { ...r.at(-1), y: low - .004, rx: r.at(-1).rx - .012, rf: r.at(-1).rf - .012, rb: r.at(-1).rb - .012 }], { seg: 36, rows: 44, color: colour, weights: w, bump: (a, v) => fold(amp, 22)(a, v) * smooth(.4, .7, v) }); };
   const ribbon = (y, z, rx, rf, rb, h, colour, tilt = 0) => b.loft([{ y: y + h, z, rx: rx - .004, rf: rf - .004, rb: rb - .004 }, { y: y + h * .8, z, rx, rf, rb }, { y, z, rx: rx + .003, rf: rf + .004, rb: rb + .003 }, { y: y - h * .2, z, rx: rx - .004, rf: rf - .003, rb: rb - .004 }], { seg: 30, color: colour, weights: 'chest', matrix: new THREE.Matrix4().makeTranslation(0, y, 0).multiply(new THREE.Matrix4().makeRotationX(tilt)).multiply(new THREE.Matrix4().makeTranslation(0, -y, 0)) });
   if (kind === 'tee') { shirt(.013, p => p.y < H - .05 ? dark : top, H - .062); ribbon(f.neck - .02, -.004, .07 * f.sx, .06, .058, .014, dark, .28); }
+  if (kind === 'shirt') { // buttons down the front, a soft collar, and the tail worn out
+    const front = trunk(.0155, H - .1), at = y => { let v = 0; while (v < 1 && ringAt(front, v).y > y) v += .01; const r = ringAt(front, v); return r.z + r.rf; };
+    shirt(.0155, p => p.z > 0 && Math.abs(p.x) < .014 ? light : top, H - .1, .012, .0026); for (let i = 0; i < 6; i++) button(b, 0, f.shoulder - .06 - i * .066, at(f.shoulder - .06 - i * .066) - .002, '#efe8da');
+    b.loft([{ y: f.neck + .03, z: -.014, rx: .06 * f.sx, rf: .054, rb: .054 }, { y: f.neck + .022, z: -.014, rx: .067 * f.sx, rf: .062, rb: .06 }, { y: f.neck - .02, z: -.012, rx: .094 * f.sx, rf: .088, rb: .072 }], { seg: 30, from: FRONT + .3, to: FRONT + Math.PI * 2 - .3, color: light, weights: 'chest' });
+  }
   if (kind === 'kurta') {
     const flap = trunk(.015, H - .1); flap[flap.length - 1] = { ...flap.at(-1), rx: .176 * f.sx, rf: .122, rb: .134 }; flap.push({ y: H - .24, z: -.004, rx: .186 * f.sx, rf: .13, rb: .142, n: 2.5 }, { y: H - .33, z: -.004, rx: .194 * f.sx, rf: .138, rb: .15, n: 2.5 });
     flap[0] = { ...flap[0], y: flap[1].y + .01, rx: flap[1].rx * .8, rf: flap[1].rf * .9, rb: flap[1].rb * .9 };
@@ -167,6 +176,15 @@ function extras(b, look, f, M) {
     b.strand(pts, { width: .014, depth: .01, out: (p, o) => o.set(p.x, 0, p.z), rows: 24, taper: () => 1, color: '#d8d2c6', weights: 'chest' });
     for (const d of [-1, 1]) b.loft([{ y: 0, rx: .018 }, { y: .004, rx: .03 }, { y: .02, rx: .031 }, { y: .027, rx: .02 }], { seg: 18, color: p => p.y > .012 ? '#4d5a66' : '#26282c', weights: 'chest', matrix: new THREE.Matrix4().makeRotationX(FRONT * .8).setPosition(d * .076, y - .008, .062) });
   }
+  if (on('dupatta')) { // across the front, over both shoulders, with the ends hanging behind
+    const g = .02, y = f.shoulder, pts = [V(-.1 * f.sx, f.chest - .28, -.155), V(-.115 * f.sx, f.chest, -.15), V(-.125 * f.sx, y - .04, -.115 - g), V(-.108 * f.sx, y + .035, -.012), V(-.085 * f.sx, y - .06, .108 + g), V(0, y - .135, .137 + g), V(.085 * f.sx, y - .06, .108 + g), V(.108 * f.sx, y + .035, -.012), V(.125 * f.sx, y - .04, -.115 - g), V(.115 * f.sx, f.chest, -.15), V(.1 * f.sx, f.chest - .28, -.155)];
+    const cloth = CLOTH[look.shoeColour === look.topColour ? 'ochre' : look.shoeColour], hem = mix(cloth, '#f2dfae', .6); b.strand(pts, { width: .1, depth: .02, seg: 8, out: (p, o) => o.set(p.x * .7, p.y > y ? 1 : .15, p.z + .015).normalize(), rows: 60, taper: () => 1, color: p => p.y < f.chest - .235 && p.z < 0 ? hem : cloth, weights: p => { const q = smooth(f.chest - .16, f.chest - .02, p.y); return [['chest', q], ['spine', 1 - q]]; } });
+  }
+  if (on('cap')) {
+    const c = CLOTH[look.topColour === 'charcoal' ? 'rust' : 'charcoal'], G = HEAD.clone(), wide = look.hair === 'buzz' || look.hair === 'crop' ? 0 : .008; b.loft([{ y: .262 + wide, z: -.01, rx: .012 }, { y: .258 + wide, z: -.01, rx: .045, rf: .05, rb: .05 }, { y: .235 + wide, z: -.01, rx: .083 + wide, rf: .092 + wide, rb: .092 + wide }, { y: .19, z: -.01, rx: .098 + wide, rf: .108 + wide, rb: .108 + wide }, { y: .166, z: -.01, rx: .1 + wide, rf: .11 + wide, rb: .11 + wide }, { y: .163, z: -.01, rx: .094 + wide, rf: .104 + wide, rb: .104 + wide }], { seg: 30, rows: 18, color: p => p.y < .175 ? mix(c, '#000', .3) : c, weights: 'head', matrix: G });
+    b.loft([{ y: .172, z: .055, rx: .088, rf: .115, rb: .01, n: 2.2 }, { y: .168, z: .055, rx: .092, rf: .12, rb: .01, n: 2.2 }, { y: .16, z: .055, rx: .088, rf: .115, rb: .01, n: 2.2 }], { seg: 28, color: mix(c, '#000', .15), weights: 'head', matrix: G });
+  }
+  if (on('watch')) { const m = M('handL'), k = f.sx; b.loft([{ y: .034, rx: .026 * k, rf: .03 * k }, { y: .032, rx: .028 * k, rf: .032 * k }, { y: .016, rx: .028 * k, rf: .032 * k }, { y: .014, rx: .026 * k, rf: .03 * k }], { seg: 18, color: '#2a2320', weights: 'foreL', matrix: m }); b.loft([{ y: 0, rx: .017 }, { y: .006, rx: .017 }, { y: .007, rx: .001 }], { seg: 14, color: p => p.y > .005 ? '#e8e0cc' : '#b98a3c', weights: 'foreL', matrix: m.clone().multiply(new THREE.Matrix4().makeRotationZ(-FRONT).setPosition(.027 * k, .025, 0)) }); }
   if (on('backpack')) {
     const y = f.chest + .06; b.loft([{ y: y + .16, z: -.19, rx: .06, rf: .03, rb: .03, n: 3 }, { y: y + .145, z: -.185, rx: .115, rf: .06, rb: .055, n: 3.4 }, { y: y + .02, z: -.19, rx: .135, rf: .072, rb: .085, n: 3.6 }, { y: y - .15, z: -.185, rx: .13, rf: .07, rb: .09, n: 3.6 }, { y: y - .18, z: -.18, rx: .09, rf: .05, rb: .05, n: 3 }], { seg: 30, rows: 24, color: p => p.y > y + .055 && p.y < y + .066 ? '#c8b48c' : p.z < -.262 && p.y < y - .02 ? '#4e5140' : '#5b5d49', weights: 'chest' });
     for (const d of [-1, 1]) b.strand([V(d * .075, y + .13, -.13), V(d * .09, f.shoulder + .038, -.02), V(d * .1, f.shoulder - .02, .098), V(d * .115, f.chest + .06, .128), V(d * .15, f.chest - .03, .05), V(d * .12, y - .13, -.13)], { width: .036, depth: .012, out: (p, o) => o.set(p.x * .6, p.y > f.shoulder ? 1 : .1, p.z + .02), rows: 26, taper: () => 1, color: '#46483a', weights: p => { const q = smooth(f.chest - .1, f.chest, p.y); return [['chest', q], ['spine', 1 - q]]; } });

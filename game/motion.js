@@ -8,9 +8,9 @@ const GAIT = { // reach of one step on the ground, share of time the foot is dow
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 
 export class Motion {
-  constructor(c) { this.c = c; const l = c.look || {}; this.own = [...`${l.hair}${l.top}${l.topColour}${l.skin}`].reduce((n, x) => (n * 31 + x.charCodeAt(0)) % 997, 7); this.idle = 0; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.pose = {}; this.sway = [0, 0]; this.look = [0, 0]; this.y0 = c.frame.hip; }
+  constructor(c) { this.c = c; const l = c.look || {}; this.own = [...`${l.hair}${l.top}${l.topColour}${l.skin}`].reduce((n, x) => (n * 31 + x.charCodeAt(0)) % 997, 7); this.idle = 0; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.pose = {}; this.does = {}; this.sway = [0, 0]; this.look = [0, 0]; this.y0 = c.frame.hip; }
   // speed in m/s, turning in rad/s. talking: true while speaking. interact: seconds since a hand was reached out, or null.
-  update(dt, t, { speed = 0, turning = 0, talking = false, interact = null, lookAt = [0, 0], pose = null, seat = .45 }) {
+  update(dt, t, { speed = 0, turning = 0, talking = false, interact = null, lookAt = [0, 0], pose = null, seat = .45, hold: hands = null }) {
     const B = this.c.bones, f = this.c.frame, k = f.hip / .93; t += this.own * .37; // nobody breathes in step with anybody else
     this.go = damp(this.go, clamp(speed / 1.2, 0, 1), 11, dt); this.run = damp(this.run, smooth(2.4, 4.2, speed), 8, dt); this.turn = damp(this.turn, clamp(turning, -4, 4), 7, dt); this.talk = damp(this.talk, talking ? 1 : 0, 6, dt);
     const go = this.go, r = this.run, g = Object.fromEntries(Object.keys(GAIT.walk).map(n => [n, lerp(GAIT.walk[n], GAIT.run[n], r)]));
@@ -53,7 +53,25 @@ export class Motion {
     if (P.jack > .01) for (const [s, d] of [['L', 1], ['R', -1]]) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, 0, P.jack); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, d * 2.55, jack); B[`leg${s}`].rotation.z += d * .3 * jack; B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.12, P.jack); }
     if (P.cheer > .01) for (const [s, d] of [['L', 1], ['R', -1]]) { const w = Math.sin(t * 9 + (d > 0 ? 0 : 1.2)) * .12; B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, -.25, P.cheer); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, d * (2.5 + w), P.cheer); B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.55 + w, P.cheer); } if (P.cheer > .01) B.chest.rotation.x -= P.cheer * .09;
     if (P.stretch > .01) { const m = P.stretch, c = t * .55 % 3, bend = Math.sin(Math.min(1, c % 1) * Math.PI) ** .8 * m, kind = Math.floor(c); for (const [s, d] of [['L', 1], ['R', -1]]) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, kind === 2 ? -2.2 * bend : 0, m); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, kind === 2 ? .05 * d : d * 2.8, m); B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.08, m); } if (kind === 2) { B.spine.rotation.x += bend * .75; B.chest.rotation.x += bend * .5; } else { const q = (kind ? 1 : -1) * bend; B.spine.rotation.z += q * .28; B.chest.rotation.z += q * .22; } }
+    this.#hands(dt, t, hands);
     this.phase = p;
+  }
+  // What the hands are doing, on top of standing, sitting or walking: x forward is negative, and so is a bent elbow.
+  #hands(dt, t, hold) {
+    const B = this.c.bones, D = this.does; if (hold) D[hold] ??= 0;
+    for (const n in D) {
+      const m = D[n] = damp(D[n], n === hold ? 1 : 0, 5, dt); if (m < .01) { if (n !== hold) delete D[n]; continue; }
+      const to = (b, x, y, z) => { const r = B[b].rotation; if (x !== null) r.x = lerp(r.x, x, m); if (y !== null) r.y = lerp(r.y, y, m); if (z !== null) r.z = lerp(r.z, z, m); }, s = Math.sin;
+      if (n === 'sip') { const up = smooth(.55, .85, s(t * .8)); to('armR', lerp(-.28, -.72, up), 0, -.12); to('foreR', lerp(-1.25, -2.12, up), .45 * up, 0); to('handR', lerp(-.05, .25, up), 0, 0); B.head.rotation.x -= m * up * .1; }
+      if (n === 'phone') { to('armR', -.62, 0, -.38); to('foreR', -2.3, .3, -.1); to('handR', 0, 0, .1); B.head.rotation.z -= m * .09; }
+      if (n === 'read') { to('armR', -.42, .1, .02); to('foreR', -1.32, .3, 0); to('handR', .2, 0, 0); to('armL', -.42, -.1, -.02); to('foreL', -1.32 - .5 * smooth(.96, 1, s(t * .45)), -.3, 0); B.head.rotation.x += m * .3; }
+      if (n === 'lift') for (const [k, d, w] of [['L', 1, 0], ['R', -1, Math.PI]]) { const up = .5 + .5 * s(t * 2 + w); to(`arm${k}`, -.06 - .14 * up, 0, d * .12); to(`fore${k}`, lerp(-.2, -2.15, up), 0, 0); to(`hand${k}`, -.1, 0, 0); }
+      if (n === 'sweep') { const w = s(t * 2.4); to('armR', -.62, 0, .12); to('foreR', -.72, .25, 0); to('armL', -.8, 0, -.2); to('foreL', -.95, -.5, 0); B.chest.rotation.y += m * w * .3; B.spine.rotation.x += m * .16; B.head.rotation.x += m * .14; }
+      if (n === 'bag') { to('armL', null, 0, .07); to('foreL', -.08, 0, 0); B.armL.rotation.x = lerp(B.armL.rotation.x, B.armL.rotation.x * .4, m); }
+      if (n === 'serve') { const w = t * 2.6; to('armR', -.62 + .08 * s(w), .1 * Math.cos(w), -.1); to('foreR', -.92 + .07 * s(w), .12 * Math.cos(w), 0); B.head.rotation.x += m * .18; }
+      if (n === 'wave') { to('armR', -.25, 0, -2.35); to('foreR', -.35, 0, -.28 * s(t * 9)); to('handR', 0, 0, -.2 * s(t * 9)); }
+      if (n === 'eat') { const up = smooth(.35, .8, s(t * 1.5)); to('armR', lerp(-.5, -.75, up), 0, -.1); to('foreR', lerp(-.95, -2.1, up), .4 * up, 0); B.head.rotation.x += m * (.16 - up * .12); }
+    }
   }
   #leg(s, p, g, go, k, f) {
     const B = this.c.bones, d = s === 'L' ? 1 : -1, reach = g.reach * k / 2, r = this.run; let z, y = 0, pitch;

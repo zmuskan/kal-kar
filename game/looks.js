@@ -1,11 +1,11 @@
 // Everything that can be chosen about a person's appearance, as data. The server checks choices against these names.
 export const SKINS = { porcelain: ['#f0c9ab', '#c98e72'], wheat: ['#dda47c', '#b0714f'], honey: ['#c98a63', '#9d5f3f'], bronze: ['#a86c48', '#7a462e'], cocoa: ['#7d4c33', '#53301f'], deep: ['#5a3526', '#3a2018'] };
 export const HAIR_COLOURS = { black: ['#2a242c', '#3f3743'], espresso: ['#372a26', '#544038'], chestnut: ['#6d4330', '#94603f'], teal: ['#2b2731', '#2f7f80'], wine: ['#54232f', '#853945'], ash: ['#6f6a66', '#99928b'] };
-export const HAIR = ['long', 'bob', 'ponytail', 'textured', 'swept', 'crop', 'curls', 'bun'];
-export const TOPS = ['tee', 'hoodie', 'jacket', 'kurta'];
-export const BOTTOMS = ['jeans', 'joggers', 'chinos'];
+export const HAIR = ['long', 'bob', 'ponytail', 'textured', 'swept', 'crop', 'curls', 'bun', 'braid', 'buzz'];
+export const TOPS = ['tee', 'hoodie', 'jacket', 'kurta', 'shirt'];
+export const BOTTOMS = ['jeans', 'joggers', 'chinos', 'skirt'];
 export const SHOES = ['sneakers', 'boots', 'loafers'];
-export const EXTRAS = ['glasses', 'earrings', 'headphones', 'backpack'];
+export const EXTRAS = ['glasses', 'earrings', 'headphones', 'backpack', 'dupatta', 'cap', 'watch'];
 export const CLOTH = { charcoal: '#33363b', slate: '#4d5a66', stone: '#a79f92', sand: '#cdbb9b', sage: '#7e8b72', olive: '#5b5d43', rust: '#8d4f38', ochre: '#b98a3c', cream: '#e4dccd', navy: '#232e3f', plum: '#523643' };
 export const BODIES = ['a', 'b'];
 

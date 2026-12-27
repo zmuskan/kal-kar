@@ -171,7 +171,7 @@ Without a key the city, missions, sound and groups all work, and Zoya offers mov
 npm test
 ```
 
-132 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits and groups.
+144 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits and groups.
 
 The whole journey was also run in real Chromium browsers at desktop and phone size, and eight players joined one group from two separate browser programs.
 
@@ -193,7 +193,7 @@ Vercel is not used. Groups need a server that keeps connections open, so a secon
 
 - **No account.** A random id in a cookie that scripts cannot read keeps your city yours.
 - **Yours only.** Every goal and mission is looked up by its owner. Another guest gets "not found".
-- **What Zoya remembers.** Settings show it, and let you switch it off, clear it or delete everything.
+- **What Zoya remembers.** Your goals, what you finished, what got in the way, and the last 12 turns of conversation, kept for a week. Settings show it, and let you switch it off, clear it or delete everything.
 - **What friends see.** Your name, look, position, messages, and "Working" or "Studying". The name of your mission appears only if you switch that on. They cannot open, change or finish your missions. Chat is not stored.
 - **When it is serious.** For distress, illness, grief, abuse or money trouble the teasing stops. For danger the game shows Tele-MANAS (14416) and 112. Text caught by the word list is not saved or sent to Sarvam. No word list catches everything, and this is not a counselling service.
 - **What goes to Sarvam.** What you say to Zoya, and the few facts she needs to answer, including the name you gave her. The name is optional, and Settings can change or remove it.
