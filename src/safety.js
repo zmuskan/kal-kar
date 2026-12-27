@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 export const LAFDE = JSON.parse(readFileSync(new URL('../data/lafde.json', import.meta.url), 'utf8'));
 
-export { read, safety } from './danger.js';
+export { read, safety, readTask } from './danger.js';
 
 const KINDS = [
   ['situationship', /situationship|last seen|(his|her|their|uska|uski|unka) (reply|text|message|profile|story|dp)|(reply|text(ed)?|call(ed)?) (me )?back|waiting for (him|her|them|a (reply|text))|my (crush|ex)\b|seen pe|blue tick|left (me )?on (read|seen)/i],
@@ -55,6 +55,18 @@ const POSTER = /you can do it|you'?ve got this|believe in yourself|never give up
 
 // The user's own words can end up inside a saved line, so they are checked too.
 export const sayable = text => !NEVER.some(re => re.test(text)) && !INSULT.test(text);
+
+// A person's own task is theirs to word. Only open abuse is refused, so "The Hindu", "weight training",
+// "caste certificate" and "To Kill a Mockingbird" are all fine to save. What Zoya says stays under `sayable`.
+const ABUSE = /b(eh|h)en ?ch[ou]d|madar ?ch[ou]d|mader ?ch[ou]d|\bchut(iya|iye|iyap\w*)\b|\bgaa?ndu\b|bhosd|\brandi\b|\bnigg(er|a)\b|\bfagg?ot|\bcunt\b|बहनचो|भेनचो|मादरचो|चूतिय|गांडू|भोसड|रंडी/i;
+export const allowed = text => !ABUSE.test(text);
+// Zoya has to be able to name a task the person gave her, even when it holds a word she would never use herself.
+const ORDINARY = /\bThe Hindu\b|\b(weight|strength)[- ]?(training|lifting|lifter|machine|room|session)s?\b|\blow[- ]fat\b|\b(caste|community) (certificate|census|system|chapter|studies)\b|\bsex(ual)? (education|ed)\b|\bTo Kill a Mockingbird\b/gi;
+export const sayableAbout = (text, said = '') => {
+  if (!allowed(text)) return false; const theirs = new Set(allowed(said) ? said.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) || [] : []);
+  return sayable(text.replace(ORDINARY, ' ').replace(/[\p{L}\p{M}]+/gu, w => (theirs.has(w.toLowerCase()) ? ' ' : w)));
+};
+export const speakable = text => allowed(text) && sayable(text.replace(ORDINARY, ' '));
 
 // Why a line must not be used, or null if it is fine.
 export function badLine({ caption = '', say = '' }, { level = 1, kind, age, joking = true, hindi = true, devanagari = false, template = false, past = true } = {}) {

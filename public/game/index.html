@@ -17,6 +17,7 @@
 <p id="note" role="status" hidden></p>
 <button id="map" type="button">Map</button>
 <button id="plan" type="button">Your world</button>
+<button id="stuck" type="button">Stuck scrolling</button>
 <button id="talk" type="button"><span>Talk to </span>Zoya</button>
 <section id="now" aria-label="Mission in progress" hidden><b></b><span></span><div><button type="button" data-end="completed">Done</button><button type="button" data-end="some">Did some</button><button type="button" data-end="postponed">Not now</button></div></section>
 <section id="next" aria-label="Your next move" hidden><small>Next move</small><b></b><span></span><div><button type="button" data-do="start">Start now</button><button type="button" data-do="go">Take me there</button><button type="button" data-do="later">Later</button></div></section>
@@ -39,7 +40,7 @@
   <h1 id="name">KAL KAR</h1>
   <p class="line1">Stop postponing. Start progressing.</p>
   <p>Tell Zoya what you keep putting off. She finds one small step. When you really do it, your city grows.</p>
-  <button id="enter" type="button">Enter the city</button>
+  <div class="ways"><button id="enter" type="button">Enter the city</button><button id="enter-stuck" type="button">I’m stuck scrolling</button></div>
   <div class="opts"><label><input id="intro-sound" type="checkbox" checked> Sound</label><label id="intro-voice" hidden><input type="checkbox" checked> Zoya’s voice</label><label><span class="sr">Language</span><select id="intro-lang"><option value="en">English</option><option value="hi">Hinglish</option></select></label></div>
   <p class="how keys">Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys, and press <kbd>E</kbd> to use things</p><p class="how thumbs">Left thumb walks. Drag on the right to look around.</p>
 </section>

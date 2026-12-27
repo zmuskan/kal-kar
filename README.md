@@ -10,7 +10,7 @@ You walk around a small Indian city. Zoya, your companion, asks what you are avo
 
 - **Play it:** the link will be added here once the live site has been checked.
 - **Demo video:** the link will be added here once it is uploaded.
-- **Code:** [github.com/zmuskan/kal-kar](https://github.com/zmuskan/kal-kar), branch `claude/life-game`
+- **Code:** [github.com/zmuskan/kal-kar](https://github.com/zmuskan/kal-kar)
 
 ## Screenshots
 
@@ -130,7 +130,7 @@ flowchart LR
 You need Node.js 22.9 or newer.
 
 ```bash
-git clone -b claude/life-game https://github.com/zmuskan/kal-kar.git
+git clone https://github.com/zmuskan/kal-kar.git
 cd kal-kar
 npm install
 cp .env.example .env    # then put your Sarvam key in .env
@@ -168,9 +168,9 @@ The whole journey was also run in real Chromium browsers at desktop and phone si
 
 ## Deployment
 
-The game, the API and the groups run together as one service on [Render](https://render.com). [`render.yaml`](render.yaml) describes it: branch `claude/life-game`, a free web service and a free Postgres database, with automatic deployment off.
+The game, the API and the groups run together as one service on [Render](https://render.com). [`render.yaml`](render.yaml) describes it: branch `main`, a free web service and a free Postgres database, with automatic deployment off.
 
-1. In Render, choose **New**, then **Blueprint**, and pick this repository and the branch `claude/life-game`.
+1. In Render, choose **New**, then **Blueprint**, and pick this repository and the branch `main`.
 2. Enter `SARVAM_API_KEY` when Render asks for it. Never put it in the code.
 3. Deploy. `/api/health` answers 200 when the server and its database are ready, and 503 when they are not.
 

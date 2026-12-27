@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     region: singapore      # the closest one to India; it can't be changed later
-    branch: claude/life-game   # the private test; main is untouched
+    branch: main
     autoDeployTrigger: "off"   # nothing goes live unless someone presses Deploy
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
