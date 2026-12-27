@@ -7,6 +7,8 @@ export class Maker extends Kit {
   // bend(x, y, z) says how far a point has drifted. It is nothing at the floor, so walls are where you bump into them.
   constructor(plan, { seed = 1, bend } = {}) { super(); this.plan = plan; this.rnd = seeded(seed); this.bend = bend || (() => [0, 0, 0]); this.lamps = []; this.lids = []; }
   lamp(x, y, z, colour, power = 1, reach = 7, flick = false) { this.lamps.push({ x, y, z, c: new THREE.Color(colour), power, reach, flick }); }
+  // Light is worked out at corners, so a long box is made of short ones; otherwise a lamp over its middle would miss it.
+  box(mat, x, y, z, w, h, d, colour, o = {}) { const n = Math.min(12, Math.ceil(Math.max(w, d) / .9)), slim = Math.min(w, d) < .12 && h < .12; if (n < 3 || h < .3 && slim) return super.box(mat, x, y, z, w, h, d, colour, o); for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5, skip = (o.skip || ''); if (w >= d) super.box(mat, x + t * w, y, z, w / n, h, d, colour, { ...o, skip }); else super.box(mat, x, y, z + t * d, w, h, d / n, colour, { ...o, skip }); } }
   drift(p) { const b = this.bend(p.x, p.y, p.z); p.x += b[0]; p.y += b[1]; p.z += b[2]; return p; }
 
   // Floors, ceilings and walls of every room, in half-metre pieces so that light and bending are smooth.
@@ -28,6 +30,7 @@ export class Maker extends Kit {
 
   // Light at one point, facing n (or from every side). Walls stop it.
   light(x, y, z, n, out = [0, 0, 0], flick = null, list = this.lamps) {
+    if (!this.plan.at(x, z)) for (const [a, b] of [[-.12, 0], [.12, 0], [0, -.12], [0, .12]]) if (this.plan.at(x + a, z + b)) { x += a; z += b; break; } // a corner exactly on a wall is lit from the room it belongs to
     for (const l of list) { const dx = l.x - x, dy = l.y - y, dz = l.z - z, d = Math.hypot(dx, dy, dz); if (d > l.reach) continue; const f = n ? Math.max(0, (n[0] * dx + n[1] * dy + n[2] * dz) / (d || 1)) * .8 + .2 : .7, k = l.power * (this.gain || 1) * f * (1 - d / l.reach) ** 2 * (1.6 / (1 + d * .35)); if (k < .004) continue; const e = n ? .06 : 0; if (d > .8 && !this.plan.sees(x + (n ? n[0] * e : 0), z + (n ? n[2] * e : 0), l.x, l.z)) continue; const to = l.flick && flick ? flick : out; to[0] += l.c.r * k; to[1] += l.c.g * k; to[2] += l.c.b * k; } return out;
   }
   build(materials, group, { ambient = [.02, .02, .022], shadows = true } = {}) {

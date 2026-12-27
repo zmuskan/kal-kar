@@ -5,7 +5,7 @@ import { seeded } from '../kit.js';
 
 const BLANK = { add: () => [0, 0, 1, 1], label: () => [0, 0, 1, 1], clock: () => [0, 0, 1, 1], calendar: () => [0, 0, 1, 1] };
 export class Stage {
-  constructor(n, plan, { settings, memory, high = true, atlas = BLANK, seed = 1, bend, life } = {}) { Object.assign(this, { n, plan, settings, memory, high, atlas, life }); this.k = new Maker(plan, { seed: seed * 101 + n, bend }); this.rnd = seeded(n * 71 + 9); this.k.solids = plan.walls(); this.solids = this.k.solids; this.uses = []; this.things = []; this.layers = []; this.hands = []; this.loops = []; this.beasts = []; this.glass = []; this.zones = []; this.each = []; }
+  constructor(n, plan, { settings, memory, high = true, atlas = BLANK, seed = 1, bend, life } = {}) { Object.assign(this, { n, plan, settings, memory, high, atlas, life }); this.k = new Maker(plan, { seed: seed * 101 + n, bend }); this.rnd = seeded(n * 71 + 9); this.k.solids = plan.walls(); this.solids = this.k.solids; this.uses = []; this.things = []; this.layers = []; this.hands = []; this.loops = []; this.beasts = []; this.people = []; this.glass = []; this.zones = []; this.each = []; }
   allows(tags) { return allows(this.settings, tags); }
   // Something you can press E at. Coordinates are in the plan.
   use(id, x, z, r, label, act, o = {}) { const u = { id, x, z, r, label, act, ...o }; this.uses.push(u); return u; }
@@ -22,6 +22,8 @@ export class Stage {
   loop(name, x, y, z, gain, words, tags) { if (this.allows(tags)) this.loops.push({ name, x, y, z, gain, words }); }
   // Creatures, if the player allows them. Fewer of them in the gentler settings; none that creep when creeping is off.
   beast(kind, spots, o = {}) { const list = [spots].flat(); if (!this.allows(o.tags) || (o.sneaks && !sneaks(this.settings))) return []; const n = howMany(this.settings, list.length), made = list.slice(0, n).map(at => ({ kind, at, ...o })); this.beasts.push(...made); return made; }
+  // Somebody who lives here. Not a creature: they are who they are at every setting, and you can talk to them.
+  person(id, look, at, { name, lines }, { stand, reach = 1.7 } = {}) { const q = { id, name, look, at, talk: 0 }; let n = 0; this.people.push(q); this.solids.push({ x0: at.x - .22, x1: at.x + .22, z0: at.z - .22, z1: at.z + .22, y0: 0, y1: 1.7, kind: 'soft' }); const u = stand || { x: at.x + Math.sin(at.turn) * .9, z: at.z + Math.cos(at.turn) * .9 }; this.use(`talk-${id}`, u.x, u.z, reach, `Talk to ${name}`, h => { q.talk = 4; h.fx('murmur', { at, gain: .02 }); h.note(name, `\u201C${lines[n++ % lines.length]}\u201D`); }); return q; }
   mirror(axis, at, out, panels) { this.glass.push({ axis, at, out, panels }); return panels; }
   // A place that does something when you walk into it.
   zone(x0, z0, x1, z1, enter) { this.zones.push({ x0, z0, x1, z1, enter, inside: false }); }

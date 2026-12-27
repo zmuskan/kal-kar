@@ -12,6 +12,7 @@ export const KINDS = {
   later: { brain: 'follow', speed: 1.6, gap: 6, sound: 'step', every: [.62, .62], caption: 'footsteps, just after yours', sneaks: true },
   watcher: { brain: 'watch', speed: 0, gap: 8, sound: 'hush', every: [16, 30], caption: 'the room goes quiet' },
   peeker: { brain: 'corner', speed: 1.5, gap: 5, sound: 'scuff', every: [8, 15], caption: 'something moving round a corner', sneaks: true },
+  reader: { brain: 'wander', speed: .7, gap: 2, sound: 'meter', every: [3, 7], caption: 'a meter, counting' }, // the light sinks as it comes near
   dummy: { brain: 'still', speed: 1.5, gap: 1.7, sound: 'wood', every: [2, 5], caption: 'wood knocking on tile', tags: ['dolls'], sneaks: true },
 };
 
