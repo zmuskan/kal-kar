@@ -4,7 +4,7 @@ export const FLOORS = [
   { n: 0, id: 'ground', name: 'Ground floor', hint: 'The way out is here', built: true },
   { n: 1, id: 'delayed', name: 'The Floor of Delayed Things', hint: 'Unfinished work, clocks, paper', built: true },
   { n: 2, id: 'mirrors', name: 'The Mirror Floor', hint: 'Reflections that are not quite you', built: true },
-  { n: 3, id: 'scarcity', name: 'The Floor of Scarcity', hint: 'Money, and never enough of it' },
+  { n: 3, id: 'scarcity', name: 'The Floor of Scarcity', hint: 'Money, and never enough of it', built: true },
   { n: 4, id: 'crowd', name: 'The Floor of Crowded Loneliness', hint: 'A party you can\u2019t join' },
   { n: 5, id: 'confined', name: 'The Floor of Confinement', hint: 'Narrow passages, low ceilings' },
   { n: 6, id: 'drowning', name: 'The Drowning Floor', hint: 'Dark water' },
