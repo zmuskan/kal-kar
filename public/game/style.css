@@ -1,5 +1,5 @@
 @font-face { font-family: Mukta; font-weight: 400; src: url(../fonts/mukta-400.woff2) format('woff2'); font-display: swap; } @font-face { font-family: Mukta; font-weight: 600; src: url(../fonts/mukta-600.woff2) format('woff2'); font-display: swap; }
-:root { --ink: #ece5d8; --soft: #b9b1a3; --night: #1d1f21; --line: rgba(236, 229, 216, .22); --clay: #b4694a; font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+:root { --ink: #ece5d8; --soft: #b9b1a3; --night: #1d1f21; --line: rgba(236, 229, 216, .22); --clay: #a0573a; font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; }
@@ -149,4 +149,5 @@ html { touch-action: manipulation; } .touch input:not([type=range]), .touch sele
 .talk .ask textarea { flex: 1; min-width: 0; min-height: 44px; padding: .58rem .7rem; font: inherit; line-height: 1.4; resize: none; color: var(--ink); background: rgba(236, 229, 216, .09); border: 1px solid var(--line); border-radius: 8px; } .talk .ask { align-items: flex-end; } .talk .ask textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; } .talk .ask textarea::placeholder { color: var(--soft); opacity: .85; }
 .voices input { appearance: none; width: 20px; height: 20px; margin: 0 .5rem 0 0; vertical-align: -4px; border: 1px solid var(--soft); border-radius: 50%; cursor: pointer; } .voices input:checked { border: 6px solid var(--clay); background: var(--ink); } .voices input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* Friends: one main button at a time, and room between the parts. */
-.panel.wide .pair { margin: .6rem 0; } .panel.wide .pair .main { background: var(--clay, #b96a4b); border-color: transparent; color: #fff; font-weight: 600; } .panel.wide form.rows { padding: .7rem 0; } .panel.wide form.rows .ends { margin-top: .8rem; }
+.panel.wide .pair { margin: .6rem 0; } .panel.wide .pair .main { background: var(--clay); border-color: transparent; color: #fff; font-weight: 600; } .panel.wide form.rows { padding: .7rem 0; } .panel.wide form.rows .ends { margin-top: .8rem; }
+form.talk:focus { outline: none; }

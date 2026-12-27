@@ -169,3 +169,18 @@ Run in Chromium against a local server. The two players were two separate browse
 | Refresh: back in the group with the mic off | Passed |
 | A friend can't read or change another player's missions | Passed, automated |
 | Two real devices on different networks | **Not tested** |
+
+## Screens, rotation and accessibility, 28 December
+
+Run in Chromium, with its phone mode for the touch rows. No real phone, Safari or Firefox was used.
+
+| Area | Result |
+| --- | --- |
+| Focus button and fixed controls at 13 mouse and 4 touch sizes | Passed, no overlap |
+| Two fingers at once: walk, run, look and use | Passed |
+| Turning the phone with nothing open and with each of seven panels open | Passed: nothing leaves the screen and the picture keeps its shape |
+| Every button and box has a name for a screen reader, focus moves into each panel, Escape closes it | Passed. Zoya's box on a phone used to miss the last two, now fixed |
+| White on the main buttons | Was 4.15 to 1, now 5.4 to 1 by calculation |
+| Voice: record, cancel, edit, try again, pause, replay, interrupt, choose a voice | Passed at both sizes with a stand-in for Sarvam and a made-up microphone |
+| First load | About 330 KB sent. Busiest street: 307 draw calls, 518,000 triangles at most. Speed on a real phone **not measured** |
+
