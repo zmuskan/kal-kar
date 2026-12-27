@@ -21,10 +21,28 @@ How people, furniture, traffic and daily life work in KAL KAR, what was wrong be
 - **Needs**. Food, water, freshness, energy, company and fun drift down slowly while you play. They only change which suggestion is offered first. Time away never takes them below about a third, and nothing is ever locked or lost.
 - **Fixtures** (`fixtures.js`). Doors, taps, flame, fridge, fan, television and bed cover. The toilet and shower close the door and fade.
 
+- **Roads** (`roads.js`, `traffic.js`). A graph of lanes with a direction, junctions with allowed movements, and parking bays. Each vehicle picks a free bay on another street, takes the shortest route, stops at red, looks along its own path for vehicles and people, pulls in, waits, and picks again.
+- **Auto passengers** (`fares.js`). Someone leaves a door, walks to a waiting auto, rides to where it stops and walks to another door.
+- **Neighbours** (`lives.js`, `crowd.js`). 26 people, each with a home, a day of their own, people they know, a pace and habits. `lives.js` is only data and choices; `crowd.js` walks them there. People far away are updated twice a second. A blocked path is walked round, then planned again.
+- **Talk** (`dialogue.js`). Written lines, picked by person, hour, activity, whether you have met, and what was said recently. Pairs who know each other start their own conversations.
+- **Hours and weather** (`hours.js`, `town.js`). Shop shutters, covered stalls, how many windows are lit, cloud, rain and winter mist. `?hour=22` holds the clock and `?weather=rain` holds the weather, for looking at either.
+- **Animals** (`animals.js`). The cow, Moti the street dog, and pigeons.
+
 ## Milestones
+
+All five have a first working version on `main`.
 
 - A. Sitting, the flat, bathroom, traffic that goes somewhere.
 - B. Schedules, homes, relationships and conversations for every named neighbour.
 - C. Lanes, signals, routes, following, giving way and parking.
-- D. The activity list used outdoors too, and by neighbours.
-- E. Shops opening and closing, windows going dark, animation and performance.
+- D. The activity list used outdoors too, needs, and visitors.
+- E. Shops opening and closing, windows going dark, weather, animals, passengers, and a performance pass.
+
+## Not done
+
+- Neighbours never use live AI. The words are all written.
+- Auto passengers are passers-by, not the named neighbours, who still walk everywhere.
+- The home life of a neighbour is not shown: they go in at the front door and come out again.
+- Rain falls through awnings, makes no sound, and nobody opens an umbrella or remarks on it.
+- Characters keep their earlier proportions. Only their poses and movement changed.
+- Shops other than the dhaba, gym, co-work and study hall cannot be entered.

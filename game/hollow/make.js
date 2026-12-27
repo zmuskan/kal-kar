@@ -1,0 +1,54 @@
+// Turns a plan and its furniture into meshes, bends the architecture out of true, and works out where the light falls.
+import * as THREE from 'three';
+import { Kit, seeded } from '../kit.js';
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export class Maker extends Kit {
+  // bend(x, y, z) says how far a point has drifted. It is nothing at the floor, so walls are where you bump into them.
+  constructor(plan, { seed = 1, bend } = {}) { super(); this.plan = plan; this.rnd = seeded(seed); this.bend = bend || (() => [0, 0, 0]); this.lamps = []; this.lids = []; }
+  lamp(x, y, z, colour, power = 1, reach = 7, flick = false) { this.lamps.push({ x, y, z, c: new THREE.Color(colour), power, reach, flick }); }
+  drift(p) { const b = this.bend(p.x, p.y, p.z); p.x += b[0]; p.y += b[1]; p.z += b[2]; return p; }
+
+  // Floors, ceilings and walls of every room, in half-metre pieces so that light and bending are smooth.
+  shell() {
+    const P = this.plan, s = .5, tone = (x, z) => .82 + .18 * Math.sin(x * 1.3 + Math.sin(z * .7) * 2) * Math.sin(z * 1.1); this.at(0, 0);
+    for (let j = 0; j < P.d; j++) for (let i = 0; i < P.w; i++) {
+      const r = P.at(i + .5, j + .5); if (!r) continue; this.zone = `${i >> 4},${j >> 4}`; const stairs = P.ramps.some(q => i + .5 > q.x0 && i + .5 < q.x1 && j + .5 > q.z0 && j + .5 < q.z1), H = r.h, col = new THREE.Color().setScalar(tone(i, j)), up = r.up || 'ceil', floor = r.floor || 'tiles';
+      if (!r.pit) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const x = i + a * s, z = j + b * s; if (!stairs) this.quad(floor, [x, 0, z + s], [x + s, 0, z + s], [x + s, 0, z], [x, 0, z], col); if (!r.sky) this.quad(up, [x, H, z], [x + s, H, z], [x + s, H, z + s], [x, H, z + s], col); }
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const o = P.at(i + dx + .5, j + dz + .5); if (o === r || (o && !r.pit && !o.pit && o.h >= H)) continue; let y0 = o ? (o.pit ? H : o.h) : 0, y1 = H; if (r.pit) { if (o) { if (!o.pit) this.#edge(r, i, j, dx, dz, o); continue; } y0 = -26; y1 = 26; } else if (stairs || r.deep) y0 = Math.min(y0, o ? y0 : -3.4); if (o?.pit) { continue; }
+        const step = r.pit ? 2 : s; for (let y = y0; y < y1 - .001; y += step) for (let a = 0; a < 2; a++) this.#face(r.pit ? 'rough' : y >= 3.2 || y < 0 ? 'rough' : r.wall || 'wall', i, j, dx, dz, a * s, s, y, Math.min(y1, y + step), col);
+      }
+    }
+  }
+  #face(mat, i, j, dx, dz, a, s, y0, y1, col) { const q = (t, y) => dx > 0 ? [i + 1, y, j + 1 - t] : dx < 0 ? [i, y, j + t] : dz > 0 ? [i + t, y, j + 1] : [i + 1 - t, y, j]; // seen from inside the room
+    this.quad(mat, q(a + s, y0), q(a, y0), q(a, y1), q(a + s, y1), col); }
+  // Where a gallery looks into the shaft: the slab above and below.
+  #edge(r, i, j, dx, dz, o) { for (const [y0, y1] of [[-26, 0], [o.h, 26]]) for (let y = y0; y < y1; y += 2) for (let a = 0; a < 1; a += .5) this.#face('rough', i, j, dx, dz, a, .5, y, Math.min(y1, y + 2), '#8a8a8a'); }
+
+  // Light at one point, facing n (or from every side). Walls stop it.
+  light(x, y, z, n, out = [0, 0, 0], flick = null, list = this.lamps) {
+    for (const l of list) { const dx = l.x - x, dy = l.y - y, dz = l.z - z, d = Math.hypot(dx, dy, dz); if (d > l.reach) continue; const f = n ? Math.max(0, (n[0] * dx + n[1] * dy + n[2] * dz) / (d || 1)) * .8 + .2 : .7, k = l.power * (this.gain || 1) * f * (1 - d / l.reach) ** 2 * (1.6 / (1 + d * .35)); if (k < .004) continue; const e = n ? .06 : 0; if (d > .8 && !this.plan.sees(x + (n ? n[0] * e : 0), z + (n ? n[2] * e : 0), l.x, l.z)) continue; const to = l.flick && flick ? flick : out; to[0] += l.c.r * k; to[1] += l.c.g * k; to[2] += l.c.b * k; } return out;
+  }
+  build(materials, group, { ambient = [.02, .02, .022], shadows = true } = {}) {
+    const out = [], v = new THREE.Vector3(), P = this.plan, near = new Map(), local = (x, z) => { const k = `${x >> 2},${z >> 2}`; if (!near.has(k)) { const cx = (x >> 2) * 4 + 2, cz = (z >> 2) * 4 + 2; near.set(k, this.lamps.filter(l => Math.hypot(l.x - cx, l.z - cz) < l.reach + 3)); } return near.get(k); };
+    const wallNear = (x, z) => { let m = .7; for (const [a, b] of [[.7, 0], [-.7, 0], [0, .7], [0, -.7], [.35, 0], [-.35, 0], [0, .35], [0, -.35]]) if (!P.at(x + a, z + b)) m = Math.min(m, Math.abs(a + b)); return m; };
+    for (const [key, B] of this.parts) {
+      const mat = key.split('|')[1], n = B.p.length / 3, g = new THREE.BufferGeometry(), bake = new Float32Array(n * 3), flick = new Float32Array(n * 3), same = new Map(); if (!materials[mat]) throw new Error(`No material called ${mat}`); const plain = mat === 'glow' || mat === 'blink' || mat === 'black';
+      for (let i = 0; i < n; i++) {
+        const x = B.p[i * 3], y = B.p[i * 3 + 1], z = B.p[i * 3 + 2], N = [B.n[i * 3], B.n[i * 3 + 1], B.n[i * 3 + 2]];
+        if (!plain) { const k = `${x * 16 | 0},${y * 16 | 0},${z * 16 | 0},${N[0] * 3 | 0},${N[1] * 3 | 0},${N[2] * 3 | 0}`; let s = same.get(k); if (!s) { const a = [...ambient], f = [0, 0, 0]; this.light(x, y, z, N, a, f, local(x, z)); const ao = N[1] > .8 && y < .03 ? .45 + .55 * smooth(0, .7, wallNear(x, z)) : .5 + .5 * smooth(-.05, .55, y); s = [a.map(q => q * ao), f.map(q => q * ao)]; same.set(k, s); } bake.set(s[0], i * 3); flick.set(s[1], i * 3); }
+        if (!B.stiff) { this.drift(v.set(x, y, z)); B.p[i * 3] = v.x; B.p[i * 3 + 1] = v.y; B.p[i * 3 + 2] = v.z; }
+      }
+      for (const [name, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['uv', B.u, 2], ['color', B.c, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, s)); if (!plain) { g.setAttribute('bake', new THREE.BufferAttribute(bake, 3)); g.setAttribute('flick', new THREE.BufferAttribute(flick, 3)); } g.setIndex(B.i);
+      const mesh = new THREE.Mesh(g, materials[mat]); mesh.name = key; mesh.castShadow = shadows && !plain; mesh.receiveShadow = !plain; mesh.matrixAutoUpdate = false; group.add(mesh); out.push(mesh);
+    }
+    this.parts.clear(); return out;
+  }
+  // A small separate thing that can move: a drawer, a door, a curtain. Lit where it stands.
+  thing(materials, at, draw, turn = 0) {
+    const k = new Maker(this.plan, { seed: 9 }); k.lamps = this.lamps; k.zone = 'thing'; k.at(at.x, at.z, turn, at.y || 0); draw(k); const group = new THREE.Group(); k.bend = this.bend; k.build(materials, group); const inv = new THREE.Matrix4().makeRotationY(turn).setPosition(at.x, at.y || 0, at.z).invert();
+    for (const m of group.children) { m.geometry.applyMatrix4(inv); m.matrixAutoUpdate = true; } group.position.set(at.x, at.y || 0, at.z); group.rotation.y = turn; return group;
+  }
+}
+export const wipe = root => { root.traverse(o => { if (o.isMesh || o.isPoints || o.isInstancedMesh) { o.geometry?.dispose(); o.dispose?.(); if (o.userData.own) for (const m of [o.material].flat()) { m.map?.dispose?.(); m.dispose(); } } if (o.isSkinnedMesh) o.skeleton?.dispose(); }); root.clear(); };

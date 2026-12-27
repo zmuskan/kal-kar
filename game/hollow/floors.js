@@ -1,0 +1,19 @@
+// The eight floors, as plain data. `built` floors can be visited; the rest are named on the lift and stay shut.
+export const OPEN = false; // players see the building in the city only when this is true. `?hollow` in the address previews it.
+export const FLOORS = [
+  { n: 0, id: 'ground', name: 'Ground floor', hint: 'The way out is here', built: true },
+  { n: 1, id: 'delayed', name: 'The Floor of Delayed Things', hint: 'Unfinished work, clocks, paper', built: true },
+  { n: 2, id: 'mirrors', name: 'The Mirror Floor', hint: 'Reflections that are not quite you', built: true },
+  { n: 3, id: 'scarcity', name: 'The Floor of Scarcity', hint: 'Money, and never enough of it' },
+  { n: 4, id: 'crowd', name: 'The Floor of Crowded Loneliness', hint: 'A party you can\u2019t join' },
+  { n: 5, id: 'confined', name: 'The Floor of Confinement', hint: 'Narrow passages, low ceilings' },
+  { n: 6, id: 'drowning', name: 'The Drowning Floor', hint: 'Dark water' },
+  { n: 7, id: 'fear', name: 'The Floor of Fear', hint: 'Phobias, each one optional' },
+  { n: 8, id: 'creatures', name: 'The Creatures\u2019 Floor', hint: 'Everything at once' },
+];
+// A floor can be chosen once you have been on it, or once every floor below it is reached or skipped.
+export function openFloors(memory, settings) {
+  const out = [0]; for (const f of FLOORS.slice(1)) { if (!f.built) continue; const below = FLOORS.slice(1, f.n).every(b => memory.reached.includes(b.n) || settings.skip.includes(b.n)); if (!settings.skip.includes(f.n) && (below || memory.reached.includes(f.n))) out.push(f.n); } return out;
+}
+// The next floor the stairs lead to in one direction, going past skipped ones. Null where the stairs end.
+export function nextFloor(n, way, settings) { for (let k = n + way; k >= 0 && k < FLOORS.length; k += way) if (FLOORS[k].built && !settings.skip.includes(k)) return k; return null; }

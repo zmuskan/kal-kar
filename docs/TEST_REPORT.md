@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 146 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 190 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -184,3 +184,18 @@ Run in Chromium, with its phone mode for the touch rows. No real phone, Safari o
 | Voice: record, cancel, edit, try again, pause, replay, interrupt, choose a voice | Passed at both sizes with a stand-in for Sarvam and a made-up microphone |
 | First load | About 330 KB sent. Busiest street: 307 draw calls, 518,000 triangles at most. Speed on a real phone **not measured** |
 
+## World simulation, 28 December
+
+`scripts/check-browser.js` in headless Chromium at desktop (1100 x 700) and phone (390 x 844) size: all 13 checks passed at both.
+
+| Area | Result |
+| --- | --- |
+| Sitting on a bench, stool, desk chair and sofa, and getting up | Passed. Hips 10 cm above the seat top, ankles 9 cm above the floor, on all four |
+| Shower, drinking water, cooking | Passed, and each changes the need it should |
+| Traffic: three runs of ten simulated minutes | Passed, automated. No overlap of 3 cm or more, no red light run, no jam |
+| Neighbours: one simulated day | Passed, automated. No shared seat, nobody stuck, everyone went out and came home |
+| Simulation time for each frame | Middle 0.4 ms, 95% under 1.3 ms, longest 9.3 ms, on this computer's processor |
+| Drawing work, evening street | High: 524 draws and 1.04 million triangles with shadows. Low: 305 and 0.60 million |
+| Memory | A leak was found and fixed: laptops the neighbours closed were never freed |
+
+**Not measured:** frames per second on a real phone or a computer with a graphics card. This was run without one.

@@ -116,6 +116,7 @@ flowchart LR
 | Where | What |
 | --- | --- |
 | `game/` | The game: `city.js`, `rooms.js`, `player.js`, `companion.js`, `talk.js`, `daily.js`, `changes.js`, `sound.js`, `friends.js` |
+| `game/hollow/` | The Hollow, an optional horror building. Off for players until `OPEN` in `floors.js` is true; add `?hollow` to the address to preview it |
 | `game/rules.js` | Mission states and unlocks, shared by browser and server |
 | `server.js`, `src/game.js` | The API |
 | `src/guide.js`, `src/sarvam.js` | Zoya's instructions, the Sarvam calls and the spending limit |
@@ -171,7 +172,9 @@ Without a key the city, missions, sound and groups all work, and Zoya offers mov
 npm test
 ```
 
-146 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits and groups.
+190 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits, groups, traffic, the neighbours and the town.
+
+`scripts/check-browser.js` plays the game in a real browser and checks sitting, the flat, the street and saving. It needs Playwright, which the game does not.
 
 The whole journey was also run in real Chromium browsers at desktop and phone size, and eight players joined one group from two separate browser programs.
 
