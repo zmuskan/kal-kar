@@ -519,9 +519,9 @@ test('ordinary verbs are not mistaken for banned words', () => {
 
 test('speech becomes text, and the daily limit holds', async () => {
   const go = person();
-  assert.equal((await go('POST', '/api/listen', Buffer.alloc(2000))).text, 'main thak gayi');
+  assert.equal((await go('POST', '/api/listen', Buffer.alloc(90_000))).text, 'main thak gayi');
   let last;
-  for (let i = 0; i < 200 && last?.status !== 429; i++) last = await go('POST', '/api/listen', Buffer.alloc(2000));
+  for (let i = 0; i < 200 && last?.status !== 429; i++) last = await go('POST', '/api/listen', Buffer.alloc(90_000));
   assert.deepEqual([last.status, last.error], [429, 'daily_limit']);
 });
 

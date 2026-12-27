@@ -117,6 +117,9 @@ ALTER TABLE worlds ADD COLUMN IF NOT EXISTS voice text NOT NULL DEFAULT 'shalini
 -- What Zoya calls them, and how far into her welcome they are (9 is done).
 ALTER TABLE worlds ADD COLUMN IF NOT EXISTS name text;
 ALTER TABLE worlds ADD COLUMN IF NOT EXISTS welcome int NOT NULL DEFAULT 0;
+-- The last few turns with Zoya. Emptied after a week, when memory is off, and by "Forget".
+ALTER TABLE worlds ADD COLUMN IF NOT EXISTS chat jsonb;
+ALTER TABLE worlds ADD COLUMN IF NOT EXISTS chat_at timestamptz;
 -- Goals the person has read and approved. A draft is never saved.
 CREATE TABLE IF NOT EXISTS goals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

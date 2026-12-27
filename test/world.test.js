@@ -46,7 +46,7 @@ const other = { goals: [{ title: 'Read more', why: '', district: 'learn', missio
 test('talk, draft, approve, work, record, and the city changes for good', async () => {
   const go = person(); assert.deepEqual((await go('GET', '/api/world')).goals, []); assert.equal((await go('POST', '/api/blueprint', {})).error, 'talk_first');
   reply = zoya('So the portfolio has been almost done since March.'); const said = await go('POST', '/api/talk', { text: 'I keep putting off my design portfolio' });
-  assert.deepEqual([said.mode, said.mood, said.ready], ['talk', 'teasing', true]); assert.equal((await go('GET', said.voice)).audio, 'sound'); assert.match(Buffer.from(calls.at(-1).body, 'latin1').toString(), /shalini_en_companion/);
+  assert.deepEqual([said.mode, said.mood, said.ready], ['talk', 'teasing', true]); assert.equal((await go('GET', said.voice[0])).audio, 'sound'); assert.match(Buffer.from(calls.at(-1).body, 'latin1').toString(), /shalini_en_companion/);
   reply = plan2; const d = await go('POST', '/api/blueprint', {}); assert.equal(d.goals[0].missions.length, 3); assert.match(calls.at(-1).body, /design portfolio/);
   assert.deepEqual((await go('GET', '/api/world')).goals, [], 'a draft is not saved');
   d.goals[0].title = 'My words'; let w = await go('PUT', '/api/blueprint', d); assert.equal(w.goals[0].title, 'My words'); assert.ok(w.missions.every(m => m.status === 'proposed')); assert.deepEqual(w.missions.map(m => m.title), d.goals[0].missions.map(m => m.title), 'in the order they were written'); assert.deepEqual([w.unlocks, w.progress], [[], {}]);
@@ -125,7 +125,7 @@ test('Zoya knows where you are, and you can read, switch off and clear what she 
 });
 test('her voice is one of the preset ones, in the chosen language, and both choices last', async () => {
   const go = person(); assert.equal((await go('PATCH', '/api/world', { speaker: 'someone_else' })).error, 'bad_setting'); await go('PATCH', '/api/world', { speaker: 'sanchita', lang: 'hi' }); const w = await go('GET', '/api/world'); assert.deepEqual([w.speaker, w.lang, w.voice], ['sanchita', 'hi', true]);
-  reply = zoya('Chalo, shuru karte hain.'); const r = await go('POST', '/api/talk', { text: 'padhai karni hai' }); assert.equal((await go('GET', r.voice)).audio, 'sound'); assert.match(Buffer.from(calls.at(-1).body, 'latin1').toString(), /sanchita_enhi_companion/); assert.match(calls.at(-1).body, /hi-IN/);
+  reply = zoya('Chalo, shuru karte hain.'); const r = await go('POST', '/api/talk', { text: 'padhai karni hai' }); assert.equal((await go('GET', r.voice[0])).audio, 'sound'); assert.match(Buffer.from(calls.at(-1).body, 'latin1').toString(), /sanchita_enhi_companion/); assert.match(calls.at(-1).body, /hi-IN/);
 });
 
 test('a reply that stops before its last brackets is still read', async () => {

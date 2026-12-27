@@ -6,10 +6,11 @@ import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, makeStore, today, NEW_USER } from './src/store.js';
-import { live, voiceOn, LANGUAGES, Fail, listen, speak, useLedger } from './src/sarvam.js';
+import { live, voiceOn, LANGUAGES, Fail, listen, speak, timings, useLedger } from './src/sarvam.js';
 import { plan, react, serious, plain, LEVEL3 } from './src/aunty.js';
 import { gameRoutes } from './src/game.js';
 import { friends } from './src/friends.js';
+import { sentences } from './src/aloud.js';
 import { chooseApproach } from './src/approach.js';
 import { safety, excuseKind, lafdaOf, LAFDE } from './src/safety.js';
 
@@ -99,6 +100,7 @@ const routes = {
     }
     await store.ensureUser(c.user);
     await store.setUser(c.user, b);
+    if (b.memory_on === false) await db.query('UPDATE worlds SET chat = NULL WHERE user_id = $1', [c.user]);
   },
   'DELETE /api/me': async c => { await store.deleteUser(c.user); },
 
@@ -272,11 +274,11 @@ const routes = {
 };
 
 // The 3D city shares the same person, history and limits.
-Object.assign(routes, gameRoutes(db, store, { care, need, str, voice: (say, lang) => {
-  if (!voiceOn) return null;
-  const key = randomUUID(); voices.set(key, { say, lang, level: 2 }); if (voices.size > 300) voices.delete(voices.keys().next().value);
+// Zoya's line becomes one address for each sentence, so that she can start on the first while the next is made.
+Object.assign(routes, gameRoutes(db, store, { care, need, str, voice: (say, lang, soft) => voiceOn ? sentences(say).map(part => {
+  const key = randomUUID(); voices.set(key, { say: part, lang, level: soft ? 'zoya_soft' : 'zoya' }); if (voices.size > 600) voices.delete(voices.keys().next().value);
   return `/api/voice/${key}`;
-} }));
+}) : null }));
 
 const readBody = async (req, max) => {
   const parts = [];
@@ -293,9 +295,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const ipOf = req => String((process.env.TRUST_PROXY && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'])) || req.socket.remoteAddress).split(',')[0].trim();
 // For the host's checks: 200 only when the database answers. A missing key is reported but doesn't stop the game.
 async function health(res) {
-  let database = 'ok'; try { await Promise.race([db.query('SELECT 1 FROM worlds LIMIT 1'), new Promise((_, no) => setTimeout(no, 4000, new Error('slow')).unref())]); } catch (e) { database = 'unreachable'; console.error('health', e.message); }
+  let database = 'ok'; try { await Promise.race([db.query('SELECT 1 FROM worlds LIMIT 1'), new Promise((_, no) => setTimeout(no, 4000, new Error('slow')).unref())]); } catch (e) { database = 'unreachable'; console.error('health', e.code || e.name); }
   res.writeHead(database === 'ok' ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-  res.end(JSON.stringify({ ok: database === 'ok', database, saved: process.env.DATABASE_URL ? 'postgres' : 'local files', sarvam: live ? 'key set' : 'no key', voice: voiceOn ? 'on' : 'off' }));
+  res.end(JSON.stringify({ ok: database === 'ok', database, saved: process.env.DATABASE_URL ? 'postgres' : 'local files', sarvam: live ? 'key set' : 'no key', voice: voiceOn ? 'on' : 'off', since_restart: timings() }));
 }
 async function api(req, res, url) {
   if (url.pathname === '/api/health') return health(res);
@@ -375,7 +377,7 @@ async function handle(req, res) {
 
 export const server = http.createServer((req, res) =>
   handle(req, res).catch(e => {
-    if (!(e instanceof Fail)) console.error(e);
+    if (!(e instanceof Fail)) console.error(e.code || '', e.stack || e.name); // without the rows a database error carries
     if (res.headersSent) return res.end();
     res.writeHead(e instanceof Fail ? e.status : 500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: e instanceof Fail ? e.code : 'server_error' }));

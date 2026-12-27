@@ -23,6 +23,8 @@ export function gameStore(db, store) {
     setVoice: (user, v) => all('UPDATE worlds SET voice = $2 WHERE user_id = $1', user, v),
     setName: (user, v) => all('UPDATE worlds SET name = $2 WHERE user_id = $1', user, v),
     setWelcome: (user, n) => all('UPDATE worlds SET welcome = $2 WHERE user_id = $1', user, n),
+    chat: async user => (await one(`UPDATE worlds SET chat = CASE WHEN chat_at > now() - interval '7 days' THEN chat END WHERE user_id = $1 RETURNING chat`, user))?.chat || [],
+    setChat: (user, list) => all(`INSERT INTO worlds AS w (user_id, chat, chat_at) VALUES ($1, $2::jsonb, now()) ON CONFLICT (user_id) DO UPDATE SET chat = $2::jsonb, chat_at = now()`, user, list?.length ? JSON.stringify(list) : null),
     forget: user => all(`UPDATE events SET kind = NULL, text = NULL, approach = NULL WHERE user_id = $1 AND type = 'excuse'`, user),
     // Obstacles: the moments they told us about, and what they have said about each pattern.
     obstacle: (user, kind, day) => store.addExcuse(user, null, { kind }, day),
@@ -72,9 +74,15 @@ export function gameStore(db, store) {
   };
 }
 
+// What each of her voices says when you try it.
+export const SAMPLE = { en: { say: 'Hi, I\u2019m Zoya. Tell me what you\u2019ve been putting off, and we\u2019ll do two minutes of it.', aloud: 'Hi, I\u2019m Zoya. Tell me what you\u2019ve been putting off, and we\u2019ll do two minutes of it.' }, hi: { say: 'Hi, main Zoya. Batao kya taal rahe ho, bas do minute karte hain.', aloud: 'Hi, मैं ज़ोया। बताओ क्या टाल रहे हो, बस दो minute करते हैं।' } };
+
 const LEAST = Number(process.env.EARN_SECONDS ?? EARN_SECONDS), MOST_A_DAY = Number(process.env.EARN_A_DAY ?? EARN_A_DAY);
 export function gameRoutes(db, store, { voice, care, need, str }) {
   const game = gameStore(db, store), chats = new Map();
+  // The last few turns, so that she can pick up where you left off. Kept for a week, and only while memory is on.
+  const recall = async user => { if (chats.has(user)) return; const kept = (await store.user(user))?.memory_on === false ? [] : await game.chat(user); if (!chats.has(user)) chat(user).push(...kept); };
+  const remember = async user => game.setChat(user, (await store.user(user))?.memory_on === false ? null : chat(user));
   const chat = user => { if (!chats.has(user)) { chats.set(user, []); if (chats.size > 500) chats.delete(chats.keys().next().value); } return chats.get(user); };
   // What keeps getting in the way. Switched-off patterns are listed for the person, and used by nobody.
   const GAP = Number(process.env.OBSTACLE_GAP_MINUTES || 10) * 60e3;
@@ -88,16 +96,17 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
     const p = (await patterns(c.user)).find(x => x.kind === kind); if (!p || p.times < 2 || p.plan || !p.may_ask) return; await game.setNote(c.user, kind, { asked: true }); return p;
   };
   const plansOf = async user => Object.fromEntries((await patterns(user)).filter(p => p.plan && !p.off).map(p => [p.kind, p.plan]));
-  const world = async c => { const [s, goals, missions, unlocks, progress, u, last, plans] = await Promise.all([game.settings(c.user), game.goals(c.user), game.missions(c.user), game.unlocks(c.user), game.progress(c.user), store.user(c.user), game.last(c.user), plansOf(c.user)]); return { plans: u?.memory_on === false ? {} : plans, ...s, speaker: s.voice, last: last || null, look: s.look && cleanLook(s.look), goals, missions, unlocks, progress, live, voice: voiceOn, memory_on: u?.memory_on ?? true, chatted: chat(c.user).length > 0 }; };
+  const world = async c => { await recall(c.user); const [s, goals, missions, unlocks, progress, u, last, plans] = await Promise.all([game.settings(c.user), game.goals(c.user), game.missions(c.user), game.unlocks(c.user), game.progress(c.user), store.user(c.user), game.last(c.user), plansOf(c.user)]); return { plans: u?.memory_on === false ? {} : plans, ...s, speaker: s.voice, last: last || null, look: s.look && cleanLook(s.look), goals, missions, unlocks, progress, live, voice: voiceOn, voices: VOICES, memory_on: u?.memory_on ?? true, chatted: chat(c.user).length > 0 }; };
   // What Zoya may know: the plan, and the last few excuses with what followed, unless memory is off.
   const PLACES = { flat: 'their flat', class: 'the study hall', cowork: 'the co-working space', gym: 'the gym', dhaba: 'the dhaba', home: 'the street where they live', work: 'the career district', learn: 'the library district', play: 'the park district' };
   const facts = async c => { const u = await store.user(c.user), knows = u?.memory_on !== false, past = !knows ? [] : (await store.history(c.user)).filter(p => p.outcome && !lafdaOf(p.kind).private).slice(0, 3); return { their_name: (await game.settings(c.user)).name || undefined, goals: (await game.goals(c.user)).map(g => g.title), open_missions: (await game.missions(c.user)).filter(m => m.status !== 'completed').slice(0, 6).map(m => ({ title: m.title, state: m.status })), before: past.map(p => ({ excuse: p.text || p.kind, about: p.task, then: p.outcome })), their_own_plans: knows ? (await patterns(c.user)).filter(p => p.plan && !p.off).map(p => `${p.when}, ${p.plan}`) : [], where: Object.hasOwn(PLACES, c.where) ? PLACES[c.where] : undefined, last_time: knows && await game.last(c.user) || undefined, finished_lately: !knows ? [] : (await game.missions(c.user)).filter(m => m.status === 'completed').slice(-5).map(m => m.title), said_so_far: chat(c.user).slice(-8) }; };
   const speakUp = async (c, w, said, extra) => {
-    const r = await talk(c.ip, w, said, { ...await facts(c), ...extra }); if (r.mode === 'care') { chats.delete(c.user); await care(c); return { mode: 'care' }; }
+    await recall(c.user);
+    const r = await talk(c.ip, w, said, { ...await facts(c), ...extra }); if (r.mode === 'care') { chats.set(c.user, []); await game.setChat(c.user, null); await care(c); return { mode: 'care' }; }
     const pattern = r.blocker || r.mode === 'rescue' ? await met(c, r.blocker || 'phone', !!extra.just_happened) : undefined;
-    if (r.mode === 'rescue') { chat(c.user).push({ they: said }); return { ...r, pattern }; }
-    if (r.mode === 'talk') { if (said) chat(c.user).push({ they: said }); chat(c.user).push({ you: r.say, offered: r.move?.title }); chat(c.user).splice(0, Math.max(0, chat(c.user).length - 12)); }
-    return { ...r, pattern, voice: voice(r.say, voiceOf(w)) };
+    if (r.mode === 'rescue') { chat(c.user).push({ they: said }); await remember(c.user); return { ...r, pattern }; }
+    if (r.mode === 'talk') { if (said) chat(c.user).push({ they: said }); chat(c.user).push({ you: r.say, offered: r.move?.title }); chat(c.user).splice(0, Math.max(0, chat(c.user).length - 12)); await remember(c.user); }
+    return { ...r, aloud: undefined, pattern, voice: r.mode === 'unsure' ? null : voice(r.aloud || r.say, voiceOf(w), r.mood === 'serious') };
   };
 
   // Distress brings care, and heavy words a question. Neither is ever saved as a mission.
@@ -112,8 +121,8 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
       await store.ensureUser(c.user); await game.set(c.user, { lang: b.lang, tone: b.tone, look: b.look && cleanLook(b.look) }); if (b.wake_at) await game.times(c.user, b.sleep_at, b.wake_at); if (b.name !== undefined) await game.setName(c.user, name || null); if (b.welcome !== undefined) await game.setWelcome(c.user, b.welcome); if (b.speaker) await game.setVoice(c.user, b.speaker); if (b.room) await game.putAway(c.user, [...new Set(b.room.filter(x => x.startsWith('flat-')))]);
     },
     // Exactly what Zoya is told about them, so that they can read it, and a way to make her forget it.
-    'GET /api/memory': async c => { const f = await facts(c); return { on: (await store.user(c.user))?.memory_on !== false, goals: f.goals, finished: f.finished_lately, excuses: f.before.map(x => ({ about: x.about, said: x.excuse })), chat: chat(c.user).filter(x => x.they).map(x => x.they) }; },
-    'DELETE /api/memory': async c => { chats.delete(c.user); await game.forget(c.user); await game.clearNotes(c.user); },
+    'GET /api/memory': async c => { await recall(c.user); const f = await facts(c); return { on: (await store.user(c.user))?.memory_on !== false, goals: f.goals, finished: f.finished_lately, excuses: f.before.map(x => ({ about: x.about, said: x.excuse })), chat: chat(c.user).filter(x => x.they).map(x => x.they) }; },
+    'DELETE /api/memory': async c => { chats.set(c.user, []); await game.setChat(c.user, null); await game.forget(c.user); await game.clearNotes(c.user); },
     'GET /api/patterns': async c => ({ patterns: await patterns(c.user) }),
     // One pattern at a time: reword it, leave it alone, keep a plan for it, or forget it altogether.
     'POST /api/patterns': async (c, b) => {
@@ -134,7 +143,9 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
     },
     'POST /api/talk': async (c, b) => { c.where = b.where; const said = need(str(b.text, 400), 'no_text'); await store.ensureUser(c.user); return speakUp(c, await game.settings(c.user), said, { blocker: BLOCKER_IDS.includes(b.blocker) ? b.blocker : undefined }); },
     // The first words of a visit. Someone with no goals yet is greeted by the page itself, which costs nothing.
-    'POST /api/hello': async (c, b) => { c.where = b.where; need((await game.goals(c.user)).length, 'not_found'); const w = await game.settings(c.user), r = await welcome(c.ip, w, await facts(c)); chat(c.user).push({ you: r.say, offered: r.move?.title }); return { ...r, voice: voice(r.say, voiceOf(w)) }; },
+    'POST /api/hello': async (c, b) => { c.where = b.where; need((await game.goals(c.user)).length, 'not_found'); await recall(c.user); const w = await game.settings(c.user), r = await welcome(c.ip, w, await facts(c)); chat(c.user).push({ you: r.say, offered: r.move?.title }); await remember(c.user); return { ...r, aloud: undefined, voice: voice(r.aloud || r.say, voiceOf(w)) }; },
+    // One fixed line in any of her voices, to choose by ear. Each is made once and kept, so listening again is free.
+    'POST /api/voices': async (c, b) => { need(VOICES.includes(b.speaker), 'bad_setting'); if (!voiceOn) throw new Fail(503, live ? 'voice_off' : 'no_key'); const { lang } = await game.settings(c.user); return { say: SAMPLE[lang].say, voice: voice(SAMPLE[lang].aloud, voiceOf({ lang, voice: b.speaker })) }; },
     // "Let's go": the goal and its one small mission are saved together, already accepted. Pressing it is the approval.
     'POST /api/move': async (c, b) => {
       const place = Object.hasOwn(PLACE, b.place) ? b.place : 'flat', [g] = need(cleanGoals([{ title: b.goal, why: b.why, district: PLACE[place], missions: [{ ...b, place }] }]), 'bad_goals'); need(g?.missions.length, 'bad_goals'); const stop = await heavy(c, JSON.stringify(g)); if (stop) return stop;
@@ -151,7 +162,7 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
     },
     // A draft from the conversation. Nothing is saved until the person sends it back with PUT.
     'POST /api/blueprint': async c => {
-      const said = chat(c.user); need(said.some(x => x.they), 'talk_first'); const d = await draft(c.ip, await game.settings(c.user), await facts(c)); return { goals: cleanGoals(d.goals) };
+      await recall(c.user); const said = chat(c.user); need(said.some(x => x.they), 'talk_first'); const d = await draft(c.ip, await game.settings(c.user), await facts(c)); return { goals: cleanGoals(d.goals) };
     },
     'PUT /api/blueprint': async (c, b) => {
       const goals = need(cleanGoals(b.goals), 'bad_goals'); need(goals.length, 'no_text'); const stop = await heavy(c, JSON.stringify(goals)); if (stop) return stop;

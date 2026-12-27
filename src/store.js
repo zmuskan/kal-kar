@@ -9,10 +9,13 @@ export async function openDb(url, dir) {
   const schema = await readFile(new URL('./schema.sql', import.meta.url), 'utf8');
   if (url) {
     const { default: pg } = await import('pg');
-    const pool = new pg.Pool({ connectionString: url, max: 5 });
-    pool.on('error', e => console.error('database', e.message));
-    await pool.query(schema);
-    return pool;
+    const pool = new pg.Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 15_000, keepAlive: true });
+    pool.on('error', e => console.error('database', e.code || e.name));
+    // A hosted database can be asleep or restarting when the game starts, so it gets a minute to answer.
+    for (let left = 6; ; left--) {
+      try { await pool.query(schema); return pool; }
+      catch (e) { if (left < 1 || !(/^(ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|57P|08)/.test(e.code || '') || /timeout|terminated/i.test(e.message))) throw e; console.error('database not ready', e.code || e.name); await new Promise(r => setTimeout(r, 5000)); }
+    }
   }
   const { PGlite } = await import('@electric-sql/pglite');
   const db = new PGlite(dir);

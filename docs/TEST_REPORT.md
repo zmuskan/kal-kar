@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 132 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 142 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -56,6 +56,22 @@ Run in Chromium against a local server without a Sarvam key, so nothing was spen
 | Zoya leaves by herself after a talk, and walks round someone in her way | Passed. The audit found that she used to wait there for good |
 | Two fingers at once: walk with one, Run, Use and look with the other | Passed, phone size |
 | Two browsers in one group: movement and chat | Passed. Voice between friends was not repeated |
+
+## Voice, 28 December
+
+Run in Chromium at desktop and phone size with its built-in test microphone and a stand-in for Sarvam. **Not yet run with real Sarvam, a real microphone or a person listening.**
+
+| Area | Result |
+| --- | --- |
+| Her voice is off for a new player | Passed |
+| Speak, watch the level, Cancel: nothing is sent | Passed |
+| Speak, Stop: the words appear in the box and are not sent until Say | Passed |
+| Sarvam fails: Try again sends the same recording | Passed |
+| Two sentences play in order, and her mouth moves | Passed |
+| Pause, carry on, and hear it again without a second charge | Passed |
+| Pressing Speak while she talks stops her | Passed |
+| Four voices can be tried, and the choice survives a reload | Passed |
+| Conversation kept after a server restart, and not when memory is off or deleted | Passed, automated |
 
 ## Sarvam, with real requests
 

@@ -21,17 +21,24 @@ export const DELIVERY = {
   1: { pace: 0.92, temperature: 0.6 },
   2: { pace: 1, temperature: 0.8 },
   3: { pace: 1.08, temperature: 0.95 },
+  // Zoya starts from Sarvam's own defaults, and is slower and steadier when things are serious.
+  zoya: { pace: 1, temperature: 0.6, speech_sample_rate: 24000 },
+  zoya_soft: { pace: 0.93, temperature: 0.4, speech_sample_rate: 24000 },
 };
+// Zoya's preset voices, from Sarvam's list of companions. Ishita and Simran only come as a mixed Hindi and English
+// voice, so they use it for both. Sarvam lists none of them as having a regional accent, so the game doesn't either.
+export const ZOYAS = { shalini: ['shalini_en_companion', 'shalini_enhi_companion'], sanchita: ['sanchita_en_companion', 'sanchita_enhi_companion'], ishita: ['ishita_enhi_companion', 'ishita_enhi_companion'], simran: ['simran_enhi_companion', 'simran_enhi_companion'] };
+function zoyas() {
+  const one = (name, code, speaker) => ({ name, code, model: MAIN.model, speaker, pitch: 0 });
+  return Object.fromEntries(Object.entries(ZOYAS).flatMap(([who, [en, hi]]) => [[`zoya_en_${who}`, one('Zoya, English', 'en-IN', en)], [`zoya_hi_${who}`, one('Zoya, Hinglish', 'hi-IN', hi)]]));
+}
 // The two modes with offered: true are the ones people can pick. The others are kept for
 // later: nobody who speaks them has checked her in them.
 export const LANGUAGES = {
   hinglish: { name: 'Hindi Aunty', offered: true, code: 'hi-IN', ...MAIN },
   dakhni: { name: 'Hindi + Dakhni Aunty', offered: true, code: 'hi-IN', ...MAIN },
   english: { name: 'Indian English', code: 'en-IN', ...MAIN },
-  zoya_en: { name: 'Zoya, English', code: 'en-IN', model: MAIN.model, speaker: env.ZOYA_SPEAKER_EN || 'shalini_en_companion', pitch: 0 },
-  zoya_hi: { name: 'Zoya, Hinglish', code: 'hi-IN', model: MAIN.model, speaker: env.ZOYA_SPEAKER_HI || 'shalini_enhi_companion', pitch: 0 },
-  zoya_en_sanchita: { name: 'Zoya, English', code: 'en-IN', model: MAIN.model, speaker: 'sanchita_en_companion', pitch: 0 },
-  zoya_hi_sanchita: { name: 'Zoya, Hinglish', code: 'hi-IN', model: MAIN.model, speaker: 'sanchita_enhi_companion', pitch: 0 },
+  ...zoyas(),
   telugu: { name: 'Telugu', code: 'te-IN', ...WIDE },
   kannada: { name: 'Kannada', code: 'kn-IN', ...WIDE },
   tamil: { name: 'Tamil', code: 'ta-IN', ...WIDE },
@@ -55,22 +62,31 @@ async function spend(ip, rupees) {
   visitors.set(ip, (visitors.get(ip) || 0) + rupees);
 }
 
+// How long each service takes and how often it fails. Counts and times only, never words, and only since the last restart.
+const seen = {};
+const note = (route, ms, ok, again) => { const k = { '/speech-to-text': 'hearing', '/text-to-speech': 'speaking' }[route] || 'thinking', n = seen[k] ??= { calls: 0, failed: 0, retried: 0, times: [] }; n.calls++; if (!ok) n.failed++; if (again) n.retried++; if (ok) { n.times.push(ms); if (n.times.length > 200) n.times.shift(); } };
+export const timings = () => Object.fromEntries(Object.entries(seen).map(([k, { times, ...n }]) => { const t = [...times].sort((a, b) => a - b), at = q => t[Math.min(t.length - 1, Math.floor(t.length * q))] ?? null; return [k, { ...n, middle_ms: at(.5), slow_ms: at(.95) }]; }));
+
+// One more try after a dropped line or a busy moment at Sarvam's end, and never more than one.
 async function call(route, options) {
   if (!KEY) throw new Fail(503, 'no_key');
-  let res;
-  try {
-    res = await fetch(API + route, {
-      ...options, method: 'POST',
-      headers: { ...options.headers, 'api-subscription-key': KEY },
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (res.ok) return await res.json();
-  } catch (e) {
-    console.error('sarvam', route, e.name);
-    throw new Fail(502, 'sarvam_unreachable');
+  for (let attempt = 0; ; attempt++) {
+    const from = Date.now(); let res, code = '';
+    try {
+      res = await fetch(API + route, {
+        ...options, method: 'POST',
+        headers: { ...options.headers, 'api-subscription-key': KEY },
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (res.ok) { const out = await res.json(); note(route, Date.now() - from, true, attempt); return out; }
+      // Only the kind of error is logged. Sarvam's message can repeat what the person said.
+      code = String((await res.json().catch(() => ({})))?.error?.code || '').replace(/[^\w.-]/g, '').slice(0, 60);
+    } catch (e) { code = e.name; }
+    note(route, Date.now() - from, false, attempt); console.error('sarvam', route, res?.status || 'no answer', code);
+    if (res?.status === 402) throw new Fail(503, 'no_credit');
+    if (attempt || code === 'TimeoutError' || (res && res.status !== 429 && res.status < 500)) throw new Fail(502, res ? 'sarvam_error' : 'sarvam_unreachable');
+    await new Promise(r => setTimeout(r, 400));
   }
-  console.error('sarvam', route, res.status, (await res.text().catch(() => '')).slice(0, 300));
-  throw new Fail(502, 'sarvam_error');
 }
 const post = (route, body) =>
   call(route, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -120,16 +136,21 @@ export async function speak(ip, text, language, level = 1) {
   return Buffer.from(out.audios[0], 'base64');
 }
 
+// Names and everyday words that Saaras should expect here.
+const KEYTERMS = ['Zoya', 'Kal Kar', 'assignment', 'deadline', 'reels', 'Instagram', 'procrastinate', 'overwhelmed', 'perfectionist', 'internship', 'resume', 'LinkedIn', 'viva', 'lab report', 'mock test', 'syllabus', 'focus'];
+
 export async function listen(ip, audio, type) {
   if (audio.length < 1000) throw new Fail(400, 'no_audio');
   if (!KEY) throw new Fail(503, 'no_key');
-  await spend(ip, 0.3);
+  // The page records at 32 kbit a second. Counting it as 24 errs on the dear side, and no clip is longer than 30 seconds.
+  await spend(ip, Math.max(0.02, Math.min(30, audio.length / 3000) * 0.0085));
   const ext = ['mp4', 'ogg', 'wav', 'mpeg'].find(x => type.includes(x))?.replace('mpeg', 'mp3') || 'webm';
   const form = new FormData();
   form.append('file', new Blob([audio], { type: type.split(';')[0] }), `voice.${ext}`);
   form.append('model', env.STT_MODEL || 'saaras:v4');
   form.append('mode', 'translit');
   form.append('language_code', 'unknown');
+  form.append('keyterms', JSON.stringify(KEYTERMS));
   const out = await call('/speech-to-text', { body: form });
   return String(out.transcript || '').trim();
 }

@@ -49,6 +49,7 @@ These are taken from the running game. Zoya's words in them are real Sarvam repl
 - **Coming back:** Zoya picks up from your last mission, without counting the days.
 - **Sound:** each place has its own, made in the browser and never a recording. Streets have traffic, horns and birds by day and crickets by night. Rooms have typing, pages, steel plates or a treadmill, and the street stays outside. You hear other people walk past, from the side they are on. Everything, surroundings, effects and voice have their own volume, mute is remembered, and the city goes quieter during a focus session.
 - **Two languages:** everyday English and Hinglish. Your choice is remembered.
+- **Talk out loud:** press **Speak**, then **Stop**. What Zoya heard appears in the box for you to change, and only **Say** sends it. She can answer aloud in one of four preset voices, with Pause, Stop and Hear it again. Her voice is off until you switch it on.
 - **Friends:** private groups of up to eight with a code or a link, text chat and voice chat.
 
 ### Under development
@@ -70,7 +71,7 @@ There is no music and no payment. A bell at the end of a session is on by defaul
 | --- | --- | --- |
 | Sarvam 105B | Understands what you are avoiding, proposes the goal and the mission, makes it smaller, answers you, and reacts to outcomes | `sarvam-105b` |
 | Saaras | Turns speech into text. You see the text and can correct it before sending | `saaras:v4` |
-| Bulbul | Speaks Zoya's replies in a preset voice. Nobody's voice is cloned | `bulbul:v4-flash` |
+| Bulbul | Speaks Zoya's replies, a sentence at a time, in one of four preset voices. Hinglish is spoken from Devanagari and checked against the words on screen. Nobody's voice is cloned | `bulbul:v4-flash` |
 
 All three were tested with real requests, in both languages, before 27 December. The newer prompts, for the eight blockers and **Begin it with me**, have only been tested with a stand-in. See [the test report](docs/TEST_REPORT.md).
 

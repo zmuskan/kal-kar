@@ -31,11 +31,11 @@ export class Face {
       <rect x="120" y="70" width="160" height="205" fill="${l.skin}"/><ellipse cx="170" cy="178" rx="27" ry="20" fill="url(#s)"/><ellipse cx="230" cy="178" rx="27" ry="20" fill="url(#s)"/>
       <ellipse cx="158" cy="211" rx="19" ry="12" fill="url(#b)"/><ellipse cx="242" cy="211" rx="19" ry="12" fill="url(#b)"/><ellipse cx="200" cy="249" rx="12" ry="5" fill="url(#s)"/>
       <path d="M194 219C197 222 203 222 206 219" fill="none" stroke="${l.shade}" stroke-width="2" stroke-linecap="round"/><path d="M197 200C196 206 195 211 194 216" fill="none" stroke="${l.shade}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><ellipse cx="203" cy="209" rx="2.4" ry="5" fill="#fff" opacity=".2"/>${F.freckles ? [[151, 206], [158, 203], [165, 207], [156, 210], [236, 207], [243, 203], [249, 206], [243, 210], [196, 206], [205, 205]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="${l.shade}" opacity=".7"/>`).join('') : ''}${F.dot ? '<circle cx="180" cy="203" r="1.5" fill="#4d251a"/>' : ''}${l.mark ? '<circle cx="221" cy="247" r="1.6" fill="#4d251a"/>' : ''}`);
-    await Promise.all(jobs); this.paint(true);
+    await Promise.all(jobs); this.whole = true; this.paint(true);
   }
   paint(force) {
     const f = FACES[this.mood], key = `${this.mood} ${this.lids || f.eyes[0]} ${this.mouth || f.mouth}`;
-    if (!this.art.base || (!force && key === this.key)) return; this.key = key;
+    if (!this.whole || (!force && key === this.key)) return; this.key = key;
     for (const k of ['base', `eye-${this.lids || f.eyes[0]}`, `mouth-${this.mouth || f.mouth}`, `brow-${this.mood}`]) this.g.drawImage(this.art[k], 0, 0, this.c.width, this.c.height);
     this.texture.needsUpdate = true;
   }

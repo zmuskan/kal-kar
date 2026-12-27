@@ -20,7 +20,7 @@ import { planPanel } from './patternview.js';
 import { Focus, focusPanel } from './focusview.js';
 import { Marker, DOOR } from './marker.js';
 import { Pins } from './pins.js';
-import { play } from './voice.js';
+import { play, hush as quiet, took } from './voice.js';
 import { Sound } from './sound.js';
 import { optionsPanel } from './options.js';
 import { worldPanel, roomPanel, whyNot, carePanel } from './plan.js';
@@ -81,7 +81,7 @@ async function start() {
   // Nobody can be walked through, and walking into something can be heard.
   player.others = () => [...crowd.list.filter(q => q.ok && !q.off && !q.mine).map(q => q.p), ...[...friends.all.values()].map(f => f.p)].filter(q => Math.abs(q.x - player.p.x) < 1.5 && Math.abs(q.z - player.p.z) < 1.5).map(q => ({ x0: q.x - .2, x1: q.x + .2, z0: q.z - .2, z1: q.z + .2, y0: q.y, y1: q.y + 1.7, round: true, kind: 'person' })); player.bumped = (kind, speed) => sound.bump(kind, speed);
   const treat = (name, text) => { const q = crowd.list.find(x => x.name === name); if (q) { crowd.speak(q, player.p); bubbles.say(name, text); bubbles.put(name, q); } };
-  const settings = { voice: saved.voice ?? !!life.voice, keep: () => save({ voice: settings.voice }), sound }, root = $('#panels'), care = () => { busy(true); carePanel(root, () => busy(false)); };
+  const settings = { voice: !!life.voice && saved.voice === true, keep: () => save({ voice: settings.voice }), sound }, root = $('#panels'), care = () => { busy(true); carePanel(root, () => busy(false)); };
   // Friends, neighbours and traffic
   const bubbles = new Bubbles($('#bubbles')), friends = new Friends(scene, bubbles, { detail: high ? .5 : .35, on: { note: text => tell(text), lost: text => { tell(text); note = 9; }, care: () => care() } }); friends.roomOf = (x, z) => roomAt(x, z); friends.sound = sound;
   const crowd = new Crowd(scene, city, ways, map.ground, { high, calm, zoya }), model = (draw, o) => { const k = new Kit(), group = new THREE.Group(); draw(k); k.build(mats, group); return { group, ...o }; };
@@ -189,7 +189,7 @@ async function start() {
     // If the device struggles, draw fewer pixels before anything else is lost.
     if (real < .5 && !focus.open) { seen++; if (real > 1 / 34) slow++; if (seen === 90) { if (slow > 45 && scale > .7) { scale = Math.max(.65, scale * .82); resize(); } seen = slow = 0; } }
   };
-  let drawn = 0; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; window.kk = { tick, draw: () => { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }, stop: () => { running = false; }, player, chase, camera, scene, renderer, input, city, Character, world, friend, go2, changes, compass, ways, crowd, traffic, daily, friends, tell, marker, sound, voicePlay: play, reveal, openTalk, openFuture, focus, waiting, life: () => life }; // for tests
+  let drawn = 0; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; window.kk = { tick, draw: () => { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }, stop: () => { running = false; }, player, chase, camera, scene, renderer, input, city, Character, world, friend, go2, changes, compass, ways, crowd, traffic, daily, friends, tell, marker, sound, voicePlay: play, quiet, took, reveal, openTalk, openFuture, focus, waiting, life: () => life }; // for tests
   // Coming in: Zoya is a few steps ahead of you on the pavement.
   { const ahead = { x: player.p.x + Math.sin(player.turn) * 3.6, z: player.p.z + Math.cos(player.turn) * 3.6 }; if (player.p.x < 300 && ways.open(ahead.x, ahead.z)) { const q = crowd.zoya; q.p = { ...ahead, y: map.ground(ahead.x, ahead.z) }; q.turn = player.turn + Math.PI; q.wait = 25; q.path = null; q.end = null; } } if (waiting()) guideTo(waiting());
   $('#loading').hidden = true; intro.hidden = false; opening = true; input.on = false; document.body.classList.add('opening'); chase.view = { x: 0, z: 74, h: 4.6, turn: Math.PI, go: 0 }; world.inside(null, meshes); changes.show(life.unlocks, life.progress, null); $('#enter').focus({ preventScroll: true }); if (!ask.has('still')) requestAnimationFrame(frame);
