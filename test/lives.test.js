@@ -47,3 +47,7 @@ test('what two people say fits who they are and where they are', () => {
   for (const t of TALKS) for (const s of t.lines) assert.ok(s.length < 90 && !/undefined/.test(s)); assert.ok(TALKS.length >= 40);
 });
 test('nothing the neighbours do calls a server', async () => { const { readFileSync } = await import('node:fs'); for (const f of ['crowd', 'lives', 'dialogue', 'traffic', 'roads', 'anchors', 'activities']) assert.ok(!/fetch\(|api\(|\/api\/|sarvam/i.test(readFileSync(new URL(`../game/${f}.js`, import.meta.url), 'utf8')), f); });
+
+test('a neighbour you know can come by, sits on your sofa, and goes home again', () => {
+  const c = make({ hour: 19, memory: Object.fromEntries(PEOPLE.map(p => [p.name, { n: 3, last: 1 }])) }), q = c.caller(); assert.ok(q); assert.equal(make({ hour: 19 }).caller(), null, 'strangers do not ring'); assert.ok(c.visit(q)); const you = { x: 400.8, z: 2 }; let sat = false, out = false; for (let i = 0; i < 30 * 260 && !out; i++) { c.update(1 / 30, i / 30, you, null, 19); if (q.mine?.kind === 'sofa' && q.perch.settled) sat = true; out = sat && q.area !== 'flat'; } assert.ok(sat, 'never sat down'); assert.ok(out, 'never left');
+});

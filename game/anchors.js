@@ -27,7 +27,7 @@ export function stanceOf(a, from) {
   const r = a.side || (Math.hypot(from.x - spot(a, 0, .5).x, from.z - spot(a, 0, .5).z) < Math.hypot(from.x - spot(a, 0, -.5).x, from.z - spot(a, 0, -.5).z) ? 1 : -1); return { ...spot(a, .06, r * .48), turn: a.turn };
 }
 // Places to step off to, best first.
-export const exitsOf = a => a.edge ? [spot(a.edge, .62, 0)] : kindOf(a).stand ? [a] : [...(a.desk ? [] : [[.62, 0]]), [0, .62], [0, -.62], [-.62, 0], [.62, 0], [0, .95], [0, -.95], [.95, 0]].map(([f, r]) => spot(a, f, r));
+export const exitsOf = a => a.edge ? [spot(a.edge, .62, 0)] : a.out ? [a.out] : kindOf(a).stand ? [a] : [...(a.desk ? [] : [[.62, 0]]), [0, .62], [0, -.62], [-.62, 0], [.62, 0], [0, .95], [0, -.95], [.95, 0]].map(([f, r]) => spot(a, f, r));
 
 // Getting on and off something: walk to it, turn round, lower yourself; later the same thing backwards.
 export class Perch {

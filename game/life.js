@@ -15,20 +15,21 @@ export class Life {
 
   start(id, anchor) {
     const a = activity(id), p = this.player; if (!a || p.held) return false; if (this.now) this.stop(); const fresh = p.seat !== anchor; if (fresh) p.sit(anchor, a.pose || (anchor.kind === 'stand' ? 'use' : 'sit')); else if (a.pose) p.sit(anchor, a.pose);
-    this.now = { a, anchor, t: 0, going: false }; p.held = !a.open; p.interact = 0; if (anchor.shut) this.fixtures.shut = anchor.shut; this.before = { yaw: this.chase.yaw, pitch: this.chase.pitch, dist: this.chase.dist };
+    if (a.pose === 'walk') { p.p.x = anchor.x; p.p.z = anchor.z; p.p.y = anchor.floor || 0; } this.now = { a, anchor, t: 0, going: false }; p.held = !a.open; p.interact = 0; if (anchor.shut) this.fixtures.shut = anchor.shut; this.before = { yaw: this.chase.yaw, pitch: this.chase.pitch, dist: this.chase.dist };
     if (fresh || anchor.kind === 'stand') { this.chase.yaw = (anchor.edge?.turn ?? anchor.turn) + (anchor.kind === 'stand' ? .75 : 2.4); this.chase.pitch = .16; this.chase.dist = 2.6; } return true;
   }
   // Ends whatever is going on. Walking away does this too, and costs nothing.
-  stop() { const n = this.now; if (!n) return; this.now = null; const p = this.player; p.hold = null; p.held = false; this.fixtures.run(n.a.runs === 'washer' ? null : n.a.runs, false); this.fixtures.run('fridge', false); if (this.fixtures.shut === n.anchor.shut) this.fixtures.shut = null; if (n.veiled) this.veil(false); if (n.plate) this.fixtures.plate(null); this.chase.dist = 3.9; }
+  stop() { const n = this.now; if (!n) return; this.now = null; const p = this.player; p.hold = null; p.held = false; if (n.a.id === 'dine') { delete this.have.order; this.cleared?.(); } this.fixtures.run(n.a.runs === 'washer' ? null : n.a.runs, false); this.fixtures.run('fridge', false); if (this.fixtures.shut === n.anchor.shut) this.fixtures.shut = null; if (n.veiled) this.veil(false); if (n.plate) this.fixtures.plate(null); this.chase.dist = 3.9; }
   #finish() {
     const n = this.now, a = n.a, seat = n.anchor.kind !== 'stand' && !a.veil && a.pose !== 'lie'; this.needs = feed(this.needs, a.gives); if (a.needs) delete this.have[a.needs]; if (a.leaves) this.have[a.leaves] = a.dish || true; this.keep(); this.stop(); this.finished = a.id; if (!seat) this.player.stand(); else if (a.pose) this.player.sit(n.anchor, 'sit'); this.tell(a.done);
   }
   update(dt) {
     this.age = (this.age || 0) + dt; if (this.age > 5) { this.needs = drift(this.needs, this.age); this.age = 0; if ((this.kept = (this.kept || 0) + 5) >= 60) { this.kept = 0; this.keep(); } }
-    const n = this.now, p = this.player; if (!n) return; if (p.seat !== n.anchor) return this.stop(); if (!p.perch?.settled) return;
+    const n = this.now, p = this.player; if (!n) return; if (p.seat !== n.anchor) return this.stop(); if (p.perch ? !p.perch.settled : n.a.pose !== 'walk') return;
     if (!n.going) { n.going = true; p.hold = n.a.hands || null; this.fixtures.run(n.a.runs, true); if (n.anchor.id === 'fridge') this.fixtures.run('fridge', true); if (n.a.sound) this.sound.fx(n.a.sound); if (n.a.veil) { n.veiled = true; this.veil(true, n.a.veil); } if (n.a.id === 'eat' && n.anchor.desk) { n.plate = true; const kind = this.have.meal; this.fixtures.plate(k => dish(k, kind === true ? 'thali' : kind), n.anchor.desk); } }
     n.t += dt; if (n.a.sound && !n.a.veil && n.t - (n.heard || 0) > 3 && n.t < n.a.seconds - 1.5) { n.heard = n.t; this.sound.fx(n.a.sound); } if (n.t >= n.a.seconds) this.#finish();
   }
-  feel(gives) { this.needs = feed(this.needs, gives); }
+  low() { return lowest(this.needs); }
+  feel(gives = {}) { this.needs = feed(this.needs, gives); }
 }
 export { ACTIVITIES };

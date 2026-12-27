@@ -51,7 +51,7 @@ export const BLOCKS = {
   home: { home: 1 }, sleep: { home: 1 }, away: { home: 1 },
 };
 // Seconds each thing takes, from and to.
-export const TAKES = { post: [40, 90], desk: [80, 240], coffee: [20, 40], notices: [15, 28], shelf: [18, 45], mat: [30, 60], weights: [30, 55], belt: [45, 90], rest: [14, 26], table: [70, 160], order: [9, 16], stool: [40, 100], cup: [14, 28], bench: [30, 80], plate: [16, 32], veg: [14, 28], window: [7, 16], papers: [12, 24], parkbench: [40, 100], parkwalk: [3, 8], walk: [3, 9], call: [18, 40], home: [60, 200] };
+export const TAKES = { post: [40, 90], desk: [80, 240], coffee: [20, 40], notices: [15, 28], shelf: [18, 45], mat: [30, 60], weights: [30, 55], belt: [45, 90], rest: [14, 26], table: [70, 160], order: [9, 16], stool: [40, 100], cup: [14, 28], bench: [30, 80], plate: [16, 32], veg: [14, 28], window: [7, 16], papers: [12, 24], parkbench: [40, 100], parkwalk: [3, 8], walk: [3, 9], call: [18, 40], home: [60, 200], visit: [20, 45], guest: [90, 150] };
 
 const mix = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }; // the same number for the same day, and nothing like it for the next
 const code = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);

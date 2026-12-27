@@ -93,7 +93,7 @@ export class Motion {
       if (n === 'load') { const w = .5 + .5 * s(t * 1.8); B.hips.rotation.x += m * .3; B.spine.rotation.x += m * .38; put('R', -.1, .72, lerp(.35, .5, w), -1, 0); put('L', .1, .74, lerp(.5, .35, w), -1, 0); }
       if (n === 'drink') { const up = smooth(-.2, .35, s(t * 1.2)); put('R', lerp(-.17, -.045, up), lerp(1.12, f.head + .02, up), lerp(.27, .175, up), .1, lerp(0, .5, up)); B.head.rotation.x -= m * up * .2; }
       if (n === 'wave') { to('armR', -.25, 0, -2.35); to('foreR', -.35, 0, -.28 * s(t * 9)); to('handR', 0, 0, -.2 * s(t * 9)); }
-      if (n === 'eat') { const up = smooth(.35, .8, s(t * 1.5)); to('armR', lerp(-.5, -.75, up), 0, -.1); to('foreR', lerp(-.95, -2.1, up), .4 * up, 0); B.head.rotation.x += m * (.16 - up * .12); }
+      if (n === 'eat') { const up = smooth(.35, .8, s(t * 1.5)); const sunk = this.sat ? this.sat.m * (f.hip - this.sat.hip) : 0, plate = sunk ? .84 : 1.12; put('R', lerp(-.1, -.03, up), lerp(plate, f.head - sunk - .02, up), lerp(sunk ? .4 : .3, .2, up), lerp(-.8, -.2, up), lerp(-.1, .5, up)); B.head.rotation.x += m * (.2 - up * .1); }
     }
   }
   // Bends the shoulder and elbow so that the wrist arrives at `to`, in the body's own space. `turn` rolls the palm, `bend` lifts the hand.

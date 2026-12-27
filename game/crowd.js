@@ -3,6 +3,7 @@
 import { Character } from './character.js';
 import { seeded } from './kit.js';
 import { ROOMS, roomAt, enter } from './rooms.js';
+import { HOME, HOME_START } from './home.js';
 import { slide, turnTo, reach } from './physics.js';
 import { carry } from './carry.js';
 import { Perch, exitsOf } from './anchors.js';
@@ -13,6 +14,9 @@ export { PEOPLE };
 const STOPS = [[-6.6, 36, -1.57], [6.2, 30.5, 1.57], [-6.6, 67, -1.57], [6.6, 58.5, 1.57], [-10.5, 14.5, 0], [9, -14.5, 3], [14.8, -3, 1.2], [-14.5, 4, -1.5], [6.6, -46, 1.57], [-6.5, -56, -1.57], [-6.2, -72, -1.57], [6.4, -85, 1.57], [-46, 6.4, 0], [-58, -6.4, 3.1], [-73, 5, -1.57], [47, 0, 1.57], [58, 4, 1.2], [70, 12.5, 3.1], [71, -13, 0], [87, 2, 1.57]].map(([x, z, turn], i) => ({ x, z, turn, shop: i < 4 || (i > 7 && i < 14), park: i > 14 }));
 const HI = { morning: ['Good morning!', 'Subah subah!'], afternoon: ['Hello again!', 'Arre, aap!'], evening: ['Aa gaye!', 'Hey, good evening.'], night: ['Still up?', 'Itni raat ko?'] };
 const FAR = .5, SOLO = ['desk', 'mat', 'weights', 'belt', 'shelf']; // how often people out of sight are worked out, in seconds; and what is not interrupted lightly
+
+// The flat is a room too, for anyone you let in.
+const sizeOf = id => (id === 'flat' ? HOME : ROOMS[id]), doorIn = id => (id === 'flat' ? HOME_START : enter(id)), doorOut = id => (id === 'flat' ? HOMES.nilgiri : ROOMS[id].out);
 
 export class Crowd {
   constructor(scene, city, ways, ground, { high, calm, zoya, seed = Date.now() % 99991 + 3, hour = 18, day = Math.floor(Date.now() / 864e5), memory = {} }) {
@@ -30,7 +34,7 @@ export class Crowd {
     for (const q of this.list) if (!q.zoya) this.#settle(q);
   }
   #person(p) { return { ...p, area: 'out', doing: null, legs: [], path: null, step: 1, perch: null, mine: null, spot: null, left: 0, wait: 0, used: new Set(), turn: 0, speed: 0, spin: 0, lag: this.rnd() * FAR, t: this.rnd() * 60, p: { x: 0, y: 0, z: 0 } }; }
-  #floor(id) { return this.floors[id] ||= new Floor(this.city.solids, ROOMS[id]); }
+  #floor(id) { return this.floors[id] ||= new Floor(this.city.solids, sizeOf(id)); }
   #open(area, x, z) { return area === 'out' ? this.ways.open(x, z) : this.#floor(area).open(x, z); }
   #free(s) { return !this.taken.has(s) && !this.busy?.(s); }
   get walkers() { return this.list.filter(q => q.area === 'out' && !q.off && !q.mine); }
@@ -62,8 +66,8 @@ export class Crowd {
   #go(q, id, spot) {
     q.doing = id; q.spot = spot; q.failed = null; q.tries = 0; const key = spot.seat || (spot.here || spot.area === 'home' || spot.friend ? null : spot); if (key) { this.taken.add(key); q.key = key; }
     const legs = [], from = q.area, to = spot.area; if (from === 'home' && to === 'home') { q.left = this.#time(id); q.legs = []; q.speed = 0; return; }
-    if (from === 'home') { const h = HOMES[q.home]; Object.assign(q, { area: 'out', turn: h.turn + Math.PI }); this.#put(q, h.x, h.z); } else if (from !== 'out' && from !== to) legs.push({ to: enter(from) }, { jump: 'out', at: ROOMS[from].out });
-    if (to === 'home') legs.push({ to: HOMES[q.home] }, { jump: 'home', at: HOMES[q.home] }); else { if (to !== 'out' && to !== from) legs.push({ to: ROOMS[to].out }, { jump: to, at: enter(to) }); if (!spot.here) legs.push({ to: this.#beside(spot) }); } q.legs = legs; q.path = null;
+    if (from === 'home') { const h = HOMES[q.home]; Object.assign(q, { area: 'out', turn: h.turn + Math.PI }); this.#put(q, h.x, h.z); } else if (from !== 'out' && from !== to) legs.push({ to: doorIn(from) }, { jump: 'out', at: doorOut(from) });
+    if (to === 'home') legs.push({ to: HOMES[q.home] }, { jump: 'home', at: HOMES[q.home] }); else { if (to !== 'out' && to !== from) legs.push({ to: doorOut(to) }, { jump: to, at: doorIn(to) }); if (!spot.here) legs.push({ to: this.#beside(spot) }); } q.legs = legs; q.path = null;
   }
   // Where to walk to before sitting down or slipping in behind a counter.
   #beside(s) {
@@ -87,6 +91,12 @@ export class Crowd {
   }
   #release(q) { if (q.key) this.taken.delete(q.key); q.key = q.mine = q.spot = null; }
   rise(q, now) { if (q.perch) this.#leave(q, now); }
+
+  // ——— Coming to see you ———
+  // Somebody you know, who is free now and could come by.
+  caller() { const l = this.list.filter(q => !q.zoya && (this.memory[q.name]?.n || 0) >= 2 && !q.chat && (q.perch ? q.perch.settled : q.area === 'home') && ['home', 'stroll', 'park', 'market', 'chai'].includes(blockAt(q, this.hour, this.day))); return l[Math.floor(this.rnd() * l.length)] || null; }
+  // They come in through your door, sit on the sofa for a while, and see themselves out.
+  visit(q) { const s = this.city.seats.find(s => s.kind === 'sofa' && s.x > 390 && s.x < 410 && this.#free(s)); if (!s) return false; this.#leave(q, true); q.chat = q.path = null; q.legs = []; q.area = 'flat'; this.#put(q, HOME_START.x, HOME_START.z); q.turn = HOME_START.turn; this.#go(q, 'guest', { area: 'flat', seat: s, x: s.x, z: s.z, turn: s.turn }); return true; }
 
   // ——— Zoya, moved from outside ———
   send(to) { const q = this.zoya; this.#leave(q, true); q.chat = null; q.doing = 'sent'; q.legs = []; q.path = this.ways.find(q.p, to); q.step = 1; q.end = { x: to.x, z: to.z, turn: to.turn || 0 }; q.met = 2; q.wait = 1; }
@@ -151,7 +161,7 @@ export class Crowd {
   // Along the line exactly: indoors, and for anyone out of sight.
   #glide(q, dt, you, live) {
     if (live && this.#pause(q, dt, you)) return; let room = dt * q.pace; const n = q.path[q.step];
-    if (live) { const a = Math.atan2(n.x - q.p.x, n.z - q.p.z), who = [you, ...this.list.filter(o => o !== q && o.area === q.area && !o.mine).map(o => o.p)].find(o => { const d = Math.hypot(o.x - q.p.x, o.z - q.p.z); return d < .75 && Math.abs(turnTo(a, Math.atan2(o.x - q.p.x, o.z - q.p.z))) < 1; }); q.turn += turnTo(q.turn, a) * Math.min(1, dt * 7); if (who) { q.speed = Math.max(0, q.speed - 5 * dt); if ((q.blocked = (q.blocked || 0) + dt) > 1.1) { q.blocked = 0; const end = q.path.at(-1), path = this.#floor(q.area).find(q.p, end, [who]); if (path && ++q.tries < 5) { q.path = path; q.step = 1; } else this.#giveUp(q); } return; } q.speed = Math.min(q.pace, q.speed + 3 * dt); room = dt * q.speed * (Math.abs(turnTo(q.turn, a)) > 1 ? .3 : 1); }
+    if (live) { const a = Math.atan2(n.x - q.p.x, n.z - q.p.z), who = [you, ...this.list.filter(o => o !== q && o.area === q.area && !o.mine).map(o => o.p)].find(o => { const x = o.x - q.p.x, z = o.z - q.p.z, f = x * Math.sin(a) + z * Math.cos(a); return f > 0 && f < .75 && Math.abs(x * Math.cos(a) - z * Math.sin(a)) < .4; }); q.turn += turnTo(q.turn, a) * Math.min(1, dt * 7); if (who) { q.speed = Math.max(0, q.speed - 5 * dt); if ((q.blocked = (q.blocked || 0) + dt) > 1.1) { q.blocked = 0; const end = q.path.at(-1), path = this.#floor(q.area).find(q.p, end, [who]); if (path && ++q.tries < 5) { q.path = path; q.step = 1; } else this.#giveUp(q); } return; } q.speed = Math.min(q.pace, q.speed + 3 * dt); room = dt * q.speed * (Math.abs(turnTo(q.turn, a)) > 1 ? .3 : 1); }
     while (room > 0) { const n = q.path[q.step]; if (!n) break; const d = Math.hypot(n.x - q.p.x, n.z - q.p.z); if (!live) q.turn = Math.atan2(n.x - q.p.x, n.z - q.p.z); if (d > room) { q.p.x += (n.x - q.p.x) / d * room; q.p.z += (n.z - q.p.z) / d * room; room = 0; } else { q.p.x = n.x; q.p.z = n.z; room -= d; if (++q.step >= q.path.length) { q.path = null; q.tries = 0; break; } } } if (q.area === 'out') { q.p.y = this.ground(q.p.x, q.p.z); q.speed = q.pace; }
   }
   // A vehicle that is about to cross in front of someone who has not stepped off the kerb yet.
