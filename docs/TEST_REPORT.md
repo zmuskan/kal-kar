@@ -1,10 +1,10 @@
 # Test report
 
-Development build, 27 December 2026.
+Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 126 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 132 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -41,6 +41,21 @@ Run in Chromium at desktop and phone size unless a row says otherwise. No Sarvam
 | No sound engine before the first click, city quieter in focus, mute kept after a reload | Passed, desktop and phone size |
 | Two browsers in one group: movement and chat | Passed |
 | Sarvam unreachable, and visitor limit reached | Passed, desktop. The game says which, and offers its own moves |
+
+## Audit, 28 December
+
+Run in Chromium against a local server without a Sarvam key, so nothing was spent. Phone rows use Chromium's phone mode. No real phone, Safari or Firefox was used.
+
+| Area | Result |
+| --- | --- |
+| Focus button and every fixed control: no overlap, and Focus can be clicked | Passed at 13 window sizes with a mouse, 380 to 1920 wide, and 4 touch sizes |
+| First welcome: name, how it works, controls, first mission, second visit, back from Settings | Passed, desktop and phone size |
+| Mission made, started, paused, resumed, finished after 62 seconds, city grew, kept after a reload | Passed, desktop and phone size |
+| A mission finished after 3 seconds is recorded and adds nothing | Passed, desktop and phone size |
+| Friends, Your world, Map, Settings, Focus, Stuck scrolling and Talk open and close | Passed, desktop and phone size |
+| Zoya leaves by herself after a talk, and walks round someone in her way | Passed. The audit found that she used to wait there for good |
+| Two fingers at once: walk with one, Run, Use and look with the other | Passed, phone size |
+| Two browsers in one group: movement and chat | Passed. Voice between friends was not repeated |
 
 ## Sarvam, with real requests
 

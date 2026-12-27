@@ -108,3 +108,16 @@ test('one bump when you walk into something, silence while you lean on it, and n
   go(0, 1, 5, true); assert.deepEqual(heard, ['wall']); go(0, -1, .5); go(1, 0, 4, true); assert.deepEqual(heard, ['wall', 'soft']);
   p.others = () => [man]; p.p.x = .02; p.p.z = 0; heard.length = 0; let closest = 9; for (let i = 0; i < 300; i++) { p.update(1 / 60, 0, { x: 0, z: -1 }, false); closest = Math.min(closest, Math.hypot(p.p.x, p.p.z + 3)); } assert.ok(closest > .49, `${closest}`); assert.deepEqual(heard, ['person']); assert.ok(p.p.z < -4, 'and you go round them');
 });
+test('the welcome resumes where it stopped, says the same things in both languages, and stays short', async () => {
+  const { SAYS, partOf, waits, putOff, DONE, Coach } = await import('../game/meet.js'); assert.deepEqual(Object.keys(SAYS.en).sort(), Object.keys(SAYS.hi).sort());
+  for (const p of [1, 2, 3, 4]) { assert.equal(partOf(putOff(p)), p); assert.ok(waits(putOff(p)) && !waits(p)); } assert.equal(partOf(0), 1); assert.equal(partOf(DONE), 1); assert.ok(!waits(DONE));
+  for (const T of Object.values(SAYS)) for (const t of [T.hi, `${T.deal('Asha')} ${T.warm}`, `${T.last('')} ${T.pals}`]) assert.ok(t.split(/\s+/).length < 75 && !t.includes('undefined'), t);
+  let ended = 0; const li = () => ({ className: '' }), c = Object.assign(Object.create(Coach.prototype), { left: new Set(['walk', 'look', 'use']), rows: { walk: li(), look: li(), use: li() }, far: 0, seen: 0, box: { isConnected: false }, done: () => ended++ }); c.tick(.5, .1); assert.equal(c.left.size, 3); c.tick(2, .6); assert.deepEqual([...c.left], ['use']); assert.equal(c.did('use'), true); assert.equal(c.did('use'), false); clearTimeout(c.wait);
+});
+test('someone standing in the way is walked round, not waited for all evening, and never walked through', () => {
+  const ground = (x, z) => groundAt(x, z, city.floors), ways = new Ways(city.solids), zoya = () => ({ group: { position: { set() {} }, rotation: {} }, meshes: [], update() {} });
+  for (const [x, z, tx, tz] of [[-6.6, 50, -6.6, 80], [-6.6, 70, -6.6, 36], [6.6, -40, 6.6, -80], [-66, 5.5, -80, 6.4]]) {
+    assert.ok(ways.open(x, z)); const c = new Crowd({ add() {} }, city, ways, ground, { high: true, calm: true, zoya: zoya() }), q = c.zoya; c.list = [q]; Object.assign(q.p, { x, y: ground(x, z), z }); q.path = ways.find(q.p, { x: tx, z: tz }); q.step = 1; q.end = { x: tx, z: tz, turn: 0 }; q.met = 2; const a = q.path[1], d = Math.hypot(a.x - x, a.z - z), you = { x: x + (a.x - x) / d * Math.min(d, 2.2), z: z + (a.z - z) / d * Math.min(d, 2.2) }; q.turn = Math.atan2(a.x - x, a.z - z); let least = 9;
+    for (let i = 0; i < 60 * 14; i++) { c.update(1 / 60, i / 60, you); least = Math.min(least, Math.hypot(q.p.x - you.x, q.p.z - you.z)); } assert.ok(least > .45, `through them: ${least}`); assert.ok(Math.hypot(q.p.x - x, q.p.z - z) > 6, `stuck at ${q.p.x}, ${q.p.z}`);
+  }
+});

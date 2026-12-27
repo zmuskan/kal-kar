@@ -17,5 +17,7 @@ export const OPEN = ['accepted', 'active', 'paused'];
 // so that the city shows real days and not quick taps. Nothing is ever taken away.
 export const EARN_SECONDS = 60, EARN_A_DAY = 4;
 export const counts = (seconds, today, least = EARN_SECONDS, most = EARN_A_DAY) => seconds >= least && today < most;
+// What Zoya calls someone: letters of any script, with the marks that belong in names.
+export const cleanName = v => { const s = typeof v === 'string' ? v.normalize('NFC').replace(/\s+/g, ' ').trim() : ''; return s.length <= 20 && /^[\p{L}\p{M}][\p{L}\p{M}\p{N} .'\u2019-]*$/u.test(s) ? s : ''; };
 // The next thing each part of the city has coming, and how many more missions there bring it.
 export const ahead = progress => { const n = { ...progress, all: Object.values(progress).reduce((a, b) => a + b, 0) }; return Object.fromEntries(Object.entries(REWARDS).map(([k, list]) => { const next = list.find(([at]) => (n[k] || 0) < at); return [k, next && { item: next[1], more: next[0] - (n[k] || 0) }]; }).filter(([, v]) => v)); };
