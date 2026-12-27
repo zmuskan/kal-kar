@@ -8,7 +8,7 @@ import { Stage } from './stage.js';
 import { Atlas, surfaces, lit } from './surfaces.js';
 import { Maker, wipe } from './make.js';
 import { Creature } from './creatures.js';
-import { Beast, Ticker } from './beasts.js';
+import { Beast, Ticker, Bulge } from './beasts.js';
 import { Ears } from './ears.js';
 import { Glass, onlyDirect, seesYou } from './glass.js';
 import { Words } from './ui.js';
@@ -20,13 +20,14 @@ import * as F1 from './floor1.js';
 import * as F2 from './floor2.js';
 import * as F3 from './floor3.js';
 import * as F4 from './floor4.js';
+import * as F5 from './floor5.js';
 import { Party } from './party.js';
 import { People } from './people.js';
 
 // The advisory, shown in the street before anything of The Hollow is built.
 export class Advisory extends Words { constructor(root) { super(root, { only: true }); } }
-const HOUSES = [F0, F1, F2, F3, F4], H = Math.PI / 2;
-const AIR = [{ fog: '#0c0c0a', thick: .038, light: [.07, .07, .062], out: 1.5, gain: 1.35 }, { fog: '#0a0906', thick: .05, light: [.055, .052, .04], out: 1.55, gain: 1.5 }, { fog: '#05080a', thick: .03, light: [.1, .118, .124], out: 1.7, gain: 3.4 }, { fog: '#090c0c', thick: .04, light: [.115, .13, .122], out: 1.65, gain: 2.7 }, { fog: '#0f0b08', thick: .026, light: [.12, .1, .085], out: 1.6, gain: 2.1 }];
+const HOUSES = [F0, F1, F2, F3, F4, F5], H = Math.PI / 2;
+const AIR = [{ fog: '#0c0c0a', thick: .038, light: [.07, .07, .062], out: 1.5, gain: 1.35 }, { fog: '#0a0906', thick: .05, light: [.055, .052, .04], out: 1.55, gain: 1.5 }, { fog: '#05080a', thick: .03, light: [.1, .118, .124], out: 1.7, gain: 3.4 }, { fog: '#090c0c', thick: .04, light: [.115, .13, .122], out: 1.65, gain: 2.7 }, { fog: '#0f0b08', thick: .026, light: [.12, .1, .085], out: 1.6, gain: 3 }, { fog: '#0a0906', thick: .07, light: [.1, .096, .072], out: 1.6, gain: 2.6 }];
 const wait = s => new Promise(r => setTimeout(r, s * 1000)), $ = q => document.querySelector(q);
 
 export class Hollow {
@@ -59,7 +60,7 @@ export class Hollow {
 
   #beast(b, i, ambient) {
     const { kind, at, ...o } = b, c = new Creature(kind, at, o), P = this.stage.plan; let body;
-    if (kind === 'ticker') { const uv = this.atlas.clock(i % 12); body = new Ticker({ map: this.sheet, uv }, { h: o.h || P.at(at.x, at.z)?.h || 3 }); c.p.y = 0; } else { let load = null; if (kind === 'bearer') { const k = new Maker(P, { seed: 40 + i }); load = new THREE.Group(); k.at(0, -.42, 0, .02); k.zone = 'load'; pile(k, 0, 0, 1.25, { r: .25, solid: false }); pile(k, .2, -.06, .8, { r: .16, solid: false }); k.lamps = []; k.build(this.mats, load, { ambient: [.16, .15, .11] }); load.position.set(0, .06, 0); } body = new Beast(kind, { detail: this.high ? 1 : .6, load, paper: kind === 'clerk' ? 1 + i % 4 : 0, seed: i + 1 }); }
+    if (kind === 'ticker') { const uv = this.atlas.clock(i % 12); body = new Ticker({ map: this.sheet, uv }, { h: o.h || P.at(at.x, at.z)?.h || 3 }); c.p.y = 0; } else if (kind === 'inwall') body = new Bulge(); else { let load = null; if (kind === 'bearer') { const k = new Maker(P, { seed: 40 + i }); load = new THREE.Group(); k.at(0, -.42, 0, .02); k.zone = 'load'; pile(k, 0, 0, 1.25, { r: .25, solid: false }); pile(k, .2, -.06, .8, { r: .16, solid: false }); k.lamps = []; k.build(this.mats, load, { ambient: [.16, .15, .11] }); load.position.set(0, .06, 0); } body = new Beast(kind, { detail: this.high ? 1 : .6, load, paper: kind === 'clerk' ? 1 + i % 4 : 0, seed: i + 1 }); }
     if (kind === 'clerk') body.mat.map = null; c.back = w => { c.wait = 3; if (o.once) return null; if (kind === 'watcher') { const l = (o.spots || [at]).filter(q => Math.hypot(q.x - w.p.x, q.z - w.p.z) > 12 && !w.looked(q)); return l[Math.random() * l.length | 0] || null; } if (kind === 'later') { for (let k = 0; k < 6; k++) { const a = w.yaw + Math.PI + (Math.random() - .5), d = 8 + Math.random() * 4, q = this.nav.near(w.p.x + Math.sin(a) * d, w.p.z + Math.cos(a) * d, 2); if (q && !w.looked(q) && this.nav.path(q, w.p)) return q; } return null; } if (kind === 'bearer') { const l = (o.stops || []).filter(q => Math.hypot(q.x - w.p.x, q.z - w.p.z) > 9 && !w.looked(q)); return l[Math.random() * l.length | 0] || null; } return Math.hypot(at.x - w.p.x, at.z - w.p.z) > 8 && !w.looked(at) ? { x: at.x, z: at.z, turn: at.turn } : null; };
     this.scene.add(body.group); return { c, body, ambient, slow: i, light: new THREE.Vector3() };
   }
@@ -81,6 +82,7 @@ export class Hollow {
   say(text) { this.told = 6; $('#note').textContent = text; $('#note').hidden = false; }
   busy(on) { document.body.classList.toggle('busy', on); this.input.on = !on; this.input.release(); if (!on) $('#view').focus(); }
   note(title, text) { this.busy(true); this.words.note(title, text, () => this.busy(false)); }
+  choose(title, text, yes, go) { this.busy(true); this.words.choose(title, text, yes, ok => { this.busy(false); if (ok) go(); }); }
   fx(name, o = {}) { this.ears.play(name, { gain: .12, ...o }); }
   done(id) { if (!this.memory.done.includes(id)) this.memory.done.push(id); this.keep.save(); }
   collect(id) { if (!this.memory.memories.includes(id)) { this.memory.memories.push(id); this.keep.save(); this.fx('memory', { gain: .07 }); } const s = this.glints.find(g => g.userData.use.memory === id); if (s) s.visible = false; this.note(...MEMORIES[id]); }
@@ -105,7 +107,7 @@ export class Hollow {
     if (this.n === 2 && this.settings.level && !this.settings.off.includes('unknown') && p.p.x < 21 && p.p.z < 3 && this.loops < 3 && Math.cos(p.turn) < 0) { this.loops++; p.p.z += 4; const y = st.plan.ground(p.p.x, p.p.z) - st.plan.ground(p.p.x, p.p.z - 4); p.p.y += y; this.chase.at.z += 4; this.chase.at.y += y; if (this.loops === 1) this.words.caption('your footsteps, and the same footsteps further down'); }
     this.chase.update(dt, p, true); { const f = this.camera.aspect < 1 ? 68 : 56; if (this.camera.fov !== f) { this.camera.fov = f; this.camera.updateProjectionMatrix(); } } this.#light(dt); const f = (this.body.motion.phase || 0) >= .5 ? 1 : 0; if (p.moved > .3 && f !== this.foot) this.ears.play(this.n === 2 ? 'tilestep' : 'step', { gain: .05 + Math.min(.09, p.moved * .02) }); this.foot = f; this.ears.listen(p.p, this.chase.yaw);
     this.ears.tick(dt, () => { const a = this.chase.yaw + Math.PI + (Math.random() - .5) * 3.6, d = 5 + Math.random() * 7; return { x: p.p.x + Math.sin(a) * d, y: 1.4, z: p.p.z + Math.cos(a) * d }; });
-    const w = this.world(); for (const b of this.beasts) { const c = b.c, was = c.state, said = c.update(dt, w); if (said) this.ears.play(c.sound, { at: { x: c.p.x, y: c.kind === 'ticker' ? 2.8 : 1.2, z: c.p.z }, gain: { drag: .16, drawer: .07, tick: .07, step: .05, wood: .1 }[said] || .08, bus: 'creatures', words: c.caption }); if (c.kind === 'clerk' && was !== 'hush' && c.state === 'hush') this.ears.caption('every drawer stops', c.p); if ((b.slow = (b.slow + 1) % 8) === 0) { const f2 = [0, 0, 0], L = st.k.light(c.p.x, 1.5, c.p.z, null, [...b.ambient], f2); b.light.set(L[0] + f2[0] * this.flick.value, L[1] + f2[1] * this.flick.value, L[2] + f2[2] * this.flick.value); } b.body.probe.value.lerp(b.light, 1 - Math.exp(-dt * 5)); if (c.far < 26 || c.kind === 'ticker') b.body.update(dt, c, this.calm); if (c.kind !== 'ticker') { const e = this.camera.position; if (Math.hypot(e.x - c.p.x, e.z - c.p.z) < 1) b.body.group.visible = false; } /* never a leg across the whole view */ }
+    const w = this.world(); for (const b of this.beasts) { const c = b.c, was = c.state, said = c.update(dt, w); if (said) this.ears.play(c.sound, { at: { x: c.p.x, y: c.kind === 'ticker' ? 2.8 : 1.2, z: c.p.z }, gain: { drag: .16, drawer: .07, tick: .07, step: .05, wood: .1 }[said] || .08, bus: 'creatures', words: c.caption }); if (c.kind === 'clerk' && was !== 'hush' && c.state === 'hush') this.ears.caption('every drawer stops', c.p); if ((b.slow = (b.slow + 1) % 8) === 0) { const f2 = [0, 0, 0], L = st.k.light(c.p.x, 1.5, c.p.z, null, [...b.ambient], f2); b.light.set(L[0] + f2[0] * this.flick.value, L[1] + f2[1] * this.flick.value, L[2] + f2[2] * this.flick.value); } b.body.probe.value.lerp(b.light, 1 - Math.exp(-dt * 5)); if (c.far < 26 || c.kind === 'ticker') b.body.update(dt, c, this.calm); if (c.kind !== 'ticker' && c.kind !== 'inwall') { const e = this.camera.position; if (Math.hypot(e.x - c.p.x, e.z - c.p.z) < 1) b.body.group.visible = false; } /* never a leg across the whole view */ }
     if (this.party) { for (const e of this.party.update(dt, p.p)) { if (e.say === 'laugh') { const a = this.chase.yaw + Math.PI; this.ears.play('laughs', { at: { x: p.p.x + Math.sin(a) * 4, y: 1.5, z: p.p.z + Math.cos(a) * 4 }, gain: .09, bus: 'creatures', words: 'laughter' }); } else if (e.d < 12) this.ears.play('shutter', { at: { x: e.x, y: 1.5, z: e.z }, gain: .05, bus: 'creatures', words: 'a camera' }); } this.crowd.update(dt, this.camera.position); const near2 = this.party.thick(p.p); if (Math.abs(near2 - (this.deaf ?? -1)) > .05) { this.deaf = near2; for (const l of this.ears.loops) if (l.name === 'chatter') this.ears.dull(l, 2400 * (1 - near2 * .88)); else if (l.name === 'music') this.ears.dull(l, st.plan.at(p.p.x, p.p.z)?.id === 'dance' ? 1500 : 420); } }
     // Neighbours look up when you come near, and talk when you talk to them.
     for (const { q, c } of this.people) { const dx = p.p.x - q.at.x, dz = p.p.z - q.at.z, d = Math.hypot(dx, dz); if (d > 16) continue; let a = (Math.atan2(dx, dz) - q.at.turn) % 6.2832; if (a > Math.PI) a -= 6.2832; if (a < -Math.PI) a += 6.2832; q.talk = Math.max(0, q.talk - dt); const want = d < 3.2 && Math.abs(a) < 1.7 ? a : 0; q.look2 = (q.look2 || 0) + (want - (q.look2 || 0)) * (1 - Math.exp(-dt * 3)); c.group.position.x = q.at.x; c.group.position.z = q.at.z; c.group.rotation.y = q.at.turn + q.look2 * .4; c.update(dt, this.t + q.at.x, { speed: 0, turning: 0, talking: q.talk > 0, loud: q.talk > 0 ? .4 + .4 * Math.sin(this.t * 11) : 0, lookAt: [q.look2 * .5, 0] }); }

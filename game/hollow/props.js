@@ -11,7 +11,8 @@ export function core(P, { h = 3.2, up = true, down = true, look = {} } = {}) {
   if (down) { P.room('down', 19, 0, 21, 8, { h: 4.4, deep: true, ...look }); P.ramp(19, 0, 21, 8, -4.4, 0); } if (up) { P.room('up', 22, 0, 24, 8, { h: 7, ...look }); P.ramp(22, 0, 24, 8, 4.4, 0); }
 }
 export function stairs(k, P) {
-  for (const r of P.ramps) { const n = 24, dz = (r.z1 - r.z0) / n, dh = (r.h1 - r.h0) / n, w = r.x1 - r.x0, X = (r.x0 + r.x1) / 2; k.zone = 'stairs'; k.at(0, 0); for (let i = 0; i < n; i++) { const z = r.z0 + (i + .5) * dz, top = r.h0 + (i + .5) * dh + Math.abs(dh) / 2 - .04; k.box('tiles', X, top - .5, z, w, .5, dz + .02, '#a8a090'); k.box('plain', X, top - .035, z + (dh > 0 ? -dz : dz) / 2, w, .036, .035, '#4a3f2c'); }
+  for (const r of P.ramps) { const n = r.inner ? Math.max(3, Math.round(Math.abs(r.h1 - r.h0) / .17)) : 24, dz = (r.z1 - r.z0) / n, dh = (r.h1 - r.h0) / n, w = r.x1 - r.x0, X = (r.x0 + r.x1) / 2; k.zone = 'stairs'; k.at(0, 0); for (let i = 0; i < n; i++) { const z = r.z0 + (i + .5) * dz, top = r.h0 + (i + .5) * dh + Math.abs(dh) / 2 - .04; k.box('tiles', X, top - .5, z, w, .5, dz + .02, '#a8a090'); k.box('plain', X, top - .035, z + (dh > 0 ? -dz : dz) / 2, w, .036, .035, '#4a3f2c'); }
+    if (r.inner) continue;
     // The steps go on past where you are taken to the next floor, into the dark.
     for (let i = 1; i < 14; i++) { const z = r.z0 - i * dz, top = r.h0 - i * dh - Math.abs(dh) * .4; k.box('tiles', X, top - .5, z, w, .5, dz + .02, tint('#a8a090', Math.max(0, 1 - i / 11))); } k.quad('black', [r.x0, r.h0 - 6, r.z0 - 13 * dz], [r.x1, r.h0 - 6, r.z0 - 13 * dz], [r.x1, r.h0 + 9, r.z0 - 13 * dz], [r.x0, r.h0 + 9, r.z0 - 13 * dz]);
     const side = r.x0 < 21.5 ? r.x0 + .07 : r.x1 - .07; k.tube('wood', [[side, r.h1 + 1, r.z1], [side, r.h0 + 1, r.z0]], .035, '#7a5a3c', 6, 2); }
@@ -34,7 +35,7 @@ export function cupboard(k, x, z, turn, { h = 1.95, w = .95 } = {}) { k.within(x
 // A door and its frame in the wall behind it. +z is the side you stand on.
 export function door(k, sign, { w = .95, h = 2.1, colour = '#5d6b5a', uv, open = 0, frame = '#3c3024' } = {}) { k.box('wood', 0, 0, .02, w + .22, h + .12, .06, frame, { skip: 'bu' }); k.quad('black', [-w / 2, 0, .052], [w / 2, 0, .052], [w / 2, h, .052], [-w / 2, h, .052]); k.within(-w / 2, 0, .06, -open, () => { k.box('wood', w / 2, .01, .01, w, h - .02, .045, colour); for (const [a, b] of [[.2, .72], [1.1, .82]]) k.box('wood', w / 2, a, .036, w * .72, b, .012, tint(colour, .8)); k.geo('brass', new THREE.SphereGeometry(.032, 10, 8), '#a88a48', T(w - .09, 1, .07)); if (uv) k.quad('sign', [w * .1, 1.5, .046], [w * .9, 1.5, .046], [w * .9, 1.7, .046], [w * .1, 1.7, .046], '#ffffff', { uv }); }); }
 export function fan(k, x, y, z) { k.tube('metal', [[x, y, z], [x, y - .55, z]], .016, '#4a4a42', 6, 1); k.turned('metal', x, y - .72, z, [[.001, 0], [.11, .02], [.13, .08], [.08, .16], [.001, .18]], '#5c5c50', 14); }
-export function blades(k) { for (let i = 0; i < 3; i++) k.within(0, 0, 0, i * 2.094, () => k.box('metal', .42, 0, 0, .62, .012, .13, '#6a6656')); }
+export const blades = (x, y, z, s = 1) => k => { for (let i = 0; i < 3; i++) k.within(x, y, z, i * 2.094, () => k.box('metal', .42 * s, 0, 0, .62 * s, .012, .13 * s, '#6a6656')); };
 export function cobweb(k, x, y, z, turn, s = .8) { k.within(x, y, z, turn, () => { for (let i = 0; i < 7; i++) { const a = -i / 6 * 1.57; k.tube('plain', [[0, 0, 0], [Math.cos(a) * s * .5, Math.sin(a) * s * .5 - .02, .01], [Math.cos(a) * s, Math.sin(a) * s, 0]], .0022, '#8d8a7c', 3, 2); } }); }
 // Old wiring that wanders over a wall.
 export function wire(k, pts, c = '#15130f', r = .012) { k.tube('plain', pts, r, c, 5, pts.length * 4); }

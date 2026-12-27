@@ -16,9 +16,9 @@ export class Maker extends Kit {
     const P = this.plan, s = .5, tone = (x, z) => .82 + .18 * Math.sin(x * 1.3 + Math.sin(z * .7) * 2) * Math.sin(z * 1.1); this.at(0, 0);
     for (let j = 0; j < P.d; j++) for (let i = 0; i < P.w; i++) {
       const r = P.at(i + .5, j + .5); if (!r) continue; this.zone = `${i >> 4},${j >> 4}`; const stairs = P.ramps.some(q => i + .5 > q.x0 && i + .5 < q.x1 && j + .5 > q.z0 && j + .5 < q.z1), H = r.h, col = new THREE.Color().setScalar(tone(i, j)), up = r.up || 'ceil', floor = r.floor || 'tiles';
-      if (!r.pit) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const x = i + a * s, z = j + b * s; if (!stairs) this.quad(floor, [x, 0, z + s], [x + s, 0, z + s], [x + s, 0, z], [x, 0, z], col); if (!r.sky) this.quad(up, [x, H, z], [x + s, H, z], [x + s, H, z + s], [x, H, z + s], col); }
+      if (!r.pit) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const x = i + a * s, z = j + b * s; if (!stairs) this.quad(floor, [x, r.low || 0, z + s], [x + s, r.low || 0, z + s], [x + s, r.low || 0, z], [x, r.low || 0, z], col); if (!r.sky) this.quad(up, [x, H, z], [x + s, H, z], [x + s, H, z + s], [x, H, z + s], col); }
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const o = P.at(i + dx + .5, j + dz + .5); if (o === r || (o && !r.pit && !o.pit && o.h >= H)) continue; let y0 = o ? (o.pit ? H : o.h) : 0, y1 = H; if (r.pit) { if (o) { if (!o.pit) this.#edge(r, i, j, dx, dz, o); continue; } y0 = -26; y1 = 26; } else if (stairs || r.deep) y0 = Math.min(y0, o ? y0 : -3.4); if (o?.pit) { continue; }
+        const o = P.at(i + dx + .5, j + dz + .5); const low = r.low || 0; if (o && !o.pit && !r.pit && !stairs && low < (o.low || 0) && !P.ramps.some(q => i + dx + .5 > q.x0 && i + dx + .5 < q.x1 && j + dz + .5 > q.z0 && j + dz + .5 < q.z1)) for (let a = 0; a < 2; a++) this.#face('rough', i, j, dx, dz, a * s, s, low, o.low || 0, col); /* the side of a step down */ if (o === r || (o && !r.pit && !o.pit && o.h >= H)) continue; let y0 = o ? (o.pit ? H : o.h) : low, y1 = H; if (r.pit) { if (o) { if (!o.pit) this.#edge(r, i, j, dx, dz, o); continue; } y0 = -26; y1 = 26; } else if (stairs || r.deep) y0 = Math.min(y0, o ? y0 : -3.4); if (o?.pit) { continue; }
         const step = r.pit ? 2 : s; for (let y = y0; y < y1 - .001; y += step) for (let a = 0; a < 2; a++) this.#face(r.pit ? 'rough' : y >= 3.2 || y < 0 ? 'rough' : r.wall || 'wall', i, j, dx, dz, a * s, s, y, Math.min(y1, y + step), col);
       }
     }
@@ -40,7 +40,7 @@ export class Maker extends Kit {
       const mat = key.split('|')[1], n = B.p.length / 3, g = new THREE.BufferGeometry(), bake = new Float32Array(n * 3), flick = new Float32Array(n * 3), same = new Map(); if (!materials[mat]) throw new Error(`No material called ${mat}`); const plain = mat === 'glow' || mat === 'blink' || mat === 'black';
       for (let i = 0; i < n; i++) {
         const x = B.p[i * 3], y = B.p[i * 3 + 1], z = B.p[i * 3 + 2], N = [B.n[i * 3], B.n[i * 3 + 1], B.n[i * 3 + 2]];
-        if (!plain) { const k = `${x * 16 | 0},${y * 16 | 0},${z * 16 | 0},${N[0] * 3 | 0},${N[1] * 3 | 0},${N[2] * 3 | 0}`; let s = same.get(k); if (!s) { const a = [...ambient], f = [0, 0, 0]; this.light(x, y, z, N, a, f, local(x, z)); const ao = N[1] > .8 && y < .03 ? .45 + .55 * smooth(0, .7, wallNear(x, z)) : .5 + .5 * smooth(-.05, .55, y); s = [a.map(q => q * ao), f.map(q => q * ao)]; same.set(k, s); } bake.set(s[0], i * 3); flick.set(s[1], i * 3); }
+        if (!plain) { const k = `${x * 16 | 0},${y * 16 | 0},${z * 16 | 0},${N[0] * 3 | 0},${N[1] * 3 | 0},${N[2] * 3 | 0}`; let s = same.get(k); if (!s) { const a = [...ambient], f = [0, 0, 0]; this.light(x, y, z, N, a, f, local(x, z)); const Y = y - (y < 0 ? P.ground(x, z) : 0), ao = N[1] > .8 && Y < .03 ? .45 + .55 * smooth(0, .7, wallNear(x, z)) : .5 + .5 * smooth(-.05, .55, Y); s = [a.map(q => q * ao), f.map(q => q * ao)]; same.set(k, s); } bake.set(s[0], i * 3); flick.set(s[1], i * 3); }
         if (!B.stiff) { this.drift(v.set(x, y, z)); B.p[i * 3] = v.x; B.p[i * 3 + 1] = v.y; B.p[i * 3 + 2] = v.z; }
       }
       for (const [name, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['uv', B.u, 2], ['color', B.c, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, s)); if (!plain) { g.setAttribute('bake', new THREE.BufferAttribute(bake, 3)); g.setAttribute('flick', new THREE.BufferAttribute(flick, 3)); } g.setIndex(B.i);
@@ -48,9 +48,9 @@ export class Maker extends Kit {
     }
     this.parts.clear(); return out;
   }
-  // A small separate thing that can move: a drawer, a door, a curtain. Lit where it stands.
+  // A small separate thing that can move: a drawer, a door, a curtain. It is drawn in plan coordinates, like everything else, and lit where it stands.
   thing(materials, at, draw, turn = 0) {
-    const k = new Maker(this.plan, { seed: 9 }); k.lamps = this.lamps; k.zone = 'thing'; k.at(at.x, at.z, turn, at.y || 0); draw(k); const group = new THREE.Group(); k.bend = this.bend; k.build(materials, group); const inv = new THREE.Matrix4().makeRotationY(turn).setPosition(at.x, at.y || 0, at.z).invert();
+    const k = new Maker(this.plan, { seed: 9 }); k.lamps = this.lamps; k.zone = 'thing'; draw(k); const group = new THREE.Group(); k.bend = this.bend; k.build(materials, group); const inv = new THREE.Matrix4().makeRotationY(turn).setPosition(at.x, at.y || 0, at.z).invert();
     for (const m of group.children) { m.geometry.applyMatrix4(inv); m.matrixAutoUpdate = true; } group.position.set(at.x, at.y || 0, at.z); group.rotation.y = turn; return group;
   }
 }

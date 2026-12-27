@@ -4,13 +4,14 @@ import { slide } from '../physics.js';
 
 export class Plan {
   constructor(w, d) { this.w = w; this.d = d; this.cell = new Int16Array(w * d).fill(-1); this.rooms = []; this.ramps = []; }
-  // h: ceiling height. look: which wall, floor and ceiling to use. pit: no floor or ceiling, and nobody can step in.
+  // h: ceiling height. look: which wall, floor and ceiling to use. pit: no floor or ceiling, and nobody can step in. low: the floor is this far below (a negative number).
   room(id, x0, z0, x1, z1, o = {}) { const r = { id, x0, z0, x1, z1, h: 3, look: 'plain', ...o }; const n = this.rooms.push(r) - 1; for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) this.cell[z * this.w + x] = n; return r; }
   at(x, z) { const i = Math.floor(x), j = Math.floor(z); return i < 0 || j < 0 || i >= this.w || j >= this.d ? null : this.rooms[this.cell[j * this.w + i]] || null; }
   open(x, z) { const r = this.at(x, z); return !!r && !r.pit; }
   // A flight of steps along z, from height h0 at z0 to h1 at z1.
-  ramp(x0, z0, x1, z1, h0, h1) { this.ramps.push({ x0, z0, x1, z1, h0, h1 }); }
-  ground(x, z) { for (const r of this.ramps) if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) return r.h0 + (r.h1 - r.h0) * (z - r.z0) / (r.z1 - r.z0); return 0; }
+  // `inner` ones join two parts of the same floor.
+  ramp(x0, z0, x1, z1, h0, h1, inner = false) { this.ramps.push({ x0, z0, x1, z1, h0, h1, inner }); }
+  ground(x, z) { for (const r of this.ramps) if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) return r.h0 + (r.h1 - r.h0) * (z - r.z0) / (r.z1 - r.z0); return this.at(x, z)?.low || 0; }
   // Solid boxes: every wall square that touches a room, joined into long runs.
   walls() {
     const wall = (x, z) => { if (this.open(x + .5, z + .5)) return false; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (this.open(x + i + .5, z + j + .5)) return true; return false; }, done = new Set(), out = [];

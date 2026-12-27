@@ -33,6 +33,6 @@ export function furnish(s) {
   desk(k, 39.5, 22, 0, { w: 1.6 }); chair(k, 39.5, 21.2, 0); cupboard(k, 42.7, 24, -Math.PI / 2); cupboard(k, 42.7, 25, -Math.PI / 2); for (let i = 0; i < 5; i++) pile(k, 37 + r() * 1.5, 26.4, .5 + r() * .8); k.box('metal', 39.5, .765, 22.05, .5, .2, .34, '#5e6a5c'); k.box('black', 39.5, .967, 22.05, .3, .004, .04, '#000'); s.use('bring', 39.5, 23, 1.2, 'A box marked \u201CSomething of yours\u201D', h => h.bring());
   s.clock(39.5, 2.1, 20.03, 0, { size: .42, speed: 0, at: 36600, face: 0 }); s.clock(31, 3.35, 27.12 + 7.8, Math.PI, { size: .5, speed: 1, face: 2 });
   for (const [x, z] of [[33.2, 34.4], [28.7, 28], [35.3, 42.4]]) pile(k, x, z, .3 + r() * .5); litter(k, 28, 12, 34, 42, 40); litter(k, 26, 5, 37, 11, 30); wire(k, [[29.05, 3.2, 26.8], [29.05, 2.6, 22], [29.05, 2.7, 19.2]]); for (const [x, y, z, t] of [[26.05, 4.2, 35.1, 0], [35.95, 4.2, 35.1, Math.PI], [29.05, 2.75, 11.1, 0]]) cobweb(k, x, y, z, t); fan(k, 31, 4.3, 41);
-  s.thing('fan', { x: 31, y: 3.62, z: 41 }, blades, { tick: (g, dt) => { g.rotation.y += dt * 1.1; } }); s.loop('fan', 31, 3.6, 41, .05); s.loop('tube', 31, 2.8, 23, .008);
+  s.thing('fan', { x: 31, y: 3.62, z: 41 }, blades(31, 3.62, 41), { tick: (g, dt) => { g.rotation.y += dt * 1.1; } }); s.loop('fan', 31, 3.6, 41, .05); s.loop('tube', 31, 2.8, 23, .008);
   s.beast('watcher', [{ x: 31, z: 6.2 }], { gap: 13, once: true }); // it stands by the lift, and is gone before you reach the letterboxes
 }
