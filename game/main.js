@@ -6,7 +6,7 @@ import { World } from './world.js';
 import { Character } from './character.js';
 import { Player } from './player.js';
 import { ChaseCamera } from './camera.js';
-import { Input } from './input.js';
+import { Input, secondFinger } from './input.js';
 import { PLAYER, ZOYA, cleanLook, newLook } from './looks.js';
 import { Companion } from './companion.js';
 import { HOME_START } from './home.js';
@@ -58,7 +58,9 @@ async function start() {
   const map = { solids: city.solids, ground: (x, z) => groundAt(x, z, city.floors) }, at = saved.at && (Math.max(Math.abs(saved.at.x), Math.abs(saved.at.z)) < 97 || roomAt(saved.at.x, saved.at.z)) ? saved.at : START;
   const player = new Player(body, at, map), chase = new ChaseCamera(camera, city.solids); chase.yaw = player.turn; world.inside(roomAt(at.x, at.z), meshes); const friend = new Companion(zoya, map); friend.where = () => roomAt(player.p.x, player.p.z) || districtAt(player.p.x, player.p.z); const changes = new Changes(scene, mats, city); changes.show(life.unlocks, life.progress, roomAt(at.x, at.z), life.room || []);
   const marker = new Marker(scene, city, PLACES, roomAt, map.ground), pins = new Pins(scene, city.pins), ways = new Ways(city.solids), compass = new Compass($('#compass'), scene, ways, city.solids); compass.arrived = p => tell(`You\u2019re at ${p.name}.`);
-  const input = new Input(view, { stick: $('#stick'), runButton: $('#run'), useButton: $('#use'), keys: $('#keys') });
+  // The on-screen keyboard covers the bottom of the page on an iPhone. Panels move up by as much as it hides.
+  { const v = window.visualViewport, fit = () => document.documentElement.style.setProperty('--keyboard', `${Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) * (v.scale > 1.05 ? 0 : 1)}px`); if (v) { v.addEventListener('resize', fit); v.addEventListener('scroll', fit); } addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 60)); addEventListener('orientationchange', () => setTimeout(resize, 350)); }
+  secondFinger(); const input = new Input(view, { stick: $('#stick'), runButton: $('#run'), useButton: $('#use'), keys: $('#keys') });
   await step(.9, 'Opening the shutters'); await renderer.compileAsync(scene, camera);
 
   // Sound starts with your first click or tap, never before. A hidden tab is silent.
@@ -75,6 +77,8 @@ async function start() {
   for (const id of Object.keys(ROOMS)) { ACT[`out-${id}`] = () => go2(ROOMS[id].out); ACT[`work-${id}`] = () => { const s = daily.seatNear(id); if (s) daily.sit(s); else tell('Every desk is taken. Try again in a minute.'); }; } ACT.desk = () => { const s = city.seats.find(q => roomAt(q.x, q.z) === 'flat'); if (s) player.sit(s); daily.ask('flat', s); };
   // Who could be heard from here, and what they are doing.
   const about = eye => crowd.list.filter(q => q.ok && !q.off && Math.abs(q.p.x - eye.x) < 14 && Math.abs(q.p.z - eye.z) < 14).map(q => ({ x: q.p.x, y: q.p.y, z: q.p.z, body: q.body, moved: q.speed, phase: q.body.motion.phase || 0, does: q.type ? 'type' : q.pose === 'jack' || q.pose === 'squat' ? 'move' : null }));
+  // Nobody can be walked through, and walking into something can be heard.
+  player.others = () => [...crowd.list.filter(q => q.ok && !q.off && !q.mine).map(q => q.p), ...[...friends.all.values()].map(f => f.p)].filter(q => Math.abs(q.x - player.p.x) < 1.5 && Math.abs(q.z - player.p.z) < 1.5).map(q => ({ x0: q.x - .2, x1: q.x + .2, z0: q.z - .2, z1: q.z + .2, y0: q.y, y1: q.y + 1.7, round: true, kind: 'person' })); player.bumped = (kind, speed) => sound.bump(kind, speed);
   const treat = (name, text) => { const q = crowd.list.find(x => x.name === name); if (q) { crowd.speak(q, player.p); bubbles.say(name, text); bubbles.put(name, q); } };
   const settings = { voice: saved.voice ?? !!life.voice, keep: () => save({ voice: settings.voice }), sound }, root = $('#panels'), care = () => { busy(true); carePanel(root, () => busy(false)); };
   // Friends, neighbours and traffic

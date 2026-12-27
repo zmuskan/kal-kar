@@ -7,7 +7,7 @@ export class Ways {
   constructor(solids) {
     this.cost = new Float32Array(N * N); // 0 is blocked; roads cost more than pavement, so people keep off them
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i - HALF + .5, z = j - HALF + .5; this.cost[j * N + i] = Math.max(Math.abs(x), Math.abs(z)) > 97.5 ? 0 : groundAt(x, z) > 0 ? 1 : 2.4; }
-    const near = new Uint8Array(N * N), mark = (b, r, f) => { for (let j = Math.max(0, Math.floor(b.z0 - r + HALF)); j <= Math.min(N - 1, Math.floor(b.z1 + r + HALF)); j++) for (let i = Math.max(0, Math.floor(b.x0 - r + HALF)); i <= Math.min(N - 1, Math.floor(b.x1 + r + HALF)); i++) { const x = i - HALF + .5, z = j - HALF + .5; if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) f(j * N + i); } };
+    const near = new Uint8Array(N * N), mark = (b, r, f) => { for (let j = Math.max(0, Math.floor(b.z0 - r + HALF)); j <= Math.min(N - 1, Math.floor(b.z1 + r + HALF)); j++) for (let i = Math.max(0, Math.floor(b.x0 - r + HALF)); i <= Math.min(N - 1, Math.floor(b.x1 + r + HALF)); i++) { const x = i - HALF + .5, z = j - HALF + .5; if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r && !(b.round && Math.hypot(x - (b.x0 + b.x1) / 2, z - (b.z0 + b.z1) / 2) > (b.x1 - b.x0) / 2 + r)) f(j * N + i); } };
     for (const b of solids) if (b.y0 < 1.5 && b.y1 > .35 && b.x0 < 150) { mark(b, .95, c => { near[c] = 1; }); mark(b, .42, c => { this.cost[c] = 0; }); }
     for (let c = 0; c < N * N; c++) if (near[c] && this.cost[c]) this.cost[c] += .8;
   }

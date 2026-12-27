@@ -59,7 +59,7 @@ export function planter(k, x, z, w = 1.6, d = .6, seed = 1, colour = '#8b8379', 
   const n = Math.max(1, Math.round(w / .55)); for (let i = 0; i < n; i++) foliage(k, x + (n === 1 ? 0 : (i / (n - 1) - .5) * (w - .5)), h + .2 + rnd() * .12, z, .34 + rnd() * .1, 20, i % 3 === 1 ? ['#9a6a4a', '#7c8359', '#8b8c5c'] : GREENS.olive, rnd, { size: .42 }); k.solid(x, z, w, d, .9);
 }
 
-export function hedge(k, x0, z0, x1, z1, h = .9, seed = 1) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / .5), rnd = seeded(seed + 31); for (let i = 0; i <= n; i++) foliage(k, x0 + (x1 - x0) * i / n, h * .5, z0 + (z1 - z0) * i / n, h * .52, 17, GREENS.olive, rnd, { size: .5 }); k.solid((x0 + x1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0) + .6, Math.abs(z1 - z0) + .6, h); }
+export function hedge(k, x0, z0, x1, z1, h = .9, seed = 1) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / .5), rnd = seeded(seed + 31); for (let i = 0; i <= n; i++) foliage(k, x0 + (x1 - x0) * i / n, h * .5, z0 + (z1 - z0) * i / n, h * .52, 17, GREENS.olive, rnd, { size: .5 }); k.solid((x0 + x1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0) + Math.max(.6, h * .8), Math.abs(z1 - z0) + Math.max(.6, h * .8), h, 0, 'soft'); }
 
 export function cafeTable(k, x, z, turn = 0) {
   k.within(x, 0, z, turn, () => {

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { reach, turnTo } from './physics.js';
 
 export class ChaseCamera {
-  constructor(camera, solids) { this.c = camera; this.solids = solids.filter(b => b.y1 - b.y0 > 2 && Math.max(b.x1 - b.x0, b.z1 - b.z0) > 1.8 || b.y0 > 1); // trees, lamps and benches never push the camera
+  constructor(camera, solids) { this.c = camera; this.solids = solids.filter(b => b.y1 - b.y0 > 2 && Math.max(b.x1 - b.x0, b.z1 - b.z0) > 1.8 || b.y1 > 1.2 && Math.max(b.x1 - b.x0, b.z1 - b.z0) > 1 || b.y0 > 1); // trees, lamps and benches never push the camera; parked cars and stalls do
     this.low = solids.filter(b => b.y1 - b.y0 > .7 && Math.max(b.x1 - b.x0, b.z1 - b.z0) > 1.2); // but a parked car should not fill a conversation
     this.yaw = Math.PI; this.pitch = .16; this.dist = 3.9; this.now = 3.9; this.at = new THREE.Vector3(); this.idle = 9; this.shoulder = .42; this.first = true; }
   look(dx, dy) { this.yaw -= dx; this.pitch = Math.max(-.42, Math.min(1.05, this.pitch + dy)); this.idle = 0; }

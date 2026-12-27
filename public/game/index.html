@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>KAL KAR</title>
 <meta name="description" content="A life-progression game. Your real goals become small missions, and your city grows when you finish them. Development preview.">
 <link rel="icon" href="icon.svg">
@@ -15,17 +15,13 @@
 <div id="compass"><canvas aria-hidden="true"></canvas><p role="status"></p></div>
 <p id="prompt" hidden><kbd>E</kbd><span></span></p>
 <p id="note" role="status" hidden></p>
-<button id="map" type="button">Map</button>
-<button id="plan" type="button">Your world</button>
+<nav id="top" aria-label="Game"><button id="talk" type="button"><span>Talk to </span>Zoya</button><button id="friends" type="button">Friends</button><button id="plan" type="button">Your world</button><button id="map" type="button">Map</button><button id="help" type="button" aria-label="Settings and controls">?</button></nav>
 <div id="quick"><button id="focus-go" type="button">Focus</button><button id="stuck" type="button">Stuck scrolling</button></div>
-<button id="talk" type="button"><span>Talk to </span>Zoya</button>
 <section id="now" aria-label="Mission in progress" hidden><b></b><span></span><div><button type="button" data-end="focus">Focus</button><button type="button" data-end="completed">Done</button><button type="button" data-end="some">Did some</button><button type="button" data-end="postponed">Not now</button></div></section>
 <section id="next" aria-label="Your next move" hidden><small>Next move</small><b></b><span></span><div><button type="button" data-do="start">Start now</button><button type="button" data-do="go">Take me there</button><button type="button" data-do="later">Later</button></div></section>
 <p id="caption" role="status" hidden></p>
-<button id="friends" type="button">Friends</button>
 <div id="group"><button id="voice" type="button" aria-pressed="false" hidden>Mic off</button><form id="chat" hidden><input type="text" maxlength="200" placeholder="Message" aria-label="Message to your group" autocomplete="off"></form></div>
 <div id="bubbles" aria-live="polite"></div>
-<button id="help" type="button" aria-label="Settings and controls">?</button>
 <div id="keys" role="group" aria-label="Controls">
   <div class="pad"><button type="button" data-key="KeyW" aria-label="Forward (W or up arrow)"><b>↑</b>W</button><button type="button" data-key="KeyA" aria-label="Turn left (A or left arrow)"><b>←</b>A</button><button type="button" data-key="KeyS" aria-label="Back (S or down arrow)"><b>↓</b>S</button><button type="button" data-key="KeyD" aria-label="Turn right (D or right arrow)"><b>→</b>D</button></div>
   <div class="acts"><button type="button" data-key="KeyQ"><b>Q</b>Look left</button><button type="button" data-key="KeyR"><b>R</b>Look right</button><button type="button" data-key="Shift" aria-pressed="false"><b>Shift</b>Run</button><button type="button" data-key="KeyE" disabled><b>E</b>Use</button></div>

@@ -26,7 +26,7 @@ test('the camera stops short of a wall behind you', () => {
 });
 test('turning always takes the short way round', () => { assert.ok(Math.abs(turnTo(3.1, -3.1) - .083) < .001); assert.ok(turnTo(0, 3) > 0); });
 
-const city = buildCity();
+const city = buildCity(), within = (p, b) => b.round ? Math.hypot(p.x - (b.x0 + b.x1) / 2, p.z - (b.z0 + b.z1) / 2) < (b.x1 - b.x0) / 2 : p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1;
 test('the map has five districts and something to use in each', () => {
   assert.deepEqual(new Set(city.spots.map(s => s.district)), new Set(['hub', 'home', 'work', 'learn', 'play', 'flat', ...Object.keys(ROOMS)]));
   for (const s of city.spots) assert.equal(districtAt(s.x, s.z), s.district, s.id);
@@ -57,7 +57,7 @@ test('Zoya keeps up, stops with you, and never stands inside a wall', () => {
   for (let i = 0; i < 60 * 240; i++) {
     if (i % 90 === 0) { you.turn += (rnd() - .5) * 2.6; you.speed = rnd() > .8 ? 0 : rnd() > .5 ? 4.9 : 1.75; }
     const x = you.p.x, y = you.p.z; slide(you.p, Math.sin(you.turn) * you.speed / 60, Math.cos(you.turn) * you.speed / 60, .3, city.solids, you.p.y); you.moved = Math.hypot(you.p.x - x, you.p.z - y) * 60; z.update(1 / 60, i / 60, you);
-    assert.ok(gap() < 17, `lost at ${i}`); for (const b of city.solids) assert.ok(!(z.p.x > b.x0 && z.p.x < b.x1 && z.p.z > b.z0 && z.p.z < b.z1 && b.y0 < 1), 'inside a wall');
+    assert.ok(gap() < 17, `lost at ${i}`); for (const b of city.solids) assert.ok(!(within(z.p, b) && b.y0 < 1), 'inside a wall');
   }
   you.moved = 0; for (let i = 0; i < 300; i++) z.update(1 / 60, i / 60, you); assert.equal(z.moved, 0); assert.ok(gap() < 2.2, `stopped ${gap()} m away`);
 });
@@ -66,7 +66,7 @@ const { Crowd, Traffic, PEOPLE } = await import('../game/crowd.js'), { Ways } = 
 test('Zoya and the neighbours walk on their own, never through a wall, whatever you do', () => {
   const ground = (x, z) => groundAt(x, z, city.floors), ways = new Ways(city.solids, ground), c = new Crowd({ add() {} }, city, ways, ground, { high: true, calm: true, zoya: { group: { position: { set() {} }, rotation: {} }, meshes: [], update() {} } }); for (const q of c.list) if (!q.zoya) q.body = { group: {}, meshes: [] };
   assert.equal(new Set(PEOPLE.map(p => p.name)).size, PEOPLE.length); for (const q of c.list) if (q.seat && !q.mine) assert.fail(`${q.name} has no seat`); const z = c.zoya, from = { ...z.p }; let walked = 0;
-  for (let i = 0; i < 60 * 90; i++) { c.update(1 / 60, i / 60, { x: 9, z: 9 }); walked = Math.max(walked, Math.hypot(z.p.x - from.x, z.p.z - from.z)); if (i % 10 === 0) for (const q of c.list) if (q.walk) for (const b of city.solids) assert.ok(!(q.p.x > b.x0 && q.p.x < b.x1 && q.p.z > b.z0 && q.p.z < b.z1 && b.y0 < 1), `${q.name} in a wall at ${q.p.x}, ${q.p.z}`); } assert.ok(walked > 5, 'Zoya never went anywhere');
+  for (let i = 0; i < 60 * 90; i++) { c.update(1 / 60, i / 60, { x: 9, z: 9 }); walked = Math.max(walked, Math.hypot(z.p.x - from.x, z.p.z - from.z)); if (i % 10 === 0) for (const q of c.list) if (q.walk) for (const b of city.solids) assert.ok(!(within(q.p, b) && b.y0 < 1), `${q.name} in a wall at ${q.p.x}, ${q.p.z}`); } assert.ok(walked > 5, 'Zoya never went anywhere');
 });
 test('traffic stops for you', () => {
   const g = () => ({ position: { set() {} }, rotation: { set() {} } }), t = new Traffic({ add() {} }, [{ group: g(), len: 1.3, wide: .7, fast: 5 }], []), car = t.cars[0]; for (let i = 0; i < 300; i++) t.update(1 / 60, i / 60, [], true); const you = { x: car.x + Math.sin(car.turn) * 7, z: car.z + Math.cos(car.turn) * 7 }; for (let i = 0; i < 600; i++) t.update(1 / 60, i / 60, [you], true); assert.ok(Math.hypot(car.x - you.x, car.z - you.z) > 1.7 && car.v < .1);
@@ -91,4 +91,20 @@ test('other people are heard walking, a focus session quiets the city, and mute 
   s.tick(.001, at(.2, 1)); let n = made.length; s.tick(.001, at(.6, 1)); assert.equal(made.length, n + 2, 'one footstep is a scuff and a thud'); assert.equal(s.steps, undefined, 'and it is not mine'); n = made.length; s.tick(.001, at(.2, 13)); assert.equal(made.length, n, 'too far to hear');
   s.focus(true); assert.equal(sets.at(-1), .4); s.speaking(true); assert.ok(Math.abs(sets.at(-1) - .12) < 1e-9); s.speaking(false); s.focus(false); assert.equal(sets.at(-1), 1);
   s.set({ on: false }); assert.deepEqual(sets.slice(-3), [0, 0, 0]); n = made.length; for (let i = 0; i < 50; i++) s.tick(5, at(.2, 13)); s.fx('done'); s.press(); assert.equal(made.length, n);
+});
+test('furniture and bushes are solid, and you can still reach every seat and get up from it', () => {
+  for (const q of city.seats) { const s = city.solids.filter(b => b.round && Math.hypot((b.x0 + b.x1) / 2 - q.x, (b.z0 + b.z1) / 2 - q.z) < .05); if (q.x > 430) assert.equal(s.length, 1, `a chair at ${q.x},${q.z} can be walked through`);
+    const y = groundAt(q.x, q.z, city.floors), ways = [[0, .62], [0, -.62], [.62, 0], [-.62, 0], [0, .95], [0, -.95]].some(([f, r]) => { const x = q.x + Math.sin(q.turn) * f + Math.cos(q.turn) * r, z = q.z + Math.cos(q.turn) * f - Math.sin(q.turn) * r, p = slide({ x, z }, 0, 0, .3, city.solids, y); return Math.hypot(p.x - x, p.z - z) < .12; }); assert.ok(ways, `no room to stand up at ${q.x},${q.z}`); }
+  assert.ok(city.solids.filter(b => b.kind === 'soft').length > 30);
+});
+test('a round thing turns you aside, a tight corner lets you out again, and no run gets through anything', () => {
+  const pot = { x0: -.3, x1: .3, z0: -.3, z1: .3, y0: 0, y1: 1, round: true }, p = { x: -2, z: .1 }; for (let i = 0; i < 80; i++) slide(p, .06, 0, .3, [pot]); assert.ok(p.x > 1, `stuck at ${p.x}`);
+  const corner = [{ x0: 0, x1: 1, z0: -5, z1: 5, y0: 0, y1: 3 }, { x0: -5, x1: 1, z0: 0, z1: 1, y0: 0, y1: 3 }, { x0: -.75, x1: -.55, z0: -.75, z1: -.55, y0: 0, y1: 1, round: true }], c = { x: -.31, z: -2 }; for (let i = 0; i < 100; i++) { slide(c, .05, .08, .3, corner); assert.ok(c.x <= -.29 && c.z <= -.29); } for (let i = 0; i < 60; i++) slide(c, -.02, -.08, .3, corner); assert.ok(c.z < -2, `could not leave: ${c.x},${c.z}`);
+  let seed = 7; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647, inside = q => city.solids.some(b => !b.round && b.y1 > .9 && b.y0 < 1 && q.x > b.x0 + .02 && q.x < b.x1 - .02 && q.z > b.z0 + .02 && q.z < b.z1 - .02); for (let n = 0; n < 40; n++) { const q = { x: START.x, z: START.z }; let a = r() * 6.28; for (let i = 0; i < 400; i++) { if (r() < .02) a = r() * 6.28; slide(q, Math.sin(a) * .1, Math.cos(a) * .1, .3, city.solids, groundAt(q.x, q.z, city.floors)); assert.ok(!inside(q), `inside something at ${q.x},${q.z}`); } }
+});
+test('one bump when you walk into something, silence while you lean on it, and nobody is walked through', async () => {
+  const { Player } = await import('../game/player.js'), body = { group: { position: { x: 0, y: 0, z: 0, set(x, y, z) { Object.assign(this, { x, y, z }); } }, rotation: { y: 0 } }, update() {} }, heard = [], man = { x0: -.2, x1: .2, z0: -3.2, z1: -2.8, y0: 0, y1: 1.7, round: true, kind: 'person' };
+  const p = new Player(body, { x: 0, z: 0, turn: 0 }, { solids: [{ x0: -5, x1: 5, z0: 2, z1: 3, y0: 0, y1: 3 }, { x0: 3, x1: 4, z0: -9, z1: 2, y0: 0, y1: 1, kind: 'soft' }], ground: () => 0 }); p.bumped = (k, v) => heard.push(k); const go = (x, z, s, run) => { for (let i = 0; i < s * 60; i++) p.update(1 / 60, 0, { x, z }, run); };
+  go(0, 1, 5, true); assert.deepEqual(heard, ['wall']); go(0, -1, .5); go(1, 0, 4, true); assert.deepEqual(heard, ['wall', 'soft']);
+  p.others = () => [man]; p.p.x = .02; p.p.z = 0; heard.length = 0; let closest = 9; for (let i = 0; i < 300; i++) { p.update(1 / 60, 0, { x: 0, z: -1 }, false); closest = Math.min(closest, Math.hypot(p.p.x, p.p.z + 3)); } assert.ok(closest > .49, `${closest}`); assert.deepEqual(heard, ['person']); assert.ok(p.p.z < -4, 'and you go round them');
 });

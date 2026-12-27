@@ -82,11 +82,13 @@ export class Kit {
   }
 
   // Something you cannot walk through.
-  solid(x, z, w, d, h = 3, y = 0) {
+  solid(x, z, w, d, h = 3, y = 0, kind) {
     let a = 1e9, b = -1e9, c = 1e9, e = -1e9;
     for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(x + i * w / 2, 0, z + j * d / 2).applyMatrix4(this.m); a = Math.min(a, v.x); b = Math.max(b, v.x); c = Math.min(c, v.z); e = Math.max(e, v.z); }
-    this.solids.push({ x0: a, x1: b, z0: c, z1: e, y0: y, y1: y + h });
+    this.solids.push({ x0: a, x1: b, z0: c, z1: e, y0: y, y1: y + h, kind });
   }
+  // The same, but round: a bush, a chair, the rim of a pond.
+  post(x, z, r, h = 1, kind) { v.set(x, 0, z).applyMatrix4(this.m); this.solids.push({ x0: v.x - r, x1: v.x + r, z0: v.z - r, z1: v.z + r, y0: 0, y1: h, round: true, kind }); }
   // A raised floor or a ramp you can stand on: height h0 at the back (-z) to h1 at the front (+z).
   floor(x, z, w, d, h0, h1 = h0) { const a = this.world(x - w / 2, 0, z - d / 2), b = this.world(x + w / 2, 0, z + d / 2), back = this.world(x, 0, z - d / 2), front = this.world(x, 0, z + d / 2); this.floors.push({ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), back, front, h0: h0 + a.y, h1: h1 + a.y }); }
   // Somewhere to sit, looking along +z. `desk` is how far in front a laptop goes.

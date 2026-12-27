@@ -2,7 +2,7 @@
 import { Character } from './character.js';
 import { seeded } from './kit.js';
 import { ROOMS } from './rooms.js';
-import { turnTo } from './physics.js';
+import { slide, turnTo } from './physics.js';
 const L = (body, skin, hair, hairColour, top, topColour, bottom, bottomColour, shoes = 'loafers', shoeColour = 'charcoal', extras = []) => ({ body, skin, hair, hairColour, top, topColour, bottom, bottomColour, shoes, shoeColour, extras });
 const C = ROOMS.class.x, W = ROOMS.cowork.x, G = ROOMS.gym.x, D = ROOMS.dhaba.x;
 // Short lines written for this city. They are passing remarks; only Zoya holds a conversation.
@@ -35,7 +35,8 @@ const STOPS = [[-6.6, 36, -1.57], [6.2, 30.5, 1.57], [-6.6, 67, -1.57], [6.6, 58
 
 export class Crowd {
   constructor(scene, city, ways, ground, { high, calm, zoya }) {
-    Object.assign(this, { scene, ways, ground, high, calm }); for (const s of STOPS) for (let r = 0; !ways.open(s.x, s.z) && r < 40; r++) { s.x += Math.sin(r * 2.4) * .12 * r; s.z += Math.cos(r * 2.4) * .12 * r; } this.rnd = seeded(Date.now() % 99991 + 3); this.list = []; const taken = this.taken = new Set();
+    Object.assign(this, { scene, ways, ground, high, calm, solids: city.solids.filter(b => b.x0 < 150) }); // the ways are a coarse grid, so the real edges are kept too
+    for (const s of STOPS) for (let r = 0; !ways.open(s.x, s.z) && r < 40; r++) { s.x += Math.sin(r * 2.4) * .12 * r; s.z += Math.cos(r * 2.4) * .12 * r; } this.rnd = seeded(Date.now() % 99991 + 3); this.list = []; const taken = this.taken = new Set();
     const seats = x => city.seats.filter(s => Math.abs(s.x - x) < 12), chosen = high ? PEOPLE : PEOPLE.filter((p, i) => !p.walk || i % 2);
     for (const p of chosen) { const q = { ...p, said: 0, turn: 0, speed: 0, spin: 0, t: this.rnd() * 60, p: { x: 0, y: 0, z: 0 }, mine: null }; if (p.seat) { q.mine = seats(p.seat[0])[p.seat[1]]; taken.add(q.mine); q.p = { x: q.mine.x, y: 0, z: q.mine.z }; q.turn = q.mine.turn; q.pose = p.type ? 'type' : 'sit'; q.ends = p.mins * 60 * (.25 + this.rnd() * .7); } else if (p.at) { q.p = { x: p.at[0], y: ground(p.at[0], p.at[1]), z: p.at[1] }; q.turn = q.home = p.at[2]; } else { const s = STOPS[Math.floor(this.rnd() * STOPS.length)]; q.p = { x: s.x, y: ground(s.x, s.z), z: s.z }; q.wait = this.rnd() * 4; } this.list.push(q); }
     // Zoya has her own evening too. `off` means she is with you and this leaves her alone.
@@ -67,7 +68,7 @@ export class Crowd {
     else if ((q.wait -= dt) < 0) { const s = STOPS[Math.floor(this.rnd() * STOPS.length)]; q.path = this.ways.find(q.p, s); q.step = 1; q.end = s; if (!q.path || q.path.length < 2) { q.path = null; q.wait = 1; } }
     else if (q.end) q.turn += turnTo(q.turn, q.end.turn) * Math.min(1, dt * 3);
     if (want && (q.stuck = 0) === 0) for (const o of this.list) if (o !== q && o.walk && Math.hypot(o.p.x - q.p.x, o.p.z - q.p.z) < .8) { const a = Math.atan2(o.p.x - q.p.x, o.p.z - q.p.z); if (Math.abs(turnTo(q.turn, a)) < 1.2) q.turn -= dt * 1.6; }
-    q.speed += Math.max(-4 * dt, Math.min(3 * dt, want - q.speed)); if (q.speed < .02) { q.speed = 0; q.spin *= .8; } const x = q.p.x + Math.sin(q.turn) * q.speed * dt, z = q.p.z + Math.cos(q.turn) * q.speed * dt; if (this.ways.open(x, z)) { q.p.x = x; q.p.z = z; } else if (want) { q.path = this.ways.find(q.p, q.end); q.step = 1; if (!q.path) q.wait = 2; else { const n = q.path[Math.min(1, q.path.length - 1)]; q.turn = Math.atan2(n.x - q.p.x, n.z - q.p.z); } }
+    q.speed += Math.max(-4 * dt, Math.min(3 * dt, want - q.speed)); if (q.speed < .02) { q.speed = 0; q.spin *= .8; } const x = q.p.x + Math.sin(q.turn) * q.speed * dt, z = q.p.z + Math.cos(q.turn) * q.speed * dt; if (this.ways.open(x, z)) { const ox = q.p.x, oz = q.p.z; slide(q.p, x - ox, z - oz, .24, this.solids, q.p.y); q.held = want > .5 && Math.hypot(q.p.x - ox, q.p.z - oz) < q.speed * dt * .25 ? (q.held || 0) + dt : 0; if (q.held > 1.5) { q.held = 0; q.path = null; q.wait = .5; } } else if (want) { q.path = this.ways.find(q.p, q.end); q.step = 1; if (!q.path) q.wait = 2; else { const n = q.path[Math.min(1, q.path.length - 1)]; q.turn = Math.atan2(n.x - q.p.x, n.z - q.p.z); } }
     q.p.y += (this.ground(q.p.x, q.p.z) - q.p.y) * Math.min(1, dt * 10);
   }
 }
