@@ -40,7 +40,7 @@ export class World {
   }
   // Sets everything that depends on the hour. It touches nothing but light, so walking and missions carry on.
   light(hour) {
-    const l = this.now = lightAt(hour), u = this.sky.material.uniforms, scene = this.scene, on = this.indoors ? 1 : l.windows; for (const w of [u, this.dome.material.uniforms]) { w.sun.value.set(...l.sun); w.haze.value.setRGB(...l.haze, THREE.SRGBColorSpace); w.glow.value = l.glow; w.stars.value = l.stars; for (const k of COLOURS) w[k].value.set(...l[k]); }
+    this.hour = hour; const l = this.now = lightAt(hour), u = this.sky.material.uniforms, scene = this.scene, on = this.indoors ? 1 : l.windows; for (const w of [u, this.dome.material.uniforms]) { w.sun.value.set(...l.sun); w.haze.value.setRGB(...l.haze, THREE.SRGBColorSpace); w.glow.value = l.glow; w.stars.value = l.stars; for (const k of COLOURS) w[k].value.set(...l[k]); }
     scene.fog.color.setRGB(...l.haze, THREE.SRGBColorSpace); this.sun.color.setRGB(...l.sunColour, THREE.SRGBColorSpace); this.sun.intensity = l.sunPower; this.hemi.color.setRGB(...l.hemiSky, THREE.SRGBColorSpace); this.hemi.groundColor.setRGB(...l.hemiGround, THREE.SRGBColorSpace);
     // Rooms have their own lamps, so they stay as bright at midnight as at noon.
     this.hemi.intensity = this.indoors ? .95 : l.hemiPower; if (this.indoors) { this.hemi.color.set('#a9b4c4'); this.hemi.groundColor.set('#7b6654'); } scene.environmentIntensity = this.indoors ? .62 : l.env; this.renderer.toneMappingExposure = this.indoors ? 1.42 : l.exposure;

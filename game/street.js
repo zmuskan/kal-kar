@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { seeded, tint } from './kit.js';
 import { signUV } from './materials.js';
+import { POSTS } from './roads.js';
 const IRON = '#2c2e31', WOOD = '#7c5d43', STEEL = '#9a9b99';
 
 // Oval rings along a line, for animals: [x, y, z, rx, ry]
@@ -69,7 +70,7 @@ export function dressStreet(k, spots, arms) {
   at('home', 7.05, 36, -PI / 2, .14, () => chai(k)); at('home', -5.5, 70, PI / 2, .14, () => cart(k, 'TAAZA SABZI')); at('play', -5.6, 41, PI / 2, .14, () => cart(k, 'PANI PURI'));
   at('home', -2.75, 47.2, .12, 0, () => cow(k)); at('home', 4.7, 39.6, -1.9, .14, () => dog(k)); at('home', 7, 52.4, .6, .14, () => dog(k, '#8a7a66', true)); at('learn', -6.4, 41, 1.2, .14, () => dog(k, '#5f5044', true));
   at('home', 2.8, 32, PI, 0, () => auto(k)); at('work', -2.8, 32, 0, 0, () => auto(k)); at('learn', 2.75, 33, PI, 0, () => auto(k)); at('play', 2.75, 33, PI, 0, () => auto(k)); for (const z of ['home', 'work', 'learn', 'play']) { at(z, z === 'work' ? -4.1 : 4.1, 30.4, PI, .14, () => { k.turned('metal', 0, 0, 0, [[.001, 0], [.035, 0], [.03, 2.6], [.001, 2.6]], IRON, 8); board(k, 'AUTO STAND', 0, 2.2, .06, 1.1); }); const p = k.world(z === 'work' ? .6 : -.6, 0, -1.4); spots.push({ id: 'auto', district: z, x: p.x, z: p.z, r: 1.7, label: 'Take an auto', act: true }); }
-  const C = ['#8a5a46', '#4d5a66', '#7a7f72', '#5b5d43', '#a79f92']; [['home', -3.1, 55.5], ['home', -3.1, 57], ['home', 3.1, 67.4], ['work', 3.1, 58], ['work', 3.1, 59.4], ['learn', 3.0, 52], ['learn', 3.0, 53.3]].forEach(([z, x, q], i) => at(z, x, q, (x > 0 ? -1 : 1) * PI / 2 + .12 * (i % 3 - 1), 0, () => scooter(k, C[i % 5])));
+  const C = ['#8a5a46', '#4d5a66', '#7a7f72', '#5b5d43', '#a79f92']; [['home', -3.1, 55.5], ['home', -3.1, 57], ['home', 3.1, 72], ['work', 3.1, 58], ['work', 3.1, 59.4], ['learn', 3.1, 62.4], ['learn', 3.1, 63.7]].forEach(([z, x, q], i) => at(z, x, q, (x > 0 ? -1 : 1) * PI / 2 + .12 * (i % 3 - 1), 0, () => scooter(k, C[i % 5])));
   at('home', -6.4, 51, PI / 2, .14, () => rangoli(k)); at('home', -7.86, 51, PI / 2, .14, () => garland(k, 2.3, 2.62, .02)); at('home', 7.88, 47.98, -PI / 2, .14, () => garland(k, 1.3, 2.2, .06)); at('learn', 0, 76.4, 0, .15, () => rangoli(k, 1));
   at('home', -7.95, 95, PI / 2, .14, () => k.quad('sign', [-1.8, .8, .08], [1.8, .8, .08], [1.8, 1.7, .08], [-1.8, 1.7, .08], '#fff', { uv: signUV('POSTER MAT LAGAO') }));
   for (const [zone, x, z, turn, id, r, label, make] of [['learn', 7.1, 57, -PI / 2, 'papers', 1.3, 'Look at the papers', papers], ['work', 7.2, 40, -PI / 2, 'letterbox', 1.2, 'Post something you owe', letterbox], ['play', -4, 56, PI / 2, 'birds', 1.5, 'Watch the birds', birdbath]]) at(zone, x, z, turn, .14, () => { make(k); const p = k.world(0, 0, 1.1); spots.push({ id, district: zone, x: p.x, z: p.z, r, label, act: true }); });
@@ -77,3 +78,6 @@ export function dressStreet(k, spots, arms) {
   const S = 16.2; k.zone = 'hub'; for (const [x, z] of [[-6.3, S], [6.3, -S], [-S, -6.3], [S, 6.3]]) { k.at(x, z, 0, .14); const N = { 'NILGIRI LANE': [0, 27], 'STUDIO ROW': [0, -27], 'LIBRARY STREET': [-27, 0], 'NEEM PARK ROAD': [27, 0] }; post(k, Object.entries(N).sort((a, b) => Math.hypot(a[1][0] - x, a[1][1] - z) - Math.hypot(b[1][0] - x, b[1][1] - z)).map(([n, [a, b]]) => [n, Math.atan2(-(b - z), a - x)])); }
   spots.push({ id: 'chai', district: 'home', x: 5.7, z: 36, r: 1.3, label: 'Have a chai', act: true }); const q = new THREE.Vector3(-5.6, 0, 41).applyMatrix4(new THREE.Matrix4().makeRotationY(arms.play)); spots.push({ id: 'puri', district: 'play', x: q.x + .0, z: q.z - 1.5, r: 1.2, label: 'Eat pani puri', act: true });
 }
+
+// Traffic lights: the posts and their black boxes. The lamps themselves change, so they are drawn by the traffic.
+export function signalPosts(k) { k.zone = 'hub'; for (const p of POSTS) { k.at(p.x, p.z, p.turn, .14); k.turned('metal', 0, 0, 0, [[.001, 0], [.1, 0], [.09, .1], [.05, .16], [.045, 2.42], [.001, 2.42]], IRON, 10); k.box('metal', 0, 2.24, 0, .24, .74, .16, '#1d1f21'); for (let i = 0; i < 3; i++) k.box('metal', 0, 2.92 - i * .21 - .14 + .13, .13, .2, .015, .12, '#1d1f21'); k.box('trim', 0, 1.2, .05, .08, .3, .02, '#c9a24a'); k.solid(0, 0, .2, .2, 3); } }

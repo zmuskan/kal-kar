@@ -104,16 +104,3 @@ export class Crowd {
     q.p.y += (this.ground(q.p.x, q.p.z) - q.p.y) * Math.min(1, dt * 10);
   }
 }
-
-// Autos and scooters that drive on the left, go round the square, and stop for anyone in front of them.
-const LANE = .85, R = 20.5;
-const LOOP = (() => { const out = [], arm = (t, far) => { const s = Math.sin(t), c = Math.cos(t), w = (x, z) => out.push([x * c + z * s, -x * s + z * c]); w(R, R); w(R * .6, R); w(3, R); w(LANE, 24); w(LANE, 30); for (let z = 40; z < far; z += 10) w(LANE, z); w(LANE, far); w(LANE * .75, far + 1.4); w(0, far + 2); w(-LANE * .75, far + 1.4); w(-LANE, far); for (let z = far - 10; z > 30; z -= 10) w(-LANE, z); w(-LANE, 27); w(-LANE - 1.4, 22.4); w(-5, R); w(-R * .7, R); }; arm(0, 86); arm(-Math.PI / 2, 66); arm(Math.PI, 86); arm(Math.PI / 2, 39); return out; })();
-export class Traffic {
-  constructor(scene, models, solids) { const at = [0]; LOOP.forEach((p, i) => { const n = LOOP[(i + 1) % LOOP.length]; at.push(at[i] + Math.hypot(n[0] - p[0], n[1] - p[1])); }); this.at = at; this.long = at.at(-1); this.cars = models.map((m, i) => { scene.add(m.group); const box = { x0: 0, x1: 0, z0: 0, z1: 0, y0: 0, y1: 1.6 }; solids.push(box); return { ...m, box, s: this.long * (i + .3) / models.length, v: 0, turn: null }; }); }
-  #point(s) { s = (s % this.long + this.long) % this.long; let i = 1; while (this.at[i] < s) i++; const a = LOOP[i - 1], b = LOOP[i % LOOP.length], u = (s - this.at[i - 1]) / (this.at[i] - this.at[i - 1]); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
-  update(dt, t, people, show) {
-    for (const c of this.cars) { const [x, z] = this.#point(c.s), [u, v] = this.#point(c.s + 1.6), [m, n] = this.#point(c.s + 5), turn = Math.atan2(u - x, v - z), bend = Math.abs(turnTo(turn, Math.atan2(m - u, n - v))); c.turn = c.turn === null ? turn : c.turn + turnTo(c.turn, turn) * Math.min(1, dt * 7); let want = bend > .4 ? 2.2 : c.fast;
-      const block = (px, pz, w) => { const dx = px - x, dz = pz - z, f = dx * Math.sin(c.turn) + dz * Math.cos(c.turn), side = Math.abs(dx * Math.cos(c.turn) - dz * Math.sin(c.turn)); if (f > 0 && f < 2.6 + c.v * 1.1 && side < w) want = f < 2.9 ? 0 : Math.min(want, 1.2); }; for (const p of people) block(p.x, p.z, 1.35); for (const o of this.cars) if (o !== c) block(o.x ?? 1e4, o.z ?? 1e4, .8);
-      c.v += Math.max(-9 * dt, Math.min(2.2 * dt, want - c.v)); c.s += Math.max(0, c.v) * dt; c.x = x; c.z = z; const g = c.group; g.visible = show; g.position.set(x, Math.sin(t * 31) * .004 * Math.min(1, c.v), z); g.rotation.set(0, c.turn, Math.sin(t * 2.1 + c.s) * .008); const w = Math.abs(Math.sin(c.turn)) * c.len + Math.abs(Math.cos(c.turn)) * c.wide, d = Math.abs(Math.cos(c.turn)) * c.len + Math.abs(Math.sin(c.turn)) * c.wide; Object.assign(c.box, { x0: x - w, x1: x + w, z0: z - d, z1: z + d }); if (c.rider) { c.rider.group.visible = show; c.rider.update(dt, t, { pose: 'sit', chair: { y: c.sits, kind: 'ride' } }); } }
-  }
-}

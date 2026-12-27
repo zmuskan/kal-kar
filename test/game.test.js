@@ -62,7 +62,7 @@ test('Zoya keeps up, stops with you, and never stands inside a wall', () => {
   you.moved = 0; for (let i = 0; i < 300; i++) z.update(1 / 60, i / 60, you); assert.equal(z.moved, 0); assert.ok(gap() < 2.2, `stopped ${gap()} m away`);
 });
 
-const { Crowd, Traffic, PEOPLE } = await import('../game/crowd.js'), { Ways } = await import('../game/ways.js');
+const { Crowd, PEOPLE } = await import('../game/crowd.js'), { Ways } = await import('../game/ways.js');
 test('Zoya and the neighbours walk on their own, never through a wall, whatever you do', () => {
   const ground = (x, z) => groundAt(x, z, city.floors), ways = new Ways(city.solids, ground), c = new Crowd({ add() {} }, city, ways, ground, { high: true, calm: true, zoya: { group: { position: { set() {} }, rotation: {} }, meshes: [], update() {} } }); for (const q of c.list) if (!q.zoya) q.body = { group: {}, meshes: [] };
   assert.equal(new Set(PEOPLE.map(p => p.name)).size, PEOPLE.length); for (const q of c.list) if (q.seat && !q.mine) assert.fail(`${q.name} has no seat`); const z = c.zoya, from = { ...z.p }; let walked = 0;
@@ -75,9 +75,6 @@ test('neighbours rest on benches, visit the stalls and talk to each other, and a
   assert.ok(sat.size >= 4, `only ${[...sat]} sat`); assert.ok(rose.size >= 3, `only ${[...rose]} got up`); assert.ok(met.size >= 3 && heard.length >= 4, `${met.size} met, ${heard.length} lines`);
   // Called away from a bench, Zoya leaves it free.
   const z = c.zoya, b = c.benches.find(b => !c.taken.has(b.s)); c.rise(z, true); z.mine = b.s; z.back = { x: b.x, z: b.z }; z.resting = 99; c.taken.add(b.s); z.off = true; c.update(1 / 30, 0, { x: 95, z: 95 }); assert.ok(!c.taken.has(b.s) && !z.mine && z.p.x === b.x);
-});
-test('traffic stops for you', () => {
-  const g = () => ({ position: { set() {} }, rotation: { set() {} } }), t = new Traffic({ add() {} }, [{ group: g(), len: 1.3, wide: .7, fast: 5 }], []), car = t.cars[0]; for (let i = 0; i < 300; i++) t.update(1 / 60, i / 60, [], true); const you = { x: car.x + Math.sin(car.turn) * 7, z: car.z + Math.cos(car.turn) * 7 }; for (let i = 0; i < 600; i++) t.update(1 / 60, i / 60, [you], true); assert.ok(Math.hypot(car.x - you.x, car.z - you.z) > 1.7 && car.v < .1);
 });
 test('every hair style can be built, and a person keeps their face when they change clothes', async () => {
   const { faceOf } = await import('../game/looks.js'), { addHair } = await import('../game/hair.js'), { SkinBuilder } = await import('../game/skin.js'), THREE = await import('three');
