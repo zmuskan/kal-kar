@@ -151,3 +151,4 @@ html { touch-action: manipulation; } .touch input:not([type=range]), .touch sele
 /* Friends: one main button at a time, and room between the parts. */
 .panel.wide .pair { margin: .6rem 0; } .panel.wide .pair .main { background: var(--clay); border-color: transparent; color: #fff; font-weight: 600; } .panel.wide form.rows { padding: .7rem 0; } .panel.wide form.rows .ends { margin-top: .8rem; }
 form.talk:focus { outline: none; }
+#fade { display: grid; place-items: center; color: var(--soft); font-size: 1.15rem; }

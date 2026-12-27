@@ -152,6 +152,15 @@ export class Sound {
   $unlock(b) { for (const [i, f] of [294, 440, 587, 740, 880].entries()) this.#pluck(b, f, i * .2, .075); this.#puff(b, 3000, { len: 1.4, gain: .02, q: .5, to: 6500, attack: .7 }); }
   $time(b, later = 0) { for (const [i, f] of [523, 659, 784].entries()) this.#note(b, f, { at: later + i * .22, len: 1.2, gain: .16, attack: .02 }); }
   $later(b) { this.#pluck(b, 330, 0, .07); this.#pluck(b, 262, .14, .06); }
+  // Around the house
+  $water(b) { this.#puff(b, 2900, { len: 3.4, gain: .07, q: .4, attack: .15 }); this.#puff(b, 900, { len: 3.4, gain: .05, q: .6, attack: .2 }); }
+  $pour(b) { this.#puff(b, 1500, { len: 1.4, gain: .06, q: 1.4, to: 2600, attack: .1 }); this.#note(b, 420, { len: 1.3, gain: .02, to: 760, attack: .1 }); }
+  $flush(b) { this.#puff(b, 700, { at: 1.4, len: 2.2, gain: .12, q: .5, to: 300, attack: .3 }); this.#puff(b, 2200, { at: 1.6, len: 2.6, gain: .04, q: .4, attack: .5 }); }
+  $brush(b) { for (let i = 0; i < 9; i++) this.#puff(b, 3400, { at: i * .28, len: .16, gain: .03, q: 1, to: i % 2 ? 2600 : 4200, attack: .04 }); }
+  $sizzle(b) { this.#puff(b, 6200, { len: 3.2, gain: .035, q: .5, to: 4300, attack: .2 }); this.#puff(b, 340, { len: 3, gain: .03, attack: .2 }); }
+  $machine(b) { for (let i = 0; i < 4; i++) this.#puff(b, 160, { at: i * .8, len: .7, gain: .12, q: .8, to: 220, attack: .2 }); }
+  $steel(b) { for (let i = 0; i < 3; i++) this.#note(b, rand(1900, 2700), { at: i * rand(.7, 1), len: .16, gain: .014, type: 'triangle' }); }
+  $page(b) { this.#puff(b, 2600, { len: .24, gain: .05, q: .5, to: 5200, attack: .09 }); }
   $sit(b) { this._chair(.07, 0); this.#puff(b, 420, { at: .1, len: .12, gain: .09, q: .7 }); }
   $press(b) { this.#puff(b, 1500 * rand(.94, 1.06), { len: .022, gain: .05, q: 1.2 }); this.#note(b, 310, { len: .035, gain: .025 }); }
   $some(b) { this.#pluck(b, 392, 0, .1); this.#pluck(b, 494, .13, .08); }

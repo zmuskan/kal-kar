@@ -1,16 +1,19 @@
 // How a body moves. Feet are placed first, then the knees and hips are solved to reach them, so the feet do not slide.
+import * as THREE from 'three';
 import { smooth, lerp } from './skin.js';
+import { kindOf, seated } from './anchors.js';
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const GAIT = { // reach of one step on the ground, share of time the foot is down, lift of the foot in the air
   walk: { reach: .66, down: .6, lift: .075, drop: .022, bob: .013, lean: .035, arm: .42, elbow: -.32, twist: .09 },
   run: { reach: .82, down: .36, lift: .27, drop: .062, bob: .036, lean: .2, arm: .85, elbow: -1.5, twist: .16 },
 };
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+const V = () => new THREE.Vector3(), M = new THREE.Matrix4(), BASIS = new THREE.Matrix4(), Q = new THREE.Quaternion(), CHEST = new THREE.Quaternion(), ONE = V(), P0 = V(), U = V(), W = V(), POLE = V(), X = V(), Y = V(), Z = V(), TO = V();
 
 export class Motion {
   constructor(c) { this.c = c; const l = c.look || {}; this.own = [...`${l.hair}${l.top}${l.topColour}${l.skin}`].reduce((n, x) => (n * 31 + x.charCodeAt(0)) % 997, 7); this.idle = 0; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.pose = {}; this.does = {}; this.sway = [0, 0]; this.look = [0, 0]; this.y0 = c.frame.hip; }
   // speed in m/s, turning in rad/s. talking: true while speaking. interact: seconds since a hand was reached out, or null.
-  update(dt, t, { speed = 0, turning = 0, talking = false, interact = null, lookAt = [0, 0], pose = null, seat = .45, hold: hands = null }) {
+  update(dt, t, { speed = 0, turning = 0, talking = false, interact = null, lookAt = [0, 0], pose = null, seat = .45, hold: hands = null, chair = null, down = null, flat = null }) {
     const B = this.c.bones, f = this.c.frame, k = f.hip / .93; t += this.own * .37; // nobody breathes in step with anybody else
     this.go = damp(this.go, clamp(speed / 1.2, 0, 1), 11, dt); this.run = damp(this.run, smooth(2.4, 4.2, speed), 8, dt); this.turn = damp(this.turn, clamp(turning, -4, 4), 7, dt); this.talk = damp(this.talk, talking ? 1 : 0, 6, dt);
     const go = this.go, r = this.run, g = Object.fromEntries(Object.keys(GAIT.walk).map(n => [n, lerp(GAIT.walk[n], GAIT.run[n], r)]));
@@ -20,10 +23,13 @@ export class Motion {
     const lean1 = smooth(-.35, .35, Math.sin(t * .23)) * 2 - 1; // the weight rests on one leg, then the other
     B.hips.position.set(still * lean1 * .02 + go * .018 * Math.sin(p * TAU) * (1 - r * .6) + still * shift * .012, f.hip - hipDrop, 0);
     // Poses blend in and out: sit, type, squat, jack, stretch. The hips go first, and the knees follow.
-    const P = this.pose, want = pose === 'type' ? ['sit', 'type'] : pose ? [pose] : []; for (const n of ['sit', 'type', 'squat', 'jack', 'stretch', 'cheer']) P[n] = damp(P[n] || 0, want.includes(n) ? 1 : 0, 6, dt);
-    const dip = P.squat * (.5 - .5 * Math.cos(t * 2.3)), jack = P.jack * (.5 - .5 * Math.cos(t * 5.2)); B.hips.position.y -= dip * .36 * k; B.hips.position.z = -dip * .16; B.hips.position.y = lerp(B.hips.position.y, seat + .085, P.sit); B.hips.position.y += P.jack * .07 * Math.abs(Math.sin(t * 2.6)) + P.cheer * .035 * Math.abs(Math.sin(t * 4.5));
+    const P = this.pose, want = pose === 'type' ? ['sit', 'type'] : pose === 'lie' ? ['sit', 'lie'] : pose ? [pose] : []; for (const n of ['sit', 'type', 'squat', 'jack', 'stretch', 'cheer', 'lie']) P[n] = damp(P[n] || 0, want.includes(n) ? 1 : 0, 6, dt);
+    // Someone who is told exactly how far down they are follows that, so that the hips and the feet agree.
+    if (down !== null) { P.sit = smooth(0, 1, down); P.type = Math.min(P.type, smooth(.7, 1, down)); } if (flat !== null) P.lie = smooth(0, 1, flat); const kind = kindOf(chair), at = seated(f, chair?.y ?? seat, kind, chair?.floor || 0), sat = P.sit * (1 - P.lie), rise = Math.sin(Math.PI * P.sit); this.sat = P.sit > .001 ? { ...at, m: P.sit, kind } : null;
+    const dip = P.squat * (.5 - .5 * Math.cos(t * 2.3)), jack = P.jack * (.5 - .5 * Math.cos(t * 5.2)); B.hips.position.y -= dip * .36 * k; B.hips.position.z = -dip * .16; B.hips.position.y = lerp(B.hips.position.y, at.hip + P.lie * .02, P.sit); B.hips.position.x *= 1 - P.sit; B.hips.position.y += P.jack * .07 * Math.abs(Math.sin(t * 2.6)) + P.cheer * .035 * Math.abs(Math.sin(t * 4.5));
     const lean = go * g.lean, pelvis = go * g.twist * Math.sin(p * TAU + 1.2);
     B.hips.rotation.set(lean * .35, pelvis * .8, go * .035 * Math.sin(p * TAU) + still * (shift * .012 + lean1 * .038) - this.turn * .012 * go);
+    B.hips.rotation.x = lerp(B.hips.rotation.x, lerp(-kind.recline, -Math.PI / 2, P.lie), P.sit); B.hips.rotation.z *= 1 - P.sit;
     B.spine.rotation.set(lean * .4 + still * .01 * breath, -pelvis * .7, -B.hips.rotation.z * .8 - this.turn * .018 * go);
     B.chest.rotation.set(lean * .25 + breath * .012 * (1 + r), -pelvis * 1.1, -this.turn * .02 * go);
     this.#leg('L', p, g, go, k, f); this.#leg('R', (p + .5) % 1, g, go, k, f);
@@ -48,7 +54,17 @@ export class Motion {
     // Long hair trails behind the movement.
     this.sway[0] = damp(this.sway[0], go * (.1 + r * .42) + .05 * go * Math.sin(p * TAU * 2), 5, dt); this.sway[1] = damp(this.sway[1], -this.turn * .07 + .03 * Math.sin(p * TAU) * go, 4, dt);
     B.hair.rotation.set(this.sway[0] + .012 * breath, 0, this.sway[1]);
-    if (P.sit > .01) { const q = P.sit * (1 - P.type), ty = P.type; for (const [s, d] of [['L', 1], ['R', -1]]) { const set = (b, x, z, m) => { B[b + s].rotation.x = lerp(B[b + s].rotation.x, x, m); if (z !== null) B[b + s].rotation.z = lerp(B[b + s].rotation.z, z, m); }; set('leg', -1.52, d * .05, P.sit); set('shin', 1.5, null, P.sit); set('foot', .02, null, P.sit); set('arm', -.5, d * .1, q * (1 - gest)); set('fore', -.72, null, q * (1 - gest)); set('arm', -.62, d * .08, ty); set('fore', -.98 + .02 * Math.sin(t * 9 + d), null, ty); set('hand', .1 + .07 * Math.sin(t * 13 + d * 2), null, ty); } B.spine.rotation.x += ty * .1; B.head.rotation.x += ty * .16; }
+    if (P.sit > .01) {
+      // The back bends forward on the way down and on the way up, as it has to for the weight to stay over the feet.
+      const slump = kind.recline > .1 ? .06 : .03; B.spine.rotation.x += sat * (slump + P.type * .06) + rise * .42 * (1 - P.lie); B.chest.rotation.x += sat * (slump * .6 + P.type * .05) + rise * .16 * (1 - P.lie); B.head.rotation.x += sat * (kind.recline * .5 + P.type * .2) - rise * .3 * (1 - P.lie); B.neck.rotation.x += sat * kind.recline * .4;
+      const rest = sat * (1 - P.type) * (1 - gest * .9), desk = chair?.desk && P.type > .01 ? Math.hypot(chair.desk.x - chair.x, chair.desk.z - chair.z) : .46, deep = Math.hypot(at.knee.z, at.knee.y - at.hip), up = (at.knee.y - at.hip) / deep, along = at.knee.z / deep, own = this.own % 3;
+      for (const [s, d] of [['L', 1], ['R', -1]]) {
+        const reach = deep * (own === 1 && s === 'R' ? .45 : own === 2 && s === 'L' ? .85 : .66); // each person rests their hands a little differently
+        if (!(hands && s === 'R')) this.#reach(s, d, TO.set(d * (f.hipX + .035), at.hip + up * reach + .1, along * reach - .03), rest, d * -.35, .12);
+        this.#reach(s, d, TO.set(d * (.085 + .008 * Math.sin(t * 7 + d)), (chair?.desk?.y ?? .745) + .058 + .006 * Math.sin(t * 11 + d * 2), desk - .19), sat * P.type, d * -1.35, .1 + .05 * Math.sin(t * 13 + d * 2));
+      }
+    }
+    if (P.lie > .01) { const m = P.lie, slow = Math.sin(t * .9) * .014; B.chest.rotation.x = lerp(B.chest.rotation.x, slow, m); B.spine.rotation.x = lerp(B.spine.rotation.x, 0, m); B.neck.rotation.x = lerp(B.neck.rotation.x, .16, m); B.head.rotation.set(lerp(B.head.rotation.x, .1, m), lerp(B.head.rotation.y, .28, m), lerp(B.head.rotation.z, 0, m)); for (const [s, d] of [['L', 1], ['R', -1]]) { const set = (b, x, y, z) => { const r = B[b + s].rotation; r.set(lerp(r.x, x, m), lerp(r.y, y, m), lerp(r.z, z, m)); }; this.#reach(s, d, TO.set(d * .055, at.hip + .115 + slow * .5, s === 'R' ? -.27 : -.17), m, d * -1.1, .1, 1.6); set('leg', s === 'L' ? -.07 : -.03, d * .1, d * .07); set('shin', s === 'L' ? .12 : .06, 0, 0); set('foot', .85, d * .12, 0); } }
     if (dip > .001 || P.squat > .01) { B.spine.rotation.x += dip * .42; B.head.rotation.x -= dip * .3; for (const s of ['L', 'R']) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, -1.35 * dip, P.squat); B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.15, P.squat); } }
     if (P.jack > .01) for (const [s, d] of [['L', 1], ['R', -1]]) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, 0, P.jack); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, d * 2.55, jack); B[`leg${s}`].rotation.z += d * .3 * jack; B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.12, P.jack); }
     if (P.cheer > .01) for (const [s, d] of [['L', 1], ['R', -1]]) { const w = Math.sin(t * 9 + (d > 0 ? 0 : 1.2)) * .12; B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, -.25, P.cheer); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, d * (2.5 + w), P.cheer); B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.55 + w, P.cheer); } if (P.cheer > .01) B.chest.rotation.x -= P.cheer * .09;
@@ -69,19 +85,34 @@ export class Motion {
       if (n === 'sweep') { const w = s(t * 2.4); to('armR', -.62, 0, .12); to('foreR', -.72, .25, 0); to('armL', -.8, 0, -.2); to('foreL', -.95, -.5, 0); B.chest.rotation.y += m * w * .3; B.spine.rotation.x += m * .16; B.head.rotation.x += m * .14; }
       if (n === 'bag') { to('armL', null, 0, .07); to('foreL', -.08, 0, 0); B.armL.rotation.x = lerp(B.armL.rotation.x, B.armL.rotation.x * .4, m); }
       if (n === 'serve') { const w = t * 2.6; to('armR', -.62 + .08 * s(w), .1 * Math.cos(w), -.1); to('foreR', -.92 + .07 * s(w), .12 * Math.cos(w), 0); B.head.rotation.x += m * .18; }
+      // Things done standing at a basin, a stove or a shelf. The wrists go to a real place, so the hands meet what they touch.
+      const f = this.c.frame, put = (s, x, y, z, turn, bend) => this.#reach(s, s === 'L' ? 1 : -1, TO.set(x, y, z), m, (s === 'L' ? 1 : -1) * turn, bend);
+      if (n === 'wash' || n === 'face') { const up = n === 'face' ? smooth(-.1, .5, s(t * 1.25)) : 0, w = s(t * 7), bow = lerp(.3, .34, up) * m; B.hips.rotation.x += bow * .25; B.spine.rotation.x += bow * .5; B.chest.rotation.x += bow * .55; B.head.rotation.x += m * lerp(.22, .3, up); const y = lerp(1.02, f.head + .005, up), z = lerp(.43, .285, up); put('R', -.055 - .02 * w * (1 - up), y + .014 * w, z + .02 * w, -1.0, -.25 - up * .5); put('L', .055 - .02 * w * (1 - up), y - .014 * w, z - .02 * w, -1.0, -.25 - up * .5); }
+      if (n === 'brush') { put('R', -.13 + .02 * s(t * 15), f.head + .035, .2, .5, 0); B.spine.rotation.x += m * .1; B.head.rotation.x += m * .06; }
+      if (n === 'cook') { const w = t * 3; put('R', -.1 + .05 * s(w), 1.17, .4 + .05 * Math.cos(w), -.9, -.1); put('L', .3, .99, .2, -1.2, .3); B.spine.rotation.x += m * .07; B.head.rotation.x += m * .3; }
+      if (n === 'load') { const w = .5 + .5 * s(t * 1.8); B.hips.rotation.x += m * .3; B.spine.rotation.x += m * .38; put('R', -.1, .72, lerp(.35, .5, w), -1, 0); put('L', .1, .74, lerp(.5, .35, w), -1, 0); }
+      if (n === 'drink') { const up = smooth(-.2, .35, s(t * 1.2)); put('R', lerp(-.17, -.045, up), lerp(1.12, f.head + .02, up), lerp(.27, .175, up), .1, lerp(0, .5, up)); B.head.rotation.x -= m * up * .2; }
       if (n === 'wave') { to('armR', -.25, 0, -2.35); to('foreR', -.35, 0, -.28 * s(t * 9)); to('handR', 0, 0, -.2 * s(t * 9)); }
       if (n === 'eat') { const up = smooth(.35, .8, s(t * 1.5)); to('armR', lerp(-.5, -.75, up), 0, -.1); to('foreR', lerp(-.95, -2.1, up), .4 * up, 0); B.head.rotation.x += m * (.16 - up * .12); }
     }
+  }
+  // Bends the shoulder and elbow so that the wrist arrives at `to`, in the body's own space. `turn` rolls the palm, `bend` lifts the hand.
+  #reach(s, d, to, m, turn = 0, bend = 0, out = .55) {
+    if (m < .01) return; const B = this.c.bones, f = this.c.frame, arm = B[`arm${s}`], fore = B[`fore${s}`], hand = B[`hand${s}`]; M.identity(); for (const b of [B.hips, B.spine, B.chest]) { b.updateMatrix(); M.multiply(b.matrix); }
+    P0.copy(arm.position).applyMatrix4(M); W.copy(to).sub(P0); const D = clamp(W.length(), Math.abs(f.arm - f.fore) + .03, f.arm + f.fore - .003); W.normalize(); POLE.set(d * out, -1, -.35); POLE.addScaledVector(W, -POLE.dot(W)).normalize();
+    const c = clamp((f.arm ** 2 + D * D - f.fore ** 2) / (2 * f.arm * D), -1, 1); U.copy(W).multiplyScalar(c).addScaledVector(POLE, Math.sqrt(1 - c * c)); W.multiplyScalar(D).addScaledVector(U, -f.arm).normalize(); // U: the upper arm. W: the forearm.
+    const e = clamp(W.dot(U), -1, 1); Y.copy(U).negate(); Z.copy(W).addScaledVector(U, -e); if (Z.lengthSq() < 1e-6) return; Z.normalize(); X.crossVectors(Y, Z); Q.setFromRotationMatrix(BASIS.makeBasis(X, Y, Z)); M.decompose(ONE, CHEST, X); arm.quaternion.slerp(CHEST.invert().multiply(Q), m);
+    fore.rotation.set(lerp(fore.rotation.x, -Math.acos(e), m), lerp(fore.rotation.y, 0, m), lerp(fore.rotation.z, 0, m)); hand.rotation.set(lerp(hand.rotation.x, bend, m), lerp(hand.rotation.y, turn, m), lerp(hand.rotation.z, 0, m));
   }
   #leg(s, p, g, go, k, f) {
     const B = this.c.bones, d = s === 'L' ? 1 : -1, reach = g.reach * k / 2, r = this.run; let z, y = 0, pitch;
     if (p < g.down) { const u = p / g.down; z = lerp(reach, -reach, u) + r * -.04; pitch = -.32 * (1 - r) * (1 - smooth(0, .16, u)) + (.62 + r * .2) * smooth(.62, 1, u); }
     else { const u = (p - g.down) / (1 - g.down), e = u * u * (3 - 2 * u); z = lerp(-reach, reach, e) + r * (-.04 - .1 * Math.sin(Math.PI * u)); y = g.lift * Math.sin(Math.PI * Math.min(1, u * (r > .5 ? 1.05 : 1))) ** 1.1 * k; pitch = lerp(.62 + r * .35, -.32 * (1 - r), smooth(0, .85, u)); }
     y += Math.max(0, Math.sin(pitch)) * .125; // up on the toes
-    z = lerp(d * .012, z, go); y = lerp(0, y, go); pitch *= go;
+    z = lerp(d * .012, z, go); y = lerp(0, y, go); pitch *= go; const S = this.sat; if (S) { z = lerp(z, S.ankle.z + d * .012, S.m); y = lerp(y, S.ankle.y - f.ankle, S.m); go *= 1 - S.m; }
     const L1 = f.hip - f.knee, L2 = f.knee - f.ankle, lean = B.hips.rotation.x, dy = f.ankle + y - B.hips.position.y, D = clamp(Math.hypot(z, dy), .3, (L1 + L2) * .9995);
     const knee = Math.PI - Math.acos(clamp((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2), -1, 1)), a = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
     const thigh = -(Math.atan2(z, -dy) + a);
-    B[`leg${s}`].rotation.set(thigh - lean, d * .06 * (1 - go), d * .02 * (1 - go) - B.hips.rotation.z); B[`shin${s}`].rotation.set(knee, 0, 0); B[`foot${s}`].rotation.set(pitch - thigh - knee, d * .1 * (1 - go), 0);
+    B[`leg${s}`].rotation.set(thigh - lean, d * .06 * (1 - go), d * (.02 * (1 - go) + (S ? S.kind.spread * S.m : 0)) - B.hips.rotation.z); B[`shin${s}`].rotation.set(knee, 0, 0); B[`foot${s}`].rotation.set(pitch - thigh - knee, d * .1 * (1 - go), 0);
   }
 }

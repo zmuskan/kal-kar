@@ -5,6 +5,9 @@ const part = (g, colour, x, y, z, turn = [0, 0, 0]) => { const m = new THREE.Mes
 const HALF = Math.PI / 2, THINGS = {
   // With the forearm level, the hand's own z axis points up, so that is the way a cup stands.
   sip: () => [['handR', part(new THREE.CylinderGeometry(.031, .024, .078, 12), '#c9a27a', .012, -.075, .035, [HALF, 0, 0]), part(new THREE.CylinderGeometry(.027, .027, .004, 12), '#7a4a2c', .012, -.075, .074, [HALF, 0, 0])]],
+  drink: () => [['handR', part(new THREE.CylinderGeometry(.034, .029, .105, 14), '#b4b5b1', .012, -.075, .035, [HALF, 0, 0])]],
+  brush: () => [['handR', part(new THREE.BoxGeometry(.012, .012, .16), '#a4573b', .004, -.08, .07), part(new THREE.BoxGeometry(.012, .018, .03), '#efe6d2', .004, -.066, .14)]],
+  cook: () => [['handR', part(new THREE.CylinderGeometry(.008, .008, .28, 8), '#8a6a4c', 0, -.09, -.1, [HALF, 0, 0]), part(new THREE.BoxGeometry(.05, .008, .07), '#8a6a4c', 0, -.09, -.26)]],
   phone: () => [['handR', part(new THREE.BoxGeometry(.012, .145, .07), '#1f2226', .018, -.07, .01)]],
   read: () => [['handR', part(new THREE.BoxGeometry(.13, .012, .19), '#7d3b34', .1, -.1, .07), part(new THREE.BoxGeometry(.12, .012, .18), '#efe6d2', .1, -.09, .07), part(new THREE.BoxGeometry(.13, .012, .19), '#7d3b34', .235, -.1, .07), part(new THREE.BoxGeometry(.12, .012, .18), '#efe6d2', .235, -.09, .07)]],
   lift: () => ['handR', 'handL'].map(h => [h, part(new THREE.CylinderGeometry(.013, .013, .2, 8), '#8b8f94', 0, -.06, .012, [0, 0, HALF]), ...[-.085, .085].map(x => part(new THREE.CylinderGeometry(.046, .046, .05, 12), '#26282c', x, -.06, .012, [0, 0, HALF]))]),

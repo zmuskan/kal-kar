@@ -92,7 +92,7 @@ export class Kit {
   // A raised floor or a ramp you can stand on: height h0 at the back (-z) to h1 at the front (+z).
   floor(x, z, w, d, h0, h1 = h0) { const a = this.world(x - w / 2, 0, z - d / 2), b = this.world(x + w / 2, 0, z + d / 2), back = this.world(x, 0, z - d / 2), front = this.world(x, 0, z + d / 2); this.floors.push({ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), back, front, h0: h0 + a.y, h1: h1 + a.y }); }
   // Somewhere to sit, looking along +z. `desk` is how far in front a laptop goes.
-  seat(x, z, y = .45, desk = 0) { const p = this.world(x, y, z), f = this.world(x, y, z + 1), d = desk && this.world(x, .745, z + desk); this.seats.push({ x: p.x, z: p.z, y, turn: Math.atan2(f.x - p.x, f.z - p.z), desk: d ? { x: d.x, y: d.y, z: d.z } : null, zone: this.zone }); }
+  seat(x, z, y = .45, desk = 0, more = {}) { const p = this.world(x, y, z), f = this.world(x, y, z + 1), d = desk && this.world(x, .745, z + desk); this.seats.push({ x: p.x, z: p.z, y, turn: Math.atan2(f.x - p.x, f.z - p.z), desk: d ? { x: d.x, y: d.y, z: d.z } : null, zone: this.zone, ...more }); }
   world(x, y, z) { return new THREE.Vector3(x, y, z).applyMatrix4(this.m); }
 
   // light: small parts cast no shadow, for phones. cell: cut the city into squares this wide, so that only what is in view is drawn.
