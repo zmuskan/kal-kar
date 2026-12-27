@@ -49,6 +49,21 @@ function rangoli(k, r = .8) { const C = ['#a3512f', '#d8c090', '#7d8a5c', '#e4dc
 function garland(k, w, y, z) { const n = Math.round(w / .055); for (let i = 0; i <= n; i++) { const u = i / n, s = Math.abs(Math.sin(u * Math.PI * 4)); ball(k, 'cloth', (u - .5) * w, y - s * .1, z, .034, i % 6 === 0 ? '#e4dccd' : i % 2 ? '#c98a3c' : '#b56a34'); } for (const s of [-1, 1]) for (let i = 0; i < 12; i++) ball(k, 'cloth', s * w / 2, y - i * .055, z, .034, i % 2 ? '#c98a3c' : '#b56a34'); }
 function post(k, names) { k.turned('metal', 0, 0, 0, [[.001, 0], [.1, 0], [.09, .08], [.045, .14], [.04, 3.1], [.001, 3.14]], IRON, 10); names.forEach(([n, turn], i) => k.within(0, 2.72 - i * .36, 0, turn, () => { k.box('trim', .72, -.03, 0, 1.3, .34, .05, '#2c3f4c'); for (const s of [1, -1]) k.quad('sign', ...(s > 0 ? [[.1, -.02, .027], [1.34, -.02, .027], [1.34, .3, .027], [.1, .3, .027]] : [[1.34, -.02, -.027], [.1, -.02, -.027], [.1, .3, -.027], [1.34, .3, -.027]]), '#fff', { uv: signUV(n) }); })); k.solid(0, 0, .25, .25, 3); }
 
+// A paper stand, a letterbox and a bird bath: small things to come across, each with something real to go and do.
+function papers(k) {
+  k.box('wood', 0, 0, 0, 1.5, .5, .62, WOOD); const C = ['#d9d2c2', '#c9c0ae', '#b8b0a0', '#a3512f', '#6d7a5a', '#c98a3c'];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) k.box('trim', -.54 + i * .36, .5 + j * .022, .08 + (j % 2) * .012, .3, .02, .4, tint(C[i % 3], .92 + j * .02));
+  for (const s of [-1, 1]) k.box('wood', s * .74, .5, -.24, .04, 1.3, .06, WOOD); for (const y of [.86, 1.2, 1.54]) { k.box('wood', 0, y - .02, -.2, 1.48, .03, .1, '#8a6a4c'); for (let i = 0; i < 6; i++) k.box('trim', -.6 + i * .24, y, -.19, .2, .27, .015, C[(i * 5 + Math.round(y * 10)) % 6]); }
+  k.quad('cloth', [-.86, 1.74, .5], [.86, 1.74, .5], [.86, 1.96, -.34], [-.86, 1.96, -.34], '#5b6a58'); k.solid(0, -.02, 1.55, .7, 1.4);
+}
+function letterbox(k) {
+  k.turned('paintwork', 0, 0, 0, [[.001, 0], [.27, 0], [.27, .1], [.23, .14], [.23, 1.22], [.28, 1.27], [.28, 1.33], [.2, 1.43], [.001, 1.48]], '#93402f', 20); k.box('rubber', 0, 1.06, .222, .24, .035, .03, '#1b1512'); k.box('trim', 0, .66, .222, .2, .22, .02, '#d9cbb0'); k.box('trim', 0, .3, .222, .26, .26, .012, '#7d3527'); k.solid(0, 0, .54, .54, 1.4);
+}
+function birdbath(k) {
+  k.turned('stone', 0, 0, 0, [[.001, 0], [.24, 0], [.22, .08], [.09, .16], [.08, .66], [.2, .74], [.44, .8], [.46, .88], [.41, .88], [.3, .82], [.001, .81]], '#a59a88', 22); k.geo('glass', new THREE.CircleGeometry(.38, 20).rotateX(-Math.PI / 2), '#7d9296', new THREE.Matrix4().makeTranslation(0, .86, 0)); k.solid(0, 0, .8, .8, .95);
+  for (const [a, y, r] of [[.6, .88, .4], [2.4, .88, .41], [4.4, 0, .85]]) k.within(Math.sin(a) * r, y, Math.cos(a) * r, a + 2, () => { sweep(k, 'trim', [[0, .06, -.12, .008, .004], [0, .065, -.06, .026, .022], [0, .075, 0, .042, .042], [0, .1, .05, .032, .034], [0, .125, .07, .024, .024], [0, .125, .092, .006, .006]], '#7d6a55', 8); });
+}
+
 export function dressStreet(k, spots, arms) {
   const PI = Math.PI, at = (zone, x, z, turn, y, fn) => { k.zone = zone; k.at(0, 0, arms[zone] ?? 0); k.m.multiply(new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z)); fn(); };
   at('home', 7.05, 36, -PI / 2, .14, () => chai(k)); at('home', -5.5, 70, PI / 2, .14, () => cart(k, 'TAAZA SABZI')); at('play', -5.6, 41, PI / 2, .14, () => cart(k, 'PANI PURI'));
@@ -57,6 +72,7 @@ export function dressStreet(k, spots, arms) {
   const C = ['#8a5a46', '#4d5a66', '#7a7f72', '#5b5d43', '#a79f92']; [['home', -3.1, 55.5], ['home', -3.1, 57], ['home', 3.1, 67.4], ['work', 3.1, 58], ['work', 3.1, 59.4], ['learn', 3.0, 52], ['learn', 3.0, 53.3]].forEach(([z, x, q], i) => at(z, x, q, (x > 0 ? -1 : 1) * PI / 2 + .12 * (i % 3 - 1), 0, () => scooter(k, C[i % 5])));
   at('home', -6.4, 51, PI / 2, .14, () => rangoli(k)); at('home', -7.86, 51, PI / 2, .14, () => garland(k, 2.3, 2.62, .02)); at('home', 7.88, 47.98, -PI / 2, .14, () => garland(k, 1.3, 2.2, .06)); at('learn', 0, 76.4, 0, .15, () => rangoli(k, 1));
   at('home', -7.95, 95, PI / 2, .14, () => k.quad('sign', [-1.8, .8, .08], [1.8, .8, .08], [1.8, 1.7, .08], [-1.8, 1.7, .08], '#fff', { uv: signUV('POSTER MAT LAGAO') }));
+  for (const [zone, x, z, turn, id, r, label, make] of [['learn', 7.1, 57, -PI / 2, 'papers', 1.3, 'Look at the papers', papers], ['work', 7.2, 40, -PI / 2, 'letterbox', 1.2, 'Post something you owe', letterbox], ['play', -4, 56, PI / 2, 'birds', 1.5, 'Watch the birds', birdbath]]) at(zone, x, z, turn, .14, () => { make(k); const p = k.world(0, 0, 1.1); spots.push({ id, district: zone, x: p.x, z: p.z, r, label, act: true }); });
   // Fingerposts at the four corners of the square
   const S = 16.2; k.zone = 'hub'; for (const [x, z] of [[-6.3, S], [6.3, -S], [-S, -6.3], [S, 6.3]]) { k.at(x, z, 0, .14); const N = { 'NILGIRI LANE': [0, 27], 'STUDIO ROW': [0, -27], 'LIBRARY STREET': [-27, 0], 'NEEM PARK ROAD': [27, 0] }; post(k, Object.entries(N).sort((a, b) => Math.hypot(a[1][0] - x, a[1][1] - z) - Math.hypot(b[1][0] - x, b[1][1] - z)).map(([n, [a, b]]) => [n, Math.atan2(-(b - z), a - x)])); }
   spots.push({ id: 'chai', district: 'home', x: 5.7, z: 36, r: 1.3, label: 'Have a chai', act: true }); const q = new THREE.Vector3(-5.6, 0, 41).applyMatrix4(new THREE.Matrix4().makeRotationY(arms.play)); spots.push({ id: 'puri', district: 'play', x: q.x + .0, z: q.z - 1.5, r: 1.2, label: 'Eat pani puri', act: true });

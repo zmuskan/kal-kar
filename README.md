@@ -171,7 +171,7 @@ Without a key the city, missions, sound and groups all work, and Zoya offers mov
 npm test
 ```
 
-144 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits and groups.
+146 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits and groups.
 
 The whole journey was also run in real Chromium browsers at desktop and phone size, and eight players joined one group from two separate browser programs.
 

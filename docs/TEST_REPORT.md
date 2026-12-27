@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 144 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 146 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -153,3 +153,19 @@ Two people, two devices, about ten minutes. Use the live address.
 8. On the phone, check: is the text readable, do both thumbs work, is there sound after the first tap, does Zoya hear you when you press **Speak**?
 
 Write down the phone and browser, the step, what you expected and what happened.
+
+## City life and friends, 28 December
+
+Run in Chromium against a local server. The two players were two separate browser windows on one computer, not two devices.
+
+| Area | Result |
+| --- | --- |
+| Neighbours sit on benches, visit stalls, meet, talk and get up again | Passed, automated: ten simulated minutes with 12 different starts |
+| Walkers used to freeze at a corner and plan their route again on every frame | Found by the test above and fixed |
+| Start a group, join from an invite link without typing a code | Passed, desktop and phone size |
+| Friend voice, with a made-up microphone signal | Passed: packets arrive and play. Not heard by a person |
+| Friends hear nothing while you talk to Zoya, then hear you again | Passed |
+| Network drops for two seconds: same group, same place, no double, mic and chat back | Passed |
+| Refresh: back in the group with the mic off | Passed |
+| A friend can't read or change another player's missions | Passed, automated |
+| Two real devices on different networks | **Not tested** |
