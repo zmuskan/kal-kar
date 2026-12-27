@@ -116,6 +116,7 @@ flowchart LR
 | Where | What |
 | --- | --- |
 | `game/` | The game: `city.js`, `rooms.js`, `player.js`, `companion.js`, `talk.js`, `daily.js`, `changes.js`, `sound.js`, `friends.js` |
+| `game/hollow/` | The Hollow, an optional horror building. Off for players until `OPEN` in `floors.js` is true; add `?hollow` to the address to preview it |
 | `game/rules.js` | Mission states and unlocks, shared by browser and server |
 | `server.js`, `src/game.js` | The API |
 | `src/guide.js`, `src/sarvam.js` | Zoya's instructions, the Sarvam calls and the spending limit |
