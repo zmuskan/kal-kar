@@ -48,6 +48,8 @@ const BARE = Object.fromEntries([['overwhelm', 'Get my head clear', 'Write down 
 export const nextFor = (goal, done) => { const s = STARTERS.find(x => x.goal === goal), i = s ? s.steps.findIndex(x => !done.includes(x[0])) : -1; return i < 0 ? null : build(s, i); };
 // What each place offers, a few at a time.
 export const OFFERS = {
+  dhaba: { place: 'flat', ask: 'And the real one?', list: [['Eat one meal without a screen', 15], ['Drink a glass of water', 2], ['Cook one simple thing', 25], ['Wash up what is in the sink', 10], ['Write tomorrow\u2019s shopping list', 5]] },
+  chai: { place: 'park', ask: 'A real break, with an end', list: [['Tea without the phone', 10], ['Step outside for five minutes', 5], ['Call someone while the water boils', 10], ['Sit and do nothing', 5]] },
   class: { ask: 'What are we studying?', list: [['Open the assignment', 10], ['Read two pages', 5], ['Three practice questions', 15], ['Rewrite one page of notes', 10], ['Watch ten minutes of a lecture', 10], ['Start the lab report', 15]] },
   books: { ask: 'Pick something to read', place: 'class', list: [['Read two pages', 5], ['Finish one chapter', 25], ['Read one article I saved', 10], ['Write three lines about what I read', 5]] },
   cowork: { ask: 'What are we getting done?', list: [['Reply to one email', 5], ['Open one job listing', 10], ['Fix one line in my resume', 5], ['One slide of the presentation', 10], ['Send one invoice', 10], ['Work on my portfolio', 15]] },

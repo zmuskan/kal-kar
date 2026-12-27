@@ -8,21 +8,22 @@ const GAIT = { // reach of one step on the ground, share of time the foot is dow
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 
 export class Motion {
-  constructor(c) { this.c = c; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.pose = {}; this.sway = [0, 0]; this.look = [0, 0]; this.y0 = c.frame.hip; }
+  constructor(c) { this.c = c; const l = c.look || {}; this.own = [...`${l.hair}${l.top}${l.topColour}${l.skin}`].reduce((n, x) => (n * 31 + x.charCodeAt(0)) % 997, 7); this.idle = 0; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.pose = {}; this.sway = [0, 0]; this.look = [0, 0]; this.y0 = c.frame.hip; }
   // speed in m/s, turning in rad/s. talking: true while speaking. interact: seconds since a hand was reached out, or null.
   update(dt, t, { speed = 0, turning = 0, talking = false, interact = null, lookAt = [0, 0], pose = null, seat = .45 }) {
-    const B = this.c.bones, f = this.c.frame, k = f.hip / .93;
+    const B = this.c.bones, f = this.c.frame, k = f.hip / .93; t += this.own * .37; // nobody breathes in step with anybody else
     this.go = damp(this.go, clamp(speed / 1.2, 0, 1), 11, dt); this.run = damp(this.run, smooth(2.4, 4.2, speed), 8, dt); this.turn = damp(this.turn, clamp(turning, -4, 4), 7, dt); this.talk = damp(this.talk, talking ? 1 : 0, 6, dt);
     const go = this.go, r = this.run, g = Object.fromEntries(Object.keys(GAIT.walk).map(n => [n, lerp(GAIT.walk[n], GAIT.run[n], r)]));
     if (speed > .05) this.p = (this.p + speed * dt / (g.reach * k / g.down)) % 1; // one full cycle covers exactly the ground the feet do
     const p = this.p, still = 1 - go, breath = Math.sin(t * 1.7), shift = Math.sin(t * .55);
     const hipDrop = go * (g.drop + g.bob * Math.cos(p * TAU * 2 + (r > .5 ? 2.2 : .3))) + still * .006 * (1 + breath * .3);
-    B.hips.position.set(go * .018 * Math.sin(p * TAU) * (1 - r * .6) + still * shift * .012, f.hip - hipDrop, 0);
+    const lean1 = smooth(-.35, .35, Math.sin(t * .23)) * 2 - 1; // the weight rests on one leg, then the other
+    B.hips.position.set(still * lean1 * .02 + go * .018 * Math.sin(p * TAU) * (1 - r * .6) + still * shift * .012, f.hip - hipDrop, 0);
     // Poses blend in and out: sit, type, squat, jack, stretch. The hips go first, and the knees follow.
     const P = this.pose, want = pose === 'type' ? ['sit', 'type'] : pose ? [pose] : []; for (const n of ['sit', 'type', 'squat', 'jack', 'stretch', 'cheer']) P[n] = damp(P[n] || 0, want.includes(n) ? 1 : 0, 6, dt);
     const dip = P.squat * (.5 - .5 * Math.cos(t * 2.3)), jack = P.jack * (.5 - .5 * Math.cos(t * 5.2)); B.hips.position.y -= dip * .36 * k; B.hips.position.z = -dip * .16; B.hips.position.y = lerp(B.hips.position.y, seat + .085, P.sit); B.hips.position.y += P.jack * .07 * Math.abs(Math.sin(t * 2.6)) + P.cheer * .035 * Math.abs(Math.sin(t * 4.5));
     const lean = go * g.lean, pelvis = go * g.twist * Math.sin(p * TAU + 1.2);
-    B.hips.rotation.set(lean * .35, pelvis * .8, go * .035 * Math.sin(p * TAU) + still * shift * .018 - this.turn * .012 * go);
+    B.hips.rotation.set(lean * .35, pelvis * .8, go * .035 * Math.sin(p * TAU) + still * (shift * .012 + lean1 * .038) - this.turn * .012 * go);
     B.spine.rotation.set(lean * .4 + still * .01 * breath, -pelvis * .7, -B.hips.rotation.z * .8 - this.turn * .018 * go);
     B.chest.rotation.set(lean * .25 + breath * .012 * (1 + r), -pelvis * 1.1, -this.turn * .02 * go);
     this.#leg('L', p, g, go, k, f); this.#leg('R', (p + .5) % 1, g, go, k, f);
@@ -33,6 +34,11 @@ export class Motion {
       a.rotation.set(go * (g.arm * c + r * .18) + still * (.03 + .015 * breath), 0, d * (lerp(.13, .1, go) + r * .1 + .012 * breath * still));
       e.rotation.set(lerp(-.22, g.elbow + go * .22 * (c - .2) * (1 - r * .3), go), 0, 0); h.rotation.set(-.08, 0, d * -.05);
       if (gest > .01 && still > .4) { const m = gest * still * (s === 'R' ? 1 : .55); a.rotation.x += m * (-.32 - .1 * w); a.rotation.z += m * d * .1; e.rotation.x += m * (-1.1 - .28 * (s === 'R' ? w : w2)); e.rotation.y += m * d * -.35; h.rotation.x += m * .3 * w2; h.rotation.y += m * d * .9; }
+    }
+    // Standing about: a hand on the hip, both hands in the pockets or one of them, for a while at a time. Each person has a favourite.
+    this.idle = damp(this.idle, still > .95 && !talking && !pose && interact === null ? 1 : 0, 2.5, dt); const hold = this.idle * smooth(.15, .4, Math.sin(t * .31 + 1)); if (hold > .01) {
+      const set = (s, d, ax, ay, az, fx, fy, fz) => { const a = B[`arm${s}`].rotation, e = B[`fore${s}`].rotation; a.x = lerp(a.x, ax, hold); a.y = lerp(a.y, d * ay, hold); a.z = lerp(a.z, d * az, hold); e.x = lerp(e.x, fx, hold); e.y = lerp(e.y, d * fy, hold); e.z = lerp(e.z, d * fz, hold); }, side = lean1 > 0 ? ['L', 1] : ['R', -1], habit = this.own % 3;
+      if (habit === 0) set(...side, .28, 0, .62, -1.1, 0, -1.25); else if (habit === 1) { set('L', 1, .2, 0, .24, -.5, 0, -.16); set('R', -1, .2, 0, .24, -.5, 0, -.16); } else set(...side, .2, 0, .24, -.5, 0, -.16);
     }
     if (interact !== null) { const m = smooth(0, .22, interact) * (1 - smooth(.55, .95, interact)); B.armR.rotation.x = lerp(B.armR.rotation.x, -1.25, m); B.armR.rotation.z = lerp(B.armR.rotation.z, -.06, m); B.foreR.rotation.x = lerp(B.foreR.rotation.x, -.42, m); B.handR.rotation.x = lerp(B.handR.rotation.x, -.25, m); B.chest.rotation.y += m * .16; B.spine.rotation.x += m * .07; }
     // The head stays level while the body moves, and turns towards whatever has its attention.

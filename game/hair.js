@@ -20,7 +20,7 @@ export function addHair(b, style, [root, tip], f, side = 1) {
   const outward = (p, o) => o.set(p.x, .02, p.z + .012).normalize();
 
   // The cap: hair lying on the skull, down to the hairline.
-  const line = { crop: [.172, .075], textured: [.176, .062], swept: [.18, .062], ponytail: [.182, .05], bob: [.178, .02], long: [.178, .02] }[style];
+  const line = { crop: [.172, .075], curls: [.176, .055], bun: [.184, .05], textured: [.176, .062], swept: [.18, .062], ponytail: [.182, .05], bob: [.178, .02], long: [.178, .02] }[style];
   const cap = [], rows = 14, seg = 40, idx = [], p = V(), thick = style === 'crop' ? .006 : .011;
   for (let j = 0; j <= rows; j++) for (let i = 0; i < seg; i++) {
     const a = i / seg * Math.PI * 2, front = Math.max(0, Math.sin(a)), ear = Math.max(0, 1 - Math.abs(Math.abs(Math.cos(a)) - 1) * 9) * (front > 0 ? 1 : .4);
@@ -57,12 +57,25 @@ export function addHair(b, style, [root, tip], f, side = 1) {
   if (style === 'textured' || style === 'swept') {
     const sw = style === 'swept';
     around(17, Math.PI * .95, Math.PI * 2.05, (a, t, k) => lock({ a, a2: a + .18, top: .228, leave: .062 + k * .02, width: .036, lift: .02, drop: .012, flare: .012 }));
-    around(13, Math.PI * .97, Math.PI * 2.03, (a, t, k) => lock({ a: a + .2, a2: a - .1, top: .236, leave: .115 + k * .03, width: .036, lift: .03, drop: .012, flare: .016 }));
+    around(13, Math.PI * .97, Math.PI * 2.03, (a, t, k) => lock({ a: a + .2, a2: a - .1, top: .236, leave: .115 + k * .03, width: .036, lift: .021, drop: .012, flare: .012 }));
     for (const s of [-1, 1]) for (let i = 0; i < 2; i++) lock({ a: FRONT + s * (.9 + i * .25), a2: FRONT + s * (1.22 + i * .25), leave: .095 - i * .008, width: .026, lift: .015 });
     around(9, FRONT - .95, FRONT + .95, (a, t, k) => { const off = a - FRONT; lock(sw
       ? { a: FRONT + .75 * side - (off + .95) * .12 * side, a2: a - .3 * side, top: .236, leave: .165 + .02 * Math.sin(t * 3) , width: .04, lift: .036 }
       : { a: FRONT + off * .5, a2: a + .24 * side, top: .24, leave: .13 + k * .034 + Math.abs(off) * .006, width: .032 + k * .01, lift: .024 + k * .01 }); });
-    around(8, 0, Math.PI * 2, (a, t, k) => lock({ a, a2: a + .5, top: .24, leave: .195, width: .036, lift: .032 + k * .006 }));
+    around(8, 0, Math.PI * 2, (a, t, k) => lock({ a, a2: a + .5, top: .24, leave: .185, width: .038, lift: .019 + k * .006 }));
+  }
+  if (style === 'curls') {
+    // Loose curls: short coils standing off the skull, fuller at the crown, softer round the face.
+    const coil = (a, y, size, k) => { const p0 = onHead(a, y, .006, V()).clone(), out = V(p0.x, Math.max(0, y - .12) * .9, p0.z + .012).normalize(), up = V(0, 1, 0), u = V().crossVectors(up, out).normalize(), v = V().crossVectors(out, u).normalize(), pts = []; for (let i = 0; i <= 9; i++) { const t = i / 9, w = t * 7.6 + k * 6, r0 = size * (.34 + .16 * Math.sin(t * Math.PI)); pts.push(p0.clone().addScaledVector(out, size * (.15 + t * .75)).addScaledVector(u, Math.cos(w) * r0).addScaledVector(v, Math.sin(w) * r0 - t * size * .35)); } b.strand(pts, { width: size * .52, depth: size * .4, out: outward, rows: 12, taper: t => .7 + .5 * Math.sin(Math.PI * Math.min(1, t * .9 + .1)) - smooth(.8, 1, t) * .6, color: shade(.05), weights: 'head', matrix: HEAD }); };
+    [[.225, 9, .036], [.2, 15, .037], [.168, 17, .036]].forEach(([y, n, z], j) => around(n, 0, Math.PI * 2, (a, t, k) => coil(a + j * .3, y + k * .01, z, k)));
+    [[.135, 13, .034], [.1, 12, .031], [.068, 10, .027]].forEach(([y, n, z], j) => around(n, Math.PI * .93, Math.PI * 2.07, (a, t, k) => coil(a + j * .1, y + k * .008, z, k)));
+    around(7, FRONT - .95, FRONT + .95, (a, t, k) => coil(a, .172 + k * .012 - Math.abs(a - FRONT) * .012, .031, k));
+  }
+  if (style === 'bun') {
+    around(18, Math.PI * .92, Math.PI * 2.08, a => lock({ a, a2: a + (Math.PI * 1.5 - a) * .42, top: .2, leave: .085, width: .04, lift: .013 }));
+    around(12, FRONT - 1.35, FRONT + 1.35, a => lock({ a: a * .5 + FRONT * .5, a2: a + Math.sign(a - FRONT) * .5, top: .236, leave: .158, width: .036, lift: .014 }));
+    const o = V(0, .232, -.088); for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, u = V(Math.cos(a), Math.sin(a) * .62, Math.sin(a) * -.78).normalize(), w = V(0, .78, -.62), pts = []; for (let q = 0; q <= 7; q++) { const t = q / 7 * Math.PI * .92 + .05; pts.push(o.clone().addScaledVector(w, -Math.cos(t) * .036).addScaledVector(u.clone().applyAxisAngle(w.clone().normalize(), q * .16), Math.sin(t) * .043)); } b.strand(pts, { width: .034, depth: .018, out: (p, n) => n.copy(p).sub(o).normalize(), rows: 14, taper: t => .55 + .5 * Math.sin(Math.PI * t), color: shade(.12), weights: 'head', matrix: HEAD }); }
+    for (const s of [-1, 1]) lock({ a: FRONT + s * .62, a2: FRONT + s * 1.05, leave: .085, drop: .06, width: .014, lift: .016, curl: .006 });
   }
   if (style === 'crop') {
     around(11, FRONT - 1, FRONT + 1, (a, t, k) => lock({ a: FRONT + (a - FRONT) * .8, a2: a + .1, top: .238, leave: .172 + k * .008, width: .028, lift: .02 }));

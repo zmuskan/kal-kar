@@ -1,7 +1,7 @@
 // A person: skeleton, body, clothes, head and hair, all modelled here. Nothing is loaded from a file.
 import * as THREE from 'three';
 import { SkinBuilder, smooth, ringAt } from './skin.js';
-import { SKINS, HAIR_COLOURS, CLOTH, cleanLook } from './looks.js';
+import { SKINS, HAIR_COLOURS, CLOTH, cleanLook, faceOf } from './looks.js';
 import { HEAD, headMesh } from './head.js';
 import { addHair } from './hair.js';
 import { Face, faceUV } from './face.js';
@@ -10,8 +10,8 @@ import { Motion } from './motion.js';
 const FRONT = Math.PI / 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 // Joint positions for the two bodies, standing, in metres. About seven and a half heads tall.
 const FRAME = {
-  a: { hip: .93, hipX: .082, knee: .5, ankle: .088, spine: 1.03, chest: 1.17, shoulder: 1.385, shoulderX: .148, armX: .136, neck: 1.425, head: 1.47, chin: 1.462, arm: .262, fore: .232, sx: 1 },
-  b: { hip: .965, hipX: .086, knee: .52, ankle: .09, spine: 1.07, chest: 1.22, shoulder: 1.455, shoulderX: .18, armX: .17, neck: 1.495, head: 1.538, chin: 1.53, arm: .285, fore: .252, sx: 1.12 },
+  a: { hip: .93, hipX: .082, knee: .5, ankle: .088, spine: 1.03, chest: 1.17, shoulder: 1.385, shoulderX: .143, armX: .131, neck: 1.425, head: 1.47, chin: 1.462, arm: .262, fore: .232, sx: 1 },
+  b: { hip: .965, hipX: .086, knee: .52, ankle: .09, spine: 1.07, chest: 1.22, shoulder: 1.455, shoulderX: .173, armX: .162, neck: 1.495, head: 1.538, chin: 1.53, arm: .285, fore: .252, sx: 1.12 },
 };
 export const ARM_REST = .5; // arms are modelled held away from the body, so sleeves and sides do not merge
 
@@ -42,9 +42,9 @@ function build(look, B, f, detail) {
   // Trunk. Each ring: height, half-width, depth in front, depth behind.
   const H = f.hip, C = f.chest, trunk = (g = 0, low = H - .09) => [
     { y: f.neck + .012, z: -.012, rx: .046 * x + g * .4, rf: .046 + g * .4, rb: .047 + g * .4 }, { y: f.neck - .022, z: -.012, rx: .072 * x + g, rf: .052 + g, rb: .058 + g, n: 2.1 },
-    { y: f.shoulder + .008, z: -.01, rx: f.shoulderX * .86 + g, rf: .066 + g, rb: .074 + g, n: 2.3 }, { y: f.shoulder - .045, z: -.004, rx: f.shoulderX * .99 + g, rf: .088 + g, rb: .088 + g, n: 2.5 },
-    { y: C + (broad ? .13 : .095), z: 0, rx: .136 * x + g, rf: (broad ? .108 : .118) + g, rb: .092 + g, n: 2.5 }, { y: C + .02, z: 0, rx: .124 * x + g, rf: .096 + g, rb: .084 + g, n: 2.4 },
-    { y: f.spine + .03, z: 0, rx: (broad ? .122 : .104) * x + g, rf: .085 + g, rb: .072 + g, n: 2.3 }, { y: H + .035, z: -.002, rx: (broad ? .126 : .128) * x + g, rf: .09 + g, rb: .092 + g, n: 2.35 },
+    { y: f.shoulder + .008, z: -.01, rx: f.shoulderX * .8 + g, rf: .066 + g, rb: .074 + g, n: 2.3 }, { y: f.shoulder - .045, z: -.004, rx: f.shoulderX * .99 + g, rf: .088 + g, rb: .088 + g, n: 2.5 },
+    { y: C + (broad ? .13 : .095), z: 0, rx: (broad ? .131 : .13) * x + g, rf: (broad ? .108 : .118) + g, rb: .092 + g, n: 2.5 }, { y: C + .02, z: 0, rx: .117 * x + g, rf: .096 + g, rb: .084 + g, n: 2.4 },
+    { y: f.spine + .03, z: 0, rx: (broad ? .111 : .097) * x + g, rf: .085 + g, rb: .072 + g, n: 2.3 }, { y: H + .035, z: -.002, rx: (broad ? .119 : .125) * x + g, rf: .09 + g, rb: .092 + g, n: 2.35 },
     { y: low, z: -.004, rx: (broad ? .15 : .158) * x + g, rf: .098 + g, rb: .114 + g, n: 2.5 }];
   // Neck and collarbones
   b.loft([{ y: f.chin + .03, z: .0, rx: broad ? .052 : .043, rf: .045, rb: .05 }, { y: f.neck + .02, z: -.012, rx: broad ? .054 : .044, rf: .045, rb: .048 }, { y: f.neck - .02, z: -.012, rx: .075, rf: .052, rb: .058 }, { y: f.shoulder - .03, z: 0, rx: .11, rf: .076, rb: .07, n: 2.3 }], { seg: 24, color: p => mix(skin, shade, p.y > f.neck + .01 ? .55 : .12), weights: p => { const n = smooth(f.neck - .03, f.neck + .02, p.y), h = smooth(f.neck + .02, f.chin + .03, p.y); return [['chest', 1 - n], ['neck', n * (1 - h)], ['head', n * h]]; } });
@@ -181,7 +181,7 @@ export class Character {
     const keep = this.look?.innerColour, l = this.look = { ...cleanLook(look), innerColour: look.innerColour || keep }, f = this.frame = FRAME[l.body];
     this.#clear();
     const B = this.bones = skeleton(f), bones = Object.values(B), sk = this.skeleton = new THREE.Skeleton(bones), [skin, shade] = SKINS[l.skin], colours = HAIR_COLOURS[l.hairColour], meshes = [];
-    this.face = new Face({ skin, shade, broad: l.body === 'b', browColour: colours[0], ...this.options });
+    this.face = new Face({ skin, shade, broad: l.body === 'b', browColour: colours[0], shape: faceOf({ ...l, face: look.face }), ...this.options });
     const mesh = (g, m, line) => { for (const mat of [m, line]) { if (!mat) continue; const k = new THREE.SkinnedMesh(g, mat); k.bind(sk, new THREE.Matrix4()); k.castShadow = mat === m; k.receiveShadow = mat === m; k.frustumCulled = false; meshes.push(k); this.group.add(k); } };
     this.group.add(B.hips);
     mesh(build(l, B, f, this.detail), toon(), OUT);

@@ -71,3 +71,9 @@ test('Zoya and the neighbours walk on their own, never through a wall, whatever 
 test('traffic stops for you', () => {
   const g = () => ({ position: { set() {} }, rotation: { set() {} } }), t = new Traffic({ add() {} }, [{ group: g(), len: 1.3, wide: .7, fast: 5 }], []), car = t.cars[0]; for (let i = 0; i < 300; i++) t.update(1 / 60, i / 60, [], true); const you = { x: car.x + Math.sin(car.turn) * 7, z: car.z + Math.cos(car.turn) * 7 }; for (let i = 0; i < 600; i++) t.update(1 / 60, i / 60, [you], true); assert.ok(Math.hypot(car.x - you.x, car.z - you.z) > 1.7 && car.v < .1);
 });
+test('every hair style can be built, and a person keeps their face when they change clothes', async () => {
+  const { faceOf } = await import('../game/looks.js'), { addHair } = await import('../game/hair.js'), { SkinBuilder } = await import('../game/skin.js'), THREE = await import('three');
+  for (const s of HAIR) { const names = ['head', 'hair'].map(name => Object.assign(new THREE.Bone(), { name })), b = new SkinBuilder(names, .5); addHair(b, s, ['#222222', '#444444'], { chin: 1.46, neck: 1.42, shoulderX: .14 }); const g = b.merge(); assert.ok(g.attributes.position.count > 500 && [...g.attributes.position.array].every(Number.isFinite), s); }
+  assert.deepEqual(faceOf(cleanLook({ skin: 'wheat', top: 'tee' })), faceOf(cleanLook({ skin: 'wheat', top: 'hoodie', hair: 'bun' }))); assert.notDeepEqual(faceOf(cleanLook({ skin: 'wheat', body: 'a' })), faceOf(cleanLook({ skin: 'wheat', body: 'b' })));
+});
+test('every place offers something that can be done for real', async () => { const { OFFERS } = await import('../game/starters.js'), { MINUTES, PLACE } = await import('../game/rules.js'); for (const [k, o] of Object.entries(OFFERS)) { assert.ok(Object.hasOwn(PLACE, o.place || k), k); for (const [t, m] of o.list) assert.ok(t && MINUTES.includes(m), `${k}: ${t}`); } });

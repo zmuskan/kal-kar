@@ -64,7 +64,7 @@ export class Daily {
   left(m) { return leftOf(m, this.life().at, Date.now()); }
 
   eat() {
-    this.busy(true); choices(this.root, 'What will you have?', 'It\u2019s on the house. Real food still needs a real kitchen.', FOOD.dhaba.map(([name, kind]) => [name, () => { this.busy(false); const s = this.player.seat || this.seatNear('dhaba'); if (!s) return this.tell('Every chair is taken. Try again in a minute.'); this.player.sit(s); if (this.plate) this.scene.remove(this.plate); this.plate = this.kitGroup(k => dish(k, kind)); this.plate.position.set(s.desk.x, s.desk.y + .005, s.desk.z); this.tell(`${name}. Eat slowly, then get back to it.`); }]), () => this.busy(false));
+    this.busy(true); choices(this.root, 'What will you have?', 'It\u2019s on the house. Real food still needs a real kitchen.', [['Something real instead', () => { this.busy(false); this.ask('dhaba'); }], ...FOOD.dhaba.map(([name, kind]) => [name, () => { this.busy(false); const s = this.player.seat || this.seatNear('dhaba'); if (!s) return this.tell('Every chair is taken. Try again in a minute.'); this.player.sit(s); if (this.plate) this.scene.remove(this.plate); this.plate = this.kitGroup(k => dish(k, kind)); this.plate.position.set(s.desk.x, s.desk.y + .005, s.desk.z); this.tell(`${name}. Eat slowly, then get back to it.`); }])], () => this.busy(false));
   }
   // Bed: the two times are yours to set, and getting up is recorded only near the time you chose.
   bed() {
