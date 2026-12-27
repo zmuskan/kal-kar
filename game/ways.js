@@ -27,6 +27,24 @@ export class Ways {
     const out = [raw[0]]; let i = 0; while (i < raw.length - 1) { let k = Math.min(raw.length - 1, i + 40); while (k > i + 1 && !this.clear(raw[i], raw[k])) k--; out.push(raw[k]); i = k; } return out;
   }
 }
+// The same thing for one room, on a finer grid. `avoid` is somebody standing in the way.
+export class Floor {
+  constructor(solids, { x, z = 0, w, d }, size = .2, radius = .23) {
+    Object.assign(this, { x0: x - w / 2, z0: z - d / 2, n: Math.ceil(w / size), m: Math.ceil(d / size), size }); this.shut = new Uint8Array(this.n * this.m); const low = solids.filter(b => b.y0 < 1.5 && b.y1 > .3 && b.x1 > this.x0 - 1 && b.x0 < x + w / 2 + 1);
+    for (let j = 0; j < this.m; j++) for (let i = 0; i < this.n; i++) { const p = this.#at(j * this.n + i); if (low.some(b => Math.hypot(p.x - Math.max(b.x0, Math.min(b.x1, p.x)), p.z - Math.max(b.z0, Math.min(b.z1, p.z))) < radius)) this.shut[j * this.n + i] = 1; }
+  }
+  #at(c) { return { x: this.x0 + (c % this.n + .5) * this.size, z: this.z0 + (Math.floor(c / this.n) + .5) * this.size }; }
+  #cell(p) { return Math.max(0, Math.min(this.m - 1, Math.floor((p.z - this.z0) / this.size))) * this.n + Math.max(0, Math.min(this.n - 1, Math.floor((p.x - this.x0) / this.size))); }
+  open(x, z) { return x > this.x0 && z > this.z0 && x < this.x0 + this.n * this.size && z < this.z0 + this.m * this.size && !this.shut[this.#cell({ x, z })]; }
+  #free(p, bad) { let best = -1, d = 1e9; const c = this.#cell(p); if (!bad(c)) return c; for (let i = 0; i < this.shut.length; i++) if (!bad(i)) { const q = this.#at(i), e = Math.hypot(q.x - p.x, q.z - p.z); if (e < d) { d = e; best = i; } } return best; }
+  find(from, to, avoid = []) {
+    const { n, m } = this, bad = c => this.shut[c] || avoid.some(a => { const p = this.#at(c); return Math.hypot(p.x - a.x, p.z - a.z) < .5; }), s = this.#free(from, bad), g = this.#free(to, bad); if (s < 0 || g < 0) return null; const back = new Int32Array(n * m).fill(-1), cost = new Float32Array(n * m).fill(1e9), ring = [[s]]; cost[s] = 0;
+    // Steps cost 10, or 14 across a corner, so the queue is a list of buckets.
+    for (let r = 0; r < ring.length && back[g] < 0 && s !== g; r++) for (const c of ring[r] || []) { if (cost[c] < r) continue; const x = c % n, y = Math.floor(c / n); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const u = x + i, v = y + j, k = v * n + u; if ((!i && !j) || u < 0 || v < 0 || u >= n || v >= m || bad(k) || (i && j && (bad(y * n + u) || bad(v * n + x)))) continue; const t = r + (i && j ? 14 : 10); if (t < cost[k]) { cost[k] = t; back[k] = c; (ring[t] ||= []).push(k); } } }
+    if (back[g] < 0 && s !== g) return null; const raw = []; for (let c = g; c >= 0; c = back[c]) raw.push(this.#at(c)); raw.reverse(); const out = [{ x: from.x, z: from.z }], clear = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), k = Math.ceil(l / (this.size / 2)); for (let i = 1; i < k; i++) if (bad(this.#cell({ x: a.x + (b.x - a.x) * i / k, z: a.z + (b.z - a.z) * i / k }))) return false; return true; };
+    out.push(raw[0]); let i = 0; while (i < raw.length - 1) { let k = raw.length - 1; while (k > i + 1 && !clear(raw[i], raw[k])) k--; out.push(raw[k]); i = k; } return out;
+  }
+}
 export const long = path => path.reduce((s, p, i) => (i ? s + Math.hypot(p.x - path[i - 1].x, p.z - path[i - 1].z) : 0), 0);
 // Which way is it, from where you are looking?
 export function side(yaw, from, to) { const d = turnTo(yaw, Math.atan2(to.x - from.x, to.z - from.z)), a = Math.abs(d); return a < .45 ? 'Straight ahead' : a > 2.5 ? 'Behind you' : `${a < 1.1 ? 'Bear' : 'Turn'} ${d > 0 ? 'left' : 'right'}`; }
