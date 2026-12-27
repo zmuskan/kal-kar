@@ -5,7 +5,7 @@ import { ticket } from './talk.js';
 import { TIMES, download } from './remind.js';
 const escape = (panel, close) => { const f = e => { if (!panel.isConnected) return removeEventListener('keydown', f); if (e.key === 'Escape') { removeEventListener('keydown', f); close(); } }; addEventListener('keydown', f); };
 
-export function worldPanel(root, world, { act, change, start, take, talk, done }) {
+export function worldPanel(root, world, { act, change, start, take, talk, future, done }) {
   const panel = el('section', { className: 'panel side world', role: 'dialog', 'aria-label': 'Your world' }), problem = el('p', { className: 'problem', role: 'alert' }), rows = el('div', { className: 'rows' }), close = () => { panel.remove(); done(); }, leave = f => () => { panel.remove(); done(); f(); };
   const tryIt = f => async () => { problem.textContent = ''; try { world = await f(); draw(); } catch (x) { problem.textContent = x.message; } };
   const button = (textContent, onclick, className = '') => el('button', { type: 'button', className, textContent, onclick });
@@ -19,7 +19,7 @@ export function worldPanel(root, world, { act, change, start, take, talk, done }
     for (const g of world.goals) { const ms = world.missions.filter(m => m.goal_id === g.id), n = ms.filter(m => m.status === 'completed').length, open = ms.filter(m => m.status !== 'completed'), marks = el('span', { className: 'marks', role: 'img', 'aria-label': `${n} done` }, ...Array.from({ length: Math.min(n, 12) }, () => el('i'))); let sure = false; const drop = button('Remove goal', async () => { if (!sure) { sure = true; drop.textContent = 'Remove it? What you finished stays.'; return; } tryIt(() => act(null, 'drop', { goal: g.id }, true))(); }, 'quiet');
       rows.append(el('section', { className: 'goal' }, el('h3', { textContent: g.title }), marks, ...open.slice(0, 2).map(card), ...(open.length ? [] : [button('What\u2019s next?', leave(() => talk(g)), 'next')]), drop)); }
   };
-  draw(); panel.append(el('h2', { textContent: 'Your world' }), rows, problem, el('div', { className: 'ends' }, el('button', { type: 'button', textContent: 'Something new', onclick: leave(() => talk()) }), el('button', { type: 'button', textContent: 'Close', onclick: close }))); escape(panel, close); root.append(panel); (panel.querySelector('.main') || panel.querySelector('.ends button')).focus({ preventScroll: true });
+  draw(); panel.append(el('h2', { textContent: 'Your world' }), rows, problem, el('div', { className: 'ends' }, el('button', { type: 'button', textContent: 'Something new', onclick: leave(() => talk()) }), el('button', { type: 'button', textContent: 'See it later on', onclick: leave(() => future()) }), el('button', { type: 'button', textContent: 'Close', onclick: close }))); escape(panel, close); root.append(panel); (panel.querySelector('.main') || panel.querySelector('.ends button')).focus({ preventScroll: true });
 }
 
 // Everything that was earned for the flat, to put out or put away.

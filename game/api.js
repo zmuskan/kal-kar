@@ -1,7 +1,7 @@
 // Talks to the server. If the page was opened without one, goals and missions are kept in this browser
 // under the same rules, and Zoya stays quiet: she never says made-up lines in place of the real thing.
 import { UNSURE_SAYS } from './heavy.js';
-import { NEXT, MAX_OPEN, OPEN, PLACE, HOUSE, earned } from './rules.js';
+import { NEXT, MAX_OPEN, OPEN, PLACE, HOUSE, earned, counts } from './rules.js';
 import { firstTwo } from './help.js';
 import { readTask } from '../src/danger.js';
 
@@ -38,13 +38,14 @@ function offline(method, url, body) {
   if (/^\/api\/missions\/[^/]+$/.test(url)) {
     const m = w.missions.find(x => x.id === id), to = body.to, fresh = []; if (!m || !NEXT[m.status].includes(to)) throw new Problem('wrong_state'); if (['accepted', 'active'].includes(to) && !OPEN.includes(m.status) && w.missions.filter(x => OPEN.includes(x.status)).length >= MAX_OPEN) throw new Problem('enough_open'); if (to === 'active' && w.missions.some(x => x.status === 'active')) throw new Problem('one_at_a_time');
     if (to === 'completed' || body.progress) w.last = { title: m.title, goal: w.goals.find(g => g.id === m.goal_id)?.title, finished: to === 'completed', at: Date.now() }; if (m.status === 'active') m.worked += (Date.now() - m.since) / 1000; if (to === 'active') { m.since = Date.now(); if (m.worked >= (m.target || m.minutes * 60)) m.target = m.worked + m.minutes * 60; } m.status = to;
-    if (to === 'completed') { const k = m.place === 'gym' ? 'gym' : m.district; w.progress[k] = (w.progress[k] || 0) + 1; for (const item of earned(w.progress)) if (!w.unlocks.includes(item)) { w.unlocks.push(item); fresh.push(item); } } return { ...out(), fresh };
+    const day = new Date().toDateString(), n = w.day === day ? w.counted || 0 : 0, slow = to === 'completed' && !body.morning && !counts(m.worked, n) ? (m.worked < 60 ? 'quick' : 'enough_today') : undefined;
+    if (to === 'completed' && !slow) { w.day = day; w.counted = n + 1; const k = m.place === 'gym' ? 'gym' : m.district; w.progress[k] = (w.progress[k] || 0) + 1; for (const item of earned(w.progress)) if (!w.unlocks.includes(item)) { w.unlocks.push(item); fresh.push(item); } } return { ...out(), fresh, slow };
   }
   if (url === '/api/world' || url === '/api/quick') {
     if (method === 'PATCH') { for (const k of ['sleep_at', 'wake_at', 'room']) if (body[k]) w[k] = body[k]; return out(); }
     { const s = heavy(body.title); if (s) return s; } const names = { home: 'Home and body', work: 'Work I put off', learn: 'Studies', play: 'Rest and people' }; if (w.missions.filter(x => OPEN.includes(x.status)).length >= MAX_OPEN) throw new Problem('enough_open'); const on = w.missions.find(x => x.status === 'active'); if (on) offline('PATCH', `/api/missions/${on.id}`, { to: 'paused' });
     let g = w.goals.find(x => x.title === names[body.district]); if (!g) w.goals.push(g = { id: crypto.randomUUID(), title: names[body.district], why: '', district: body.district, status: 'active' }); const m = { id: crypto.randomUUID(), goal_id: g.id, title: body.title, first_step: body.first_step || '', done_when: '', type: 'side', minutes: body.minutes, difficulty: 1, place: body.place || HOUSE[body.district], district: body.district, status: 'accepted', worked: 0 }; w.missions.push(m); return offline('PATCH', `/api/missions/${m.id}`, { to: 'active' });
   }
-  if (url === '/api/up') { if (!w.wake_at) throw new Problem('no_time'); const n = new Date(), [h, q] = w.wake_at.split(':').map(Number), late = (n.getHours() * 60 + n.getMinutes() - h * 60 - q + 2160) % 1440 - 720, day = n.toDateString(); if (late < -45) throw new Problem('too_early'); if (late > 60) throw new Problem('too_late'); if (w.up === day) throw new Problem('already_up'); const r = offline('POST', '/api/quick', { title: `Got up at ${w.wake_at}`, minutes: 5, district: 'home' }); w.up = day; return offline('PATCH', `/api/missions/${r.missions.find(x => x.status === 'active').id}`, { to: 'completed' }); }
+  if (url === '/api/up') { if (!w.wake_at) throw new Problem('no_time'); const n = new Date(), [h, q] = w.wake_at.split(':').map(Number), late = (n.getHours() * 60 + n.getMinutes() - h * 60 - q + 2160) % 1440 - 720, day = n.toDateString(); if (late < -45) throw new Problem('too_early'); if (late > 60) throw new Problem('too_late'); if (w.up === day) throw new Problem('already_up'); const r = offline('POST', '/api/quick', { title: `Got up at ${w.wake_at}`, minutes: 5, district: 'home' }); w.up = day; return offline('PATCH', `/api/missions/${r.missions.find(x => x.status === 'active').id}`, { to: 'completed', morning: true }); }
   throw new Problem('offline');
 }

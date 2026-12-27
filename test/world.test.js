@@ -23,7 +23,7 @@ const fake = http.createServer(async (req, res) => {
     : recorded ?? { choices: [{ message: { content: '```json\n' + JSON.stringify(reply) + '\n```' } }] }));
 }).listen(0);
 await once(fake, 'listening');
-Object.assign(process.env, { SARVAM_API_KEY: 'test-key', SARVAM_BASE_URL: `http://localhost:${fake.address().port}`, PORT: '0', DATA_DIR: 'memory://', DAILY_RUPEES: '1000', VISITOR_RUPEES: '500', LEVEL3: 'live', VOICE: 'on', OBSTACLE_GAP_MINUTES: '0' });
+Object.assign(process.env, { SARVAM_API_KEY: 'test-key', SARVAM_BASE_URL: `http://localhost:${fake.address().port}`, PORT: '0', DATA_DIR: 'memory://', DAILY_RUPEES: '1000', VISITOR_RUPEES: '500', LEVEL3: 'live', VOICE: 'on', OBSTACLE_GAP_MINUTES: '0', EARN_SECONDS: '0', EARN_A_DAY: '99' });
 const { server } = await import('../server.js');
 if (!server.listening) await once(server, 'listening');
 const base = `http://localhost:${server.address().port}`;

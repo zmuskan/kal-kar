@@ -104,3 +104,5 @@ fieldset { border: 0; margin: 0 0 .95rem; padding: 0; min-width: 0; } legend { p
 .ends.wrap { flex-wrap: wrap; }
 .focusing .panel { background: #26282b; } #now button { white-space: nowrap; } #now { max-width: 26rem; } .quietly { flex-wrap: wrap; }
 @media (max-width: 700px) { #quick { left: auto; right: calc(max(26px, env(safe-area-inset-right)) + 78px); transform: none; } .talk .acts3 { display: grid; grid-template-columns: 1fr 1fr; } .talk .acts3 button { min-height: 48px; border-top: 1px solid rgba(29, 31, 33, .16); } }
+.later #compass, .later #bubbles { visibility: hidden; } .world .ends { flex-wrap: wrap; } .world .ends button { flex: 1 1 auto; padding: 0 .6rem; }
+@media (min-width: 701px) { .panel.future { left: 24px; right: auto; transform: none; } }

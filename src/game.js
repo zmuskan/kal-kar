@@ -1,7 +1,7 @@
 // The game's facts and rules: goals, missions, what may follow what, and what recorded work changes in the city.
 import { cleanLook } from '../game/looks.js';
 import { MOST } from '../game/focus.js';
-import { NEXT, PLACE, MAX_OPEN, OPEN, earned } from '../game/rules.js';
+import { NEXT, PLACE, MAX_OPEN, OPEN, earned, counts, EARN_SECONDS, EARN_A_DAY } from '../game/rules.js';
 import { Fail, live, voiceOn } from './sarvam.js';
 import { readTask, lafdaOf, allowed } from './safety.js';
 import { BLOCKER_IDS, blockerOf } from '../game/blockers.js';
@@ -39,7 +39,7 @@ export function gameStore(db, store) {
     missions: user => all(`SELECT ${MISSION} FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status <> 'abandoned' AND g.status <> 'dropped' ORDER BY m.created_at, m.id`, user),
     mission: (user, id) => one(`SELECT ${MISSION} FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.id = $2`, user, id),
     unlocks: async user => (await all('SELECT item FROM unlocks WHERE user_id = $1 ORDER BY event_id', user)).map(r => r.item),
-    progress: async user => Object.fromEntries((await all(`SELECT CASE WHEN m.place = 'gym' THEN 'gym' ELSE g.district END AS district, count(*)::int AS n FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status = 'completed' GROUP BY 1`, user)).map(r => [r.district, r.n])),
+    progress: async user => Object.fromEntries((await all(`SELECT CASE WHEN m.place = 'gym' THEN 'gym' ELSE g.district END AS district, count(*)::int AS n FROM missions m JOIN goals g ON g.id = m.goal_id WHERE m.user_id = $1 AND m.status = 'completed' AND m.counts GROUP BY 1`, user)).map(r => [r.district, r.n])),
     async addGoal(user, g) {
       const { id } = await one('INSERT INTO goals (user_id, title, why, district) VALUES ($1, $2, $3, $4) RETURNING id', user, g.title, g.why, g.district);
       await this.addMissions(user, id, g.missions); return id;
@@ -62,12 +62,15 @@ export function gameStore(db, store) {
     // How long this session runs, and time that was not work, taken off the clock. Never more than has passed.
     setTarget: (user, id, seconds) => one(`UPDATE missions SET target_seconds = $3 WHERE user_id = $1 AND id = $2 AND status IN ('accepted', 'active', 'paused') RETURNING id`, user, id, seconds),
     takeOff: (user, id, seconds) => one(`UPDATE missions SET started_at = least(now(), started_at + $3 * interval '1 second') WHERE user_id = $1 AND id = $2 AND status = 'active' RETURNING id`, user, id, seconds),
+    notCounted: (user, id) => all('UPDATE missions SET counts = false WHERE user_id = $1 AND id = $2', user, id),
+    countedOn: async (user, day, but) => (await one(`SELECT count(DISTINCT m.id)::int AS n FROM mission_events e JOIN missions m ON m.id = e.mission_id WHERE e.user_id = $1 AND e.day = $2 AND e.to_state = 'completed' AND m.counts AND m.id <> $3`, user, day, but)).n,
     unlock: (user, item, event) => one('INSERT INTO unlocks (user_id, item, event_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING item', user, item, event),
     // The older half of the app keeps the history of excuses by task, so a mission in work is also a task.
     async task(user, title, day) { await store.rollover(user, day); return (await one(`SELECT id FROM tasks WHERE user_id = $1 AND title = $2 AND status = 'planned' ORDER BY day LIMIT 1`, user, title) || await store.addTask(user, { title }, day)).id; },
   };
 }
 
+const LEAST = Number(process.env.EARN_SECONDS ?? EARN_SECONDS), MOST_A_DAY = Number(process.env.EARN_A_DAY ?? EARN_A_DAY);
 export function gameRoutes(db, store, { voice, care, need, str }) {
   const game = gameStore(db, store), chats = new Map();
   const chat = user => { if (!chats.has(user)) { chats.set(user, []); if (chats.size > 500) chats.delete(chats.keys().next().value); } return chats.get(user); };
@@ -165,14 +168,14 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
         if (b.to === 'active') await store.startChallenge(c.user, task, c.day);
         else { if (reason && seen.mode === 'ok') { const keep = u.memory_on && !lafdaOf(kind).private; await store.addExcuse(c.user, task, { kind: keep ? kind : null, text: keep ? reason : null }, c.day); } await store.finish(c.user, task, b.to === 'completed' ? 'done' : did ? 'started' : seen.mode === 'serious' ? 'rested' : 'postponed', c.day); }
       }
-      const pattern = reason && seen.mode === 'ok' ? await met(c, blockerOf(reason), true) : undefined, fresh = []; if (b.to === 'completed') { for (const item of earned(await game.progress(c.user))) if (await game.unlock(c.user, item, e.id)) fresh.push(item); }
-      return { ...await world(c), fresh, pattern, serious: seen.mode === 'serious' || undefined };
+      const pattern = reason && seen.mode === 'ok' ? await met(c, blockerOf(reason), true) : undefined, fresh = []; let slow; if (b.to === 'completed') { if (!c.morning && !counts(m.seconds, await game.countedOn(c.user, c.day, id), LEAST, MOST_A_DAY)) { await game.notCounted(c.user, id); slow = m.seconds < LEAST ? 'quick' : 'enough_today'; } if (!slow) for (const item of earned(await game.progress(c.user))) if (await game.unlock(c.user, item, e.id)) fresh.push(item); }
+      return { ...await world(c), fresh, slow, pattern, serious: seen.mode === 'serious' || undefined };
     },
     'POST /api/missions/:id/time': async (c, b, id) => { need(Number.isInteger(b.target) && b.target >= 60 && b.target <= MOST, 'bad_time'); need(await game.mission(c.user, id), 'not_found'); if (!await game.setTarget(c.user, id, b.target)) throw new Fail(409, 'wrong_state'); return world(c); },
     // They came back and said that some of the time was not work.
     'POST /api/missions/:id/away': async (c, b, id) => { need(Number.isInteger(b.seconds) && b.seconds > 0 && b.seconds <= 30 * 86400, 'bad_time'); need(await game.mission(c.user, id), 'not_found'); if (!await game.takeOff(c.user, id, b.seconds)) throw new Fail(409, 'wrong_state'); return world(c); },
     // Zoya's word on something that has just happened. The facts come from the database, not from the page.
-    'POST /api/missions/:id/remark': async (c, b, id) => { const m = need(await game.mission(c.user, id), 'not_found'); const reason = m.status === 'postponed' ? str(b.reason, 200) : ''; return speakUp(c, await game.settings(c.user), reason, { just_happened: { mission: m.title, now: m.status, minutes_worked: Math.round(Math.min(m.seconds, m.target) / 60) || undefined, planned_minutes: m.minutes, first_step: m.first_step, new_in_the_city: m.status === 'completed' || undefined } }); },
+    'POST /api/missions/:id/remark': async (c, b, id) => { const m = need(await game.mission(c.user, id), 'not_found'); const reason = m.status === 'postponed' ? str(b.reason, 200) : ''; return speakUp(c, await game.settings(c.user), reason, { just_happened: { mission: m.title, now: m.status, minutes_worked: Math.round(Math.min(m.seconds, m.target) / 60) || undefined, planned_minutes: m.minutes, first_step: m.first_step } }); },
     // Something you sit down and start straight away. It is a mission like any other, under one everyday goal for that part of the city.
     'POST /api/quick': async (c, b) => {
       const title = need(str(b.title, 90), 'no_text'); need(Object.hasOwn(EVERYDAY, b.district), 'bad_goals'); const stop = await heavy(c, title); if (stop) return stop; const [clean] = cleanGoals([{ title: str(b.goal, 80) || EVERYDAY[b.district], why: '', district: b.district, missions: [{ title, first_step: b.first_step, minutes: b.minutes, place: b.place }] }]) || []; need(clean?.missions.length, 'bad_goals');
@@ -184,7 +187,7 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
     'POST /api/up': async c => {
       const { wake_at: at } = await game.settings(c.user); need(at, 'no_time'); const mins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; }, now = mins(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())), late = (now - mins(at) + 2160) % 1440 - 720;
       if (late < -45) throw new Fail(409, 'too_early'); if (late > 60) throw new Fail(409, 'too_late'); if (!await game.upToday(c.user, c.day)) throw new Fail(409, 'already_up');
-      const w = await routes['POST /api/quick'](c, { title: `Got up at ${at}`, minutes: 5, district: 'home' }); return routes['PATCH /api/missions/:id'](c, { to: 'completed' }, w.missions.find(m => m.status === 'active').id);
+      const w = await routes['POST /api/quick'](c, { title: `Got up at ${at}`, minutes: 5, district: 'home' }); return routes['PATCH /api/missions/:id']({ ...c, morning: true }, { to: 'completed' }, w.missions.find(m => m.status === 'active').id);
     },
   };
   return routes;

@@ -172,3 +172,5 @@ CREATE TABLE IF NOT EXISTS pattern_notes (
 );
 -- Focus sessions. The length is in seconds, and empty means the mission's own minutes, so it can be extended without rewriting the mission.
 ALTER TABLE missions ADD COLUMN IF NOT EXISTS target_seconds int;
+-- Whether a finished mission adds to the city. Everything finished before this existed still counts.
+ALTER TABLE missions ADD COLUMN IF NOT EXISTS counts boolean NOT NULL DEFAULT true;
