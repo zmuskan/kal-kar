@@ -1,10 +1,10 @@
 # Test report
 
-Development build, 26 December 2026.
+Development build, 27 December 2026.
 
 ## Automated tests
 
-`npm test` runs 95 tests and all pass. They use a stand-in for Sarvam and cost nothing. The work on the live build started from 90.
+`npm test` runs 124 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -19,7 +19,31 @@ Run in real Chromium, driven by a script, on a computer without a graphics card.
 | Footsteps match movement: 11 steps walking and 16 running in 4 seconds, none standing | Passed |
 | Ambience changes by place, mute is silent, volumes are remembered | Passed |
 
+## Procrastination upgrade, 27 December
+
+Run in Chromium at desktop and phone size unless a row says otherwise. No Sarvam credit was used.
+
+| Area | Result |
+| --- | --- |
+| Stuck scrolling, from the button and from typed words | Passed, without a Sarvam key |
+| Overwhelm and fear of failing get different first steps | Passed, automated and in the browser |
+| Doctor, blood test, bill, weights and newspaper tasks are accepted | Passed, automated |
+| Serious distress gets help and no mission, and an unclear message gets a question | Passed, automated |
+| Begin it with me | Passed with the game's own templates. Sarvam's version only with a stand-in |
+| Focus: start, change length, pause, resume, finish early | Passed |
+| Hidden tab: the title counts down, and a 12-minute absence is asked about and removed | Passed, with the clock moved forward by the test |
+| Bell | Sound measured in the browser's audio output on desktop, page visible. Not heard by a person |
+| Notification | Only the call was checked, with a stand-in. No real notification has been seen |
+| A mission of 62 seconds adds to the city and survives a reload. One of a second is recorded and adds nothing | Passed, long one on phone size, short one on desktop |
+| Light changes from noon to night without moving the player or the mission | Passed, desktop |
+| Changed look survives a reload | Passed, phone size |
+| Two browsers in one group: movement and chat | Passed |
+| Sarvam unreachable, and visitor limit reached | Passed, desktop. The game says which, and offers its own moves |
+
 ## Sarvam, with real requests
+
+These were run before the upgrade of 27 December and not repeated.
+
 
 | Service | Tested | Result |
 | --- | --- | --- |
@@ -64,6 +88,9 @@ These lower the risk for a small test. Nobody outside the project has done a sec
 - Two separate devices in one group
 - A person speaking into a real microphone in the game
 - Safari and Firefox
+- Real notifications, and the bell on a locked phone
+- Real Sarvam replies to the new blocker and first-two-minutes prompts
+- The live site
 - A screen reader
 - Speed on ordinary laptops with a graphics card
 - Many visitors at once
@@ -72,6 +99,7 @@ These lower the risk for a small test. Nobody outside the project has done a sec
 ## Known limitations
 
 - The game cannot check that you did a mission.
+- A phone may stop the page when its screen locks, so the bell can be late or silent. The time is corrected when you return.
 - Your city belongs to one browser. Clearing its data loses it.
 - Groups live in the server's memory. A restart ends them.
 - Voice chat passes through the server at telephone quality.

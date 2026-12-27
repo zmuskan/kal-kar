@@ -36,9 +36,15 @@ These are taken from the running game. Zoya's words in them are real Sarvam repl
 - **A city to walk in:** five districts, a study hall, a co-working space, a gym, a park, a dhaba and your own flat. Keyboard and mouse, or touch.
 - **Zoya:** she has her own routine, notices you, turns to you when you talk and walks with you to a mission. You never control her.
 - **Goals from conversation:** say what you are avoiding, get one small mission, then **Let's go**, **Make it easier** or **Not today**.
+- **I'm stuck scrolling:** a button on the opening screen and in the game. Put the phone down, move, then do one two-minute mission. It works without Sarvam.
+- **What is really in the way:** overwhelm, fear of failing, boredom, confusion, perfectionism, tiredness, the phone, or no clear first step. The first step changes to match.
+- **Begin it with me:** Zoya starts the task with you, with a draft you can copy, three steps, or your own list sorted. The game never sends, submits or pays for anything.
+- **Focus sessions:** 2, 10 or 25 minutes, with pause, extend and finish early. If you were away for five minutes or more, it asks if you were working instead of assuming.
+- **If-then plans:** when the same thing gets in the way again, the game offers a small plan. You can read, correct, switch off or delete what it noticed.
 - **Mission discovery:** a bookshelf, noticeboard, laptop, gym or desk each offers a small mission that belongs there.
 - **Recorded outcomes:** done, did some, or not now. Only a recorded outcome changes the city. It is your word: the game cannot check it.
-- **Progress you can see:** banners, lamps, gardens, new gym equipment, and things for your flat. There are no streaks and nothing is taken away if you stay away.
+- **Your own time of day:** morning, afternoon, evening and night follow your device's clock.
+- **Progress you can see:** banners, lamps, gardens, new gym equipment, and things for your flat. A mission adds to the city after at least a minute on the clock, up to four times a day. **See it later on** shows a street as it will look. There are no streaks and nothing is taken away if you stay away.
 - **Coming back:** Zoya picks up from your last mission, without counting the days.
 - **Sound:** ambience for each place, footsteps that follow your steps and the floor, mission sounds, and a separate volume for each.
 - **Two languages:** everyday English and Hinglish. Your choice is remembered.
@@ -55,7 +61,7 @@ These are taken from the running game. Zoya's words in them are real Sarvam repl
 - Moving your city to another device. Today it belongs to one browser.
 - Permanent database hosting.
 
-There is no music, no payment and no notification.
+There is no music and no payment. A bell at the end of a session is on by default. A notification is optional, asked for only when you press its button, and needs the page to stay open. For a reminder at a set time, the game gives you a calendar file.
 
 ## How Sarvam AI is used
 
@@ -65,7 +71,7 @@ There is no music, no payment and no notification.
 | Saaras | Turns speech into text. You see the text and can correct it before sending | `saaras:v4` |
 | Bulbul | Speaks Zoya's replies in a preset voice. Nobody's voice is cloned | `bulbul:v4-flash` |
 
-All three have been tested with real requests, in both languages. See [the test report](docs/TEST_REPORT.md).
+All three were tested with real requests, in both languages, before 27 December. The newer prompts, for the eight blockers and **Begin it with me**, have only been tested with a stand-in. See [the test report](docs/TEST_REPORT.md).
 
 The path from a sentence to a change in the city:
 
@@ -147,6 +153,9 @@ Without a key the city, missions, sound and groups all work, and Zoya offers mov
 | `DATABASE_URL` | A Postgres address. Empty keeps data in the `.data` folder |
 | `DAILY_RUPEES` | The most the whole site may spend on Sarvam in a day. Default 100 |
 | `VISITOR_RUPEES` | The most one visitor may use in a day. Default 10 |
+| `EARN_SECONDS` | Least time on a mission before it adds to the city. Default 60 |
+| `EARN_A_DAY` | Most missions a day that add to the city. Default 4 |
+| `OBSTACLE_GAP_MINUTES` | Least minutes between two notes of the same obstacle. Default 10 |
 | `VOICE` | `off` gives captions only |
 | `TRUST_PROXY` | `1` when a host such as Render passes on each visitor's address |
 | `PORT` | The port. Default 3000 |
@@ -160,7 +169,7 @@ Without a key the city, missions, sound and groups all work, and Zoya offers mov
 npm test
 ```
 
-95 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits and groups.
+124 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits and groups.
 
 The whole journey was also run in real Chromium browsers at desktop and phone size, and eight players joined one group from two separate browser programs.
 
