@@ -14,7 +14,7 @@ function cut(g, B, cell) {
   return [...by.values()].map(list => { const q = new THREE.BufferGeometry(), box = new THREE.Box3(), v = new THREE.Vector3(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(list); for (const i of list) box.expandByPoint(v.fromArray(B.p, i * 3)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
 }
 export class Kit {
-  constructor() { this.parts = new Map(); this.zone = 'all'; this.m = new THREE.Matrix4(); this.solids = []; this.floors = []; this.signals = []; this.seats = []; }
+  constructor() { this.parts = new Map(); this.zone = 'all'; this.m = new THREE.Matrix4(); this.solids = []; this.floors = []; this.signals = []; this.seats = []; this.shutters = []; }
 
   // Work in a local space at (x, z), turned by `turn`. +z faces the street.
   at(x, z, turn = 0, y = 0) { this.m.makeRotationY(turn).setPosition(x, y, z); return this; }

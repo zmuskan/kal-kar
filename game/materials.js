@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { seeded } from './kit.js';
 
-const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
-const texture = (c, metres, srgb = true) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (metres) t.repeat.set(1 / metres[0], 1 / metres[1]); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+export const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
+export const texture = (c, metres, srgb = true) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (metres) t.repeat.set(1 / metres[0], 1 / metres[1]); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const speckle = (g, w, h, r, n, light, dark, size = 1.6, a = .1) => { for (let i = 0; i < n; i++) { g.fillStyle = r() > .5 ? light : dark; g.globalAlpha = r() * a; const s = r() * size + .4; g.fillRect(r() * w, r() * h, s, s); } g.globalAlpha = 1; };
 const grey = v => `rgb(${v},${v},${v})`;
 
@@ -73,13 +73,15 @@ vec3 o = vec3(0.);
 float sway = smoothstep(1.4, 5., position.y); transformed.x += sin(uT * .9 + o.x + position.y) * .05 * sway + sin(uT * 2.7 + position.x * 3. + o.z) * .016 * sway; transformed.z += cos(uT * .8 + o.z + position.x) * .04 * sway;`);
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
+  // A window's own colour picks how late its people stay up, so the city goes dark one flat at a time.
+  const share = { value: 2 }, lit = new THREE.MeshBasicMaterial({ vertexColors: true, color: '#d9cdc0', map: texture(canvas(1024, 768, rooms)) }); lit.onBeforeCompile = s => { s.uniforms.uShare = share; s.fragmentShader = 'uniform float uShare;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012, .016, .024), smoothstep(uShare - .015, uShare + .015, fract(vColor.r * 91.7)));'); };
   return {
-    time,
+    time, share,
     plaster: weather(std(pair(plaster, [3, 3], .6)), .16, .3), brick: weather(std(pair(brick, [1, 1], 1.6)), .2, .3), stone: weather(std(pair(stone, [1.8, 1.8], 1.2)), .14, .24), trim: std({ roughness: .8 }),
     ground: weather(std({ ...pair(asphalt, [5, 5], 1), roughness: .86 }), .24, 0), paving: weather(std(pair(paving, [2, 2], 1.4)), .18, 0), grass: weather(std(pair(grass, [3, 3], 2)), .3, 0),
     paint: std({ roughness: .8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     wood: std(pair(wood, [.9, .9], .8)), metal: std({ roughness: .42, metalness: .55 }), paintwork: std({ roughness: .26, metalness: .25 }), rubber: std({ roughness: .7 }), cloth: std({ side: THREE.DoubleSide }),
-    glass: std({ roughness: .08, metalness: .75, envMapIntensity: 1.25 }), lit: new THREE.MeshBasicMaterial({ vertexColors: true, color: '#d9cdc0', map: texture(canvas(1024, 768, rooms)) }), glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
+    glass: std({ roughness: .08, metalness: .75, envMapIntensity: 1.25 }), lit, glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
     sign: std({ map: texture(canvas(1024, 2048, signs)), emissiveMap: texture(canvas(1024, 2048, signs)), emissive: '#ffffff', emissiveIntensity: .42, roughness: .6 }),
     far: new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#5f564e', map: texture(canvas(512, 512, tower), [36, 52]) }), leaf, pool: new THREE.MeshBasicMaterial({ vertexColors: true, map: texture(canvas(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.35, '#888'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); })), transparent: true, fog: false, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), bark: std({ roughness: 1 }),
   };
