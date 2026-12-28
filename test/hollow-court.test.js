@@ -9,6 +9,9 @@ import { Assembly, FORMS } from '../game/hollow/court/courtiers.js';
 import { DEFAULTS, recall } from '../game/hollow/settings.js';
 import { slide } from '../game/physics.js';
 import { seeded } from '../game/kit.js';
+import { readFileSync } from 'node:fs';
+import { FLOORS, THRONES } from '../game/hollow/floors.js';
+import { NOTES } from '../game/hollow/stories.js';
 
 const run = (film, dt = .1) => { let n = 0; while (!film.over && n++ < 1e5) film.tick(dt); return n * dt; };
 const court = () => { const s = new Assembly(seeded(5)); s.at.queen = { ...HALL.queen }; const hooded = gather(s, { n: 1, r: seeded(77) }); return { s, hooded, of: k => s.list.filter(m => m.rank === k) }; };
@@ -42,3 +45,8 @@ test('the street lines up along the road and nobody stands in it', () => { const
 
 test('whoever switched off what the Court is made of is offered the way round', () => { assert.deepEqual(clashes(DEFAULTS), []); for (const k of ['giants', 'eyes', 'dolls', 'unknown']) assert.equal(clashes({ ...DEFAULTS, off: [k] }).length, 1, k); assert.equal(clashes({ ...DEFAULTS, creatures: 'none' }).length, 1); assert.equal(clashes({ ...DEFAULTS, guide: 'off' }).length, 1); assert.ok(!MORNING(false).some(s => s.cam === 'boy')); assert.ok(MORNING(true).some(s => s.do === 'jump')); });
 test('having seen the ending is remembered, and can be forgotten', () => { const box = {}, store = { getItem: k => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }; let k = recall(store); assert.equal(k.memory.ending, 0); k.memory.ending = 1; k.save(); k = recall(store); assert.equal(k.memory.ending, 1); k.forget(); assert.equal(recall(store).memory.ending, 0); });
+test('the lift has a button for the King and the Queen from the very first visit', () => {
+  const at = readFileSync(new URL('../game/hollow/ui.js', import.meta.url), 'utf8'), all = readFileSync(new URL('../game/hollow/index.js', import.meta.url), 'utf8'); assert.equal(THRONES.name, 'The King and the Queen'); assert.ok(!FLOORS.some(f => f.id === THRONES.id), 'it is not a ninth floor');
+  const row = at.split('\n').find(l => l.includes("className: 'thrones'")); assert.ok(row && !row.includes('disabled'), 'never shut'); assert.match(all, /n === THRONES\.id\) this\.court\(false, true\)/);
+  assert.match(NOTES.thrones[1], /stopped before anyone is hurt/); assert.match(NOTES.thrones[1], /skip any scene/); assert.match(NOTES.gate, /the lift goes there too/);
+});

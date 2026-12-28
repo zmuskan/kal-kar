@@ -1,6 +1,6 @@
 // The words on top of The Hollow: the advisory, comfort settings, the lift's buttons, notes, captions. Plain and calm, whatever is behind them.
 import { el } from '../panels.js';
-import { FLOORS, openFloors } from './floors.js';
+import { FLOORS, THRONES, openFloors } from './floors.js';
 import { THEMES, clean } from './settings.js';
 import { MEMORIES } from './stories.js';
 
@@ -28,6 +28,7 @@ export class Words {
   note(title, text, done) { const n = el('section', { className: 'hollow-note', role: 'dialog', 'aria-label': title }, el('h2', { textContent: title }), el('p', { textContent: text }), el('div', { className: 'ends' }, el('button', { type: 'button', className: 'main', textContent: 'Close', onclick: () => close() }))), close = this.#dialog(n, done); }
   lift(now, memory, settings, done) {
     const open = openFloors(memory, settings), list = el('ul', { className: 'hollow-lift' }), n = el('section', { className: 'panel hollow-panel', role: 'dialog', 'aria-label': 'Choose a floor' }, el('h2', { textContent: 'Choose a floor' }), el('div', { className: 'rows' }, list), el('div', { className: 'ends' }, ...(memory.ending ? [el('button', { type: 'button', textContent: 'See the ending again', onclick: () => close('ending') })] : []), el('button', { type: 'button', textContent: 'Stay here', onclick: () => close(null) }), el('button', { type: 'button', className: 'main', textContent: 'Leave the building', onclick: () => close('leave') })));
+    list.append(el('li', { className: 'thrones' }, el('button', { type: 'button', onclick: () => close(THRONES.id) }, el('i', { textContent: '\u265B', 'aria-hidden': 'true' }), el('b', { textContent: THRONES.name }), el('span', { textContent: THRONES.hint }))));
     for (const f of FLOORS) { const why = f.n === now ? 'You are here' : !f.built ? 'Not open yet' : settings.skip.includes(f.n) ? 'You chose to skip this one' : open.includes(f.n) ? f.hint : 'Reach it by the stairs first'; list.append(el('li', { className: f.n === now ? 'here' : '' }, el('button', { type: 'button', disabled: f.n === now || !open.includes(f.n), onclick: () => close(f.n) }, el('i', { textContent: f.n || 'G' }), el('b', { textContent: f.name }), el('span', { textContent: why })))); } const close = this.#dialog(n, done);
   }
   // Something you have to say yes to first. Escape and the other button both mean no.

@@ -4,7 +4,7 @@ import { el } from './panels.js';
 import { MAX_OPEN, MINUTES, EARN_A_DAY, EARN_SECONDS, LINES, LINE_SECONDS } from './rules.js';
 import { MODES } from './focus.js';
 import { HOLLOW } from './hollow/gate.js';
-import { FLOORS } from './hollow/floors.js';
+import { FLOORS, THRONES } from './hollow/floors.js';
 import { THEMES } from './hollow/settings.js';
 
 /* A chapter is { id, title, parts }. A part is one of:
@@ -18,17 +18,18 @@ const DO = { delayed: 'Clear the blocked passage, turn off the alarms and reach 
 const hollow = [
   'The Hollow is an optional horror building at the far end of Studio Row. Nothing in it affects your goals, your missions or the city, and you never need to go in.',
   { h: 'Before you go in' },
-  'Walk up to the door and press Use. You can\u2019t go in during a focus session, so finish or pause that first. A warning always comes first, and Not now leaves you on the street.',
+  'Walk up to the door, then press E or tap Enter. You can\u2019t go in during a focus session, so finish or pause that first. A warning always comes first, and Not now leaves you on the street.',
   `It is meant to be disturbing: darkness, distorted figures, mirrors that show you wrongly, tight and flooded rooms, and unsettling sound.${whole ? ' It also has jump scares, some blood, faces full of holes and a ghostly child.' : ''} Its themes are avoidance, self-image, money worries, loneliness, being trapped and being overwhelmed${whole ? ', and also jealousy, grief, shame and dread' : ''}. Nothing inside can hurt you, and creatures never block your way.`,
   { h: 'Making it easier' },
   'Set these before you go in, or at any time from Comfort at the top of the screen.',
   { list: ['How frightening: Gentle, Unsettling or Full. It starts at Unsettling.', `Creatures: All, Fewer or None.${whole ? ' The Little Guide: Often, Now and then or Never.' : ''}`, `Themes you can switch off: ${Object.values(THEMES).map(lower).join('; ')}.`, 'Flickering lights, captions for sounds, quieter overall, and separate volumes.', 'Floors to skip: any of them.'] },
   { h: 'Leaving' },
-  `Press X or Leave now and you are back on the street at once.${whole ? ' During the ending, Skip jumps past a scene.' : ''} Movement, camera and Use work as they do in the city.`,
+  `Press X, or the Leave now button at the top, and you are back on the street at once.${whole ? ' During the ending, Skip jumps past a scene.' : ''} Movement, the camera, E and the action button work as they do in the city.`,
   { h: 'The floors' },
   'The elevator lists every floor. You can choose one once you have been on it, or once every floor below it is reached or skipped. Stairs join neighbouring floors, and you don\u2019t have to finish anything to go on.',
+  ...(whole ? [`To go straight to the ending, use the elevator and choose ${THRONES.name}. It is open from your first visit, says what is coming and asks before it takes you there. Then walk forward.`] : []),
   { list: built.map(f => `Floor ${f.n}, ${f.name}. ${DO[f.id] || f.hint}.`) },
-  ...(whole ? [{ h: 'Who you may meet' }, 'The Little Guide is a small Victorian boy who turns up a little way ahead and behaves differently on each floor. He never touches you, never stands in your way, and is never the only way on.', 'The Corridor of Doors, off Floor 7, holds the phobia rooms. Every door says what is behind it and asks first. A theme you switched off has no door.', { hidden: 'How it ends (spoiler)', parts: ['When all eight feelings on Floor 7 are let go, its knot opens and there is a key. Behind the great door on Floor 8 is the Imperial Court, with its King and Queen. A ritual there is stopped before anyone is hurt. Afterwards you wake up in bed at home, with everything as it was.'] }] : [{ soft: 'Floors 7 and 8 are not open yet.' }]),
+  ...(whole ? [{ h: 'Who you may meet' }, 'The Little Guide is a small Victorian boy who turns up a little way ahead and behaves differently on each floor. He never touches you, never stands in your way, and is never the only way on.', 'The Corridor of Doors, off Floor 7, holds the phobia rooms. Every door says what is behind it and asks first. A theme you switched off has no door.', { hidden: 'How it ends (spoiler)', parts: ['When all eight feelings on Floor 7 are let go, its knot opens and there is a key. Behind the great door on Floor 8 is the Imperial Court, with its King and Queen, which the elevator also goes to. A ritual there is stopped before anyone is hurt. Afterwards you wake up in bed at home, with everything as it was.'] }] : [{ soft: 'Floors 7 and 8 are not open yet.' }]),
   { h: 'What it remembers' },
   'The floors you reached, what you found and your comfort settings are kept in this browser only. Forget everything I did here, inside the building, clears them.',
   { soft: 'It is in English only, has no spoken voices, and has not been tried on a real phone.' },
@@ -51,10 +52,10 @@ export const CHAPTERS = [
     { keys: [[['V'], 'In a group: microphone on or off'], [['Enter'], 'In a group: write a message']] },
     'The same walking keys are drawn on the screen for a mouse. Hold one to move. Run stays on until you press it again.',
     { h: 'Touch' },
-    { keys: [['Left circle', 'Slide your thumb to walk'], ['Drag the city', 'Look around'], ['Two fingers', 'Pinch to move the camera closer or further away'], ['Run', 'Tap to switch running on or off'], ['Use', 'Use, talk, sit, get up, or go through a door']] },
-    'You can walk with one thumb and press Run or Use with the other.',
+    { keys: [['Left circle', 'Slide your thumb to walk'], ['Drag the city', 'Look around'], ['Two fingers', 'Pinch to move the camera closer or further away'], ['Run', 'The round button at the bottom right. Tap to switch running on or off'], ['Action button', 'The large orange button just above Run. It appears when something is in reach, and says what it does: Enter shop, Talk, Sit, Stand up, Use elevator']] },
+    'One tap is enough, and it works while your other thumb is walking. Under the action is the name of the door, person or thing. When you walk on to something else the words change, and when nothing is in reach the button goes away. It fades for a second after each use.',
     { h: 'Doors, seats and things' },
-    'Walk up to something you can use and a line appears saying what it does. Press E or Use to do it. Buildings you can enter say Go in, and the way out is the same door from inside.',
+    'Walk up to something you can use. On a computer a line appears saying what it does, and E does it. On a touch screen the action button appears with the same thing on it. The way out of a building is the door you came in by.',
     'Near a free chair, bench, sofa or bed, choose Sit down. While you sit, the same button offers things to do there, such as reading, or getting up. Walking away also gets you up.',
     { soft: 'A gamepad also works in Chrome and Edge: left stick to walk, right stick to look, A to use, right trigger to run. It has not been tested with every model.' },
   ] },
@@ -86,13 +87,13 @@ export const CHAPTERS = [
     'If you tell her you are in distress, she stops joking and offers no mission. You are shown people to talk to: Tele-MANAS on 14416, free in India at any hour, and 112 in an emergency.',
   ] },
   { id: 'life', title: 'Home and daily life', parts: [
-    'Your flat is in Nilgiri Residency on Nilgiri Lane. Go in from the street with Use.',
+    'Your flat is in Nilgiri Residency on Nilgiri Lane. Walk up to its door and go in.',
     { h: 'At home' },
     { list: ['Kitchen: cook, drink water, make chai, wash the dishes. What you cook can be eaten at the table or on the sofa.', 'Bathroom: use the toilet, wash your hands and face, brush your teeth, shower, start the washing. The door closes and the picture fades for anything private.', 'Wardrobe: change your body, skin, hair, clothes and accessories. Your look is saved.', 'Desk: start a mission or use the laptop. Bed: lie down. Sofa: read, rest or watch television.', 'Things you earn for the flat can be put out or put away.'] },
     { h: 'Food, water and rest' },
     'You get a little hungry, thirsty or tired as you play. This only changes what is suggested first. It never stops you or costs you anything. It drifts down while you are away too, but only so far.',
     { h: 'Shops, food and chai' },
-    'Go in when a shop is open, walk to the counter and press Use. There is no money in the game, so nothing has a price. Groceries can be cooked at home, and coffee can be carried to a table or a bench. Outside its hours the shutter is down, and the door tells you when it opens.',
+    'Go in when a shop is open, walk to the counter and press E or tap the action button. There is no money in the game, so nothing has a price. Groceries can be cooked at home, and coffee can be carried to a table or a bench. Outside its hours the shutter is down, and the door tells you when it opens.',
     'If the person who runs a stall or counter has gone out or gone home, you are told so.',
     { h: 'Neighbours' },
     'The neighbours have homes, work and routines of their own. Say hello, and stay close to talk a little longer. They remember that you have met. On long trips some of them take an auto, and in the rain most of them put up an umbrella or hurry home. If you stand near two people who are talking, you can read what they say. Sometimes somebody you know comes to your door, and you can let them in or not. Their lines are written in advance, not made by AI.',
@@ -104,7 +105,7 @@ export const CHAPTERS = [
     'You see each other walk and sit in the same city. Go to takes you to a friend. You can write messages, and Talk with voice turns on your microphone. You can mute anyone for yourself.',
     { h: 'What friends can see' },
     'They see your name, your look, where you are and that you are working. They never see your goals, your talks with Zoya or what she remembers. The name of your mission is shown only if you switch that on. While you talk to Zoya, your friends can\u2019t hear you.',
-    { soft: 'Voice chat goes directly between devices, so some office and college networks block it. Messages still work.' },
+    { soft: 'Voice chat passes through the game\u2019s server at telephone quality.' },
   ] },
   { id: 'hollow', title: 'The Hollow', parts: hollow, live: HOLLOW },
   { id: 'settings', title: 'Settings and comfort', parts: [
@@ -119,7 +120,7 @@ export const CHAPTERS = [
   ] },
   { id: 'missing', title: 'Not available yet', parts: [
     'So that you don\u2019t look for things that aren\u2019t there:',
-    { list: ['Moving your game to another device, or signing in.', 'Going into the smaller shops that have a sign but no Go in line, or into other people\u2019s homes.', 'Driving. An auto stand opens the map, and Go now takes you there. You don\u2019t ride along, though the neighbours do.', 'Music.', 'Money, jobs in the game, and phone calls.', 'Notifications while the page is closed. Use Remind me for a reminder in your own calendar.'] },
+    { list: ['Moving your game to another device, or signing in.', 'Going into the smaller shops that have a sign but offer no way in, or into other people\u2019s homes.', 'Driving. An auto stand opens the map, and Go now takes you there. You don\u2019t ride along, though the neighbours do.', 'Music.', 'Money, jobs in the game, and phone calls.', 'Notifications while the page is closed. Use Remind me for a reminder in your own calendar.'] },
     { soft: 'The game is in early access. It has been tested in Chromium at computer and phone sizes, and not yet on every phone or in Safari and Firefox.' },
   ] },
 ];

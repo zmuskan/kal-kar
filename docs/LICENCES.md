@@ -7,10 +7,24 @@
 | Buildings, streets, props, trees, vehicles, animals | `game/` | Drawn by code |
 | Characters, faces, hair, clothes and movement | `game/` | Drawn and animated by code |
 | Surface patterns, signs and posters | `game/materials.js`, `game/desi.js` | Drawn by code when the game loads |
-| Every sound except voices | `game/sound.js` | Made in the browser from noise and simple waves |
+| Every sound except voices and the recording below | `game/sound.js` | Made in the browser from noise and simple waves |
 | Icon | `public/game/icon.svg` | Drawn for this project |
 
-There are no recorded sound effects and there is no music. Nothing was taken from another game, a film or a sample library, so no sound file can fail to load and none needs a licence.
+There is no music.
+
+## Recordings
+
+| File | Recording | By | Licence |
+| --- | --- | --- | --- |
+| `public/game/sounds/cutlery.mp3` | [Cutlery on table](https://commons.wikimedia.org/wiki/File:Cutlery_on_table.ogg), PDSounds number 377 | thore | Released into the public domain by its author |
+
+The changes made to it are listed in [CREDITS.md](../public/game/sounds/CREDITS.md).
+
+## Pictures
+
+| File | Used for | Origin |
+| --- | --- | --- |
+| `public/game/hollow-faces.webp` | Creature and guide faces in The Hollow | Adapted by code from reference images that muskan made by prompting AI image tools, including GPT |
 
 The first prototype at `/aunty/` uses pictures made with AI image tools and edited by hand. The game does not use them.
 

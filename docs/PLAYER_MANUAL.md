@@ -74,14 +74,14 @@ The same walking keys are drawn on the screen for a mouse. Hold one to move. Run
 | Left circle | Slide your thumb to walk |
 | Drag the city | Look around |
 | Two fingers | Pinch to move the camera closer or further away |
-| Run | Tap to switch running on or off |
-| Use | Use, talk, sit, get up, or go through a door |
+| Run | The round button at the bottom right. Tap to switch running on or off |
+| Action button | The large orange button just above Run. It appears when something is in reach, and says what it does: Enter shop, Talk, Sit, Stand up, Use elevator |
 
-You can walk with one thumb and press Run or Use with the other.
+One tap is enough, and it works while your other thumb is walking. Under the action is the name of the door, person or thing. When you walk on to something else the words change, and when nothing is in reach the button goes away. It fades for a second after each use.
 
 ### Doors, seats and things
 
-Walk up to something you can use and a line appears saying what it does. Press E or Use to do it. Buildings you can enter say Go in, and the way out is the same door from inside.
+Walk up to something you can use. On a computer a line appears saying what it does, and E does it. On a touch screen the action button appears with the same thing on it. The way out of a building is the door you came in by.
 
 Near a free chair, bench, sofa or bed, choose Sit down. While you sit, the same button offers things to do there, such as reading, or getting up. Walking away also gets you up.
 
@@ -146,7 +146,7 @@ If you tell her you are in distress, she stops joking and offers no mission. You
 
 ## Home and daily life
 
-Your flat is in Nilgiri Residency on Nilgiri Lane. Go in from the street with Use.
+Your flat is in Nilgiri Residency on Nilgiri Lane. Walk up to its door and go in.
 
 ### At home
 
@@ -162,7 +162,7 @@ You get a little hungry, thirsty or tired as you play. This only changes what is
 
 ### Shops, food and chai
 
-Go in when a shop is open, walk to the counter and press Use. There is no money in the game, so nothing has a price. Groceries can be cooked at home, and coffee can be carried to a table or a bench. Outside its hours the shutter is down, and the door tells you when it opens.
+Go in when a shop is open, walk to the counter and press E or tap the action button. There is no money in the game, so nothing has a price. Groceries can be cooked at home, and coffee can be carried to a table or a bench. Outside its hours the shutter is down, and the door tells you when it opens.
 
 If the person who runs a stall or counter has gone out or gone home, you are told so.
 
@@ -186,7 +186,7 @@ You see each other walk and sit in the same city. Go to takes you to a friend. Y
 
 They see your name, your look, where you are and that you are working. They never see your goals, your talks with Zoya or what she remembers. The name of your mission is shown only if you switch that on. While you talk to Zoya, your friends can’t hear you.
 
-> Voice chat goes directly between devices, so some office and college networks block it. Messages still work.
+> Voice chat passes through the game’s server at telephone quality.
 
 ## The Hollow
 
@@ -196,7 +196,7 @@ The Hollow is an optional horror building at the far end of Studio Row. Nothing 
 
 ### Before you go in
 
-Walk up to the door and press Use. You can’t go in during a focus session, so finish or pause that first. A warning always comes first, and Not now leaves you on the street.
+Walk up to the door, then press E or tap Enter. You can’t go in during a focus session, so finish or pause that first. A warning always comes first, and Not now leaves you on the street.
 
 It is meant to be disturbing: darkness, distorted figures, mirrors that show you wrongly, tight and flooded rooms, and unsettling sound. It also has jump scares, some blood, faces full of holes and a ghostly child. Its themes are avoidance, self-image, money worries, loneliness, being trapped and being overwhelmed, and also jealousy, grief, shame and dread. Nothing inside can hurt you, and creatures never block your way.
 
@@ -212,11 +212,13 @@ Set these before you go in, or at any time from Comfort at the top of the screen
 
 ### Leaving
 
-Press X or Leave now and you are back on the street at once. During the ending, Skip jumps past a scene. Movement, camera and Use work as they do in the city.
+Press X, or the Leave now button at the top, and you are back on the street at once. During the ending, Skip jumps past a scene. Movement, the camera, E and the action button work as they do in the city.
 
 ### The floors
 
 The elevator lists every floor. You can choose one once you have been on it, or once every floor below it is reached or skipped. Stairs join neighbouring floors, and you don’t have to finish anything to go on.
+
+To go straight to the ending, use the elevator and choose The King and the Queen. It is open from your first visit, says what is coming and asks before it takes you there. Then walk forward.
 
 - Floor 1, The Floor of Delayed Things. Clear the blocked passage, turn off the alarms and reach the great clock.
 - Floor 2, The Mirror Floor. Find the mirror you aren’t in, and go through it.
@@ -236,7 +238,7 @@ The Corridor of Doors, off Floor 7, holds the phobia rooms. Every door says what
 <details>
 <summary>How it ends (spoiler)</summary>
 
-When all eight feelings on Floor 7 are let go, its knot opens and there is a key. Behind the great door on Floor 8 is the Imperial Court, with its King and Queen. A ritual there is stopped before anyone is hurt. Afterwards you wake up in bed at home, with everything as it was.
+When all eight feelings on Floor 7 are let go, its knot opens and there is a key. Behind the great door on Floor 8 is the Imperial Court, with its King and Queen, which the elevator also goes to. A ritual there is stopped before anyone is hurt. Afterwards you wake up in bed at home, with everything as it was.
 
 </details>
 
@@ -275,7 +277,7 @@ If your device is set to reduce motion, the game shortens fades and holds the ca
 So that you don’t look for things that aren’t there:
 
 - Moving your game to another device, or signing in.
-- Going into the smaller shops that have a sign but no Go in line, or into other people’s homes.
+- Going into the smaller shops that have a sign but offer no way in, or into other people’s homes.
 - Driving. An auto stand opens the map, and Go now takes you there. You don’t ride along, though the neighbours do.
 - Music.
 - Money, jobs in the game, and phone calls.

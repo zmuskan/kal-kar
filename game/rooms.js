@@ -18,6 +18,8 @@ export const ROOMS = {
 };
 export const roomAt = (x, z) => x < 300 ? null : inHome(x, z) ? 'flat' : Object.keys(ROOMS).find(id => Math.abs(x - ROOMS[id].x) < 12) || null;
 export const enter = id => { const r = ROOMS[id]; return { x: r.x + r.w / 2 - 1.5, z: r.d / 2 - 1.3, turn: Math.PI }; };
+// Where you stand when you have come in: past the door, with room behind you for the camera.
+export const inside = id => { const at = enter(id); return { ...at, x: at.x - (id === 'cloth' ? 1 : 0), z: at.z - 1.3 }; }; // a rack stands in front of the door in the clothes shop
 
 export function shell(k, city, id, { floor, floorColour, wall, low, lamps }) {
   const { x: X, w: W, d: D, h: H } = ROOMS[id]; k.zone = `room-${id}`; k.at(X, 0, 0);

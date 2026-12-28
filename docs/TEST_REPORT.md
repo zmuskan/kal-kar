@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 260 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 271 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -240,3 +240,31 @@ The city, challenge, directory, manual and all eight floors of The Hollow togeth
 | A player of the previous version comes back: missions, goals, city growth, challenge and position | Passed, with local files. Not repeated with a copy of the live database |
 
 **Not tested:** real phones, Safari, Firefox, a graphics card, and how anything sounds.
+
+## Playing by touch, 28 December
+
+A player on a real phone reported that Use often did nothing, that going in to a building sometimes ended back on the street, and that the camera jumped into the player's head. All three were repeated in Chromium on the released version, then fixed.
+
+| Cause found | Now |
+| --- | --- |
+| A thumb that rolled 20 pixels on Use lost the tap, the words on screen could not be pressed, and a press just after another was dropped in silence | One button that names the action and answers when the thumb lands |
+| You arrived within reach of the way out, so a second tap about a second later took you back outside, in all nine buildings | A door is one locked step, you arrive clear of the way out, and it is not offered until you have moved |
+| You arrived 1.3 m from the wall behind you, so the camera was 0.8 to 1.0 m from your head. In 7 to 20% of all positions indoors you were not drawn at all | On a touch screen the camera goes up or round instead. Never under 1.2 m in 9,312 positions, and you are always drawn |
+| Buttons at the top, such as Map and Skip, ignored a slow or rolled press | They answer when the finger lifts |
+
+`scripts/check-touch.js` plays with fingers only, in Chromium imitating a phone, without a graphics card. It places the player near each thing, and the last steps are walked with the on-screen stick.
+
+| Area | Result |
+| --- | --- |
+| Playthrough at 390 × 844, 430 × 932, 844 × 390 and 932 × 430 | 89 of 89 at each |
+| All nine buildings: in with one thumb walking and the other tapping, ten seconds inside, walking about, using something, out by the door | Passed. Right room, inside its walls, camera never under 1.2 m, always in sight, no unexpected exit |
+| Two taps 40, 250, 700 and 1300 ms apart at every door | Passed, one entry each time |
+| Turning the phone inside the kirana and walking on | Passed |
+| Zoya, a neighbour, bench, cooking, sinks, shower, toilet, water, bed, map, directory, directions, manual | Passed |
+| The Hollow: warning, elevator to all eight floors, Floor 7's eight optional doors, Floor 8's seven things and the great door | Passed |
+| The Imperial Court on foot, to the end and waking up at home, and straight from the elevator | Passed. The film scenes were skipped with their Skip button |
+| The button: quick, rolled, held, interrupted, and pressed by a screen reader's click | One action each time |
+| `npm test` | 271 of 271 |
+| `scripts/check-browser.js`, desktop and phone size | 22 of 22 at each |
+
+**Not tested:** the fixed version on a real phone, iPhone Safari, and Firefox.

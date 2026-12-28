@@ -7,7 +7,7 @@ import { HOURS } from './hours.js';
 const PI = Math.PI, OAK = '#8a6a4c', DARK = '#5a4334', IRON = '#2d2f32', STEEL = '#9a9b99', EARTH = ['#a4562f', '#c79a4a', '#6f7a42', '#d8c9a4', '#5f7a70', '#8d4a38', '#c9b48c', '#4d5a66'];
 export const SHOPS = Object.keys(ROOMS).filter(id => ROOMS[id].sign);
 // The doors on the street, a step in front of the glass.
-export const shopDoors = districtAt => SHOPS.map(id => { const { out: o, name } = ROOMS[id], x = o.x - Math.sin(o.turn) * 1.1, z = o.z - Math.cos(o.turn) * 1.1; return { id: `${id}-door`, district: districtAt(x, z), x, z, r: 1.15, label: `Go in to ${name}`, act: true }; });
+export const shopDoors = districtAt => SHOPS.map(id => { const { out: o, name } = ROOMS[id], x = o.x - Math.sin(o.turn) * 1.1, z = o.z - Math.cos(o.turn) * 1.1; return { id: `${id}-door`, district: districtAt(x, z), x, z, r: 1.6, label: `Go in to ${name}`, do: id === 'cafe' ? 'Enter caf\u00e9' : 'Enter shop', of: name, act: true }; });
 const clock = h => { const n = Math.floor(h), m = Math.round((h - n) * 60); return `${n % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${n < 12 ? 'in the morning' : n < 17 ? 'in the afternoon' : 'in the evening'}`; };
 export const opens = id => clock(HOURS[ROOMS[id].sign][0]);
 

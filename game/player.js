@@ -10,7 +10,7 @@ export class Player {
   // Sitting and lying are walked into: to the seat, round, and down. Changing what you do on the same seat does not start it again.
   sit(seat, pose = 'sit') { if (seat && ['sit', 'type', 'lie', 'use'].includes(pose)) { if (this.perch?.a !== seat || this.rising) this.perch = new Perch(seat, { x: this.p.x, z: this.p.z, turn: this.turn }); } else this.perch = null; this.rising = false; this.seat = seat; this.pose = pose; this.face = undefined; }
   // Straight to a place, on your feet, whatever you were doing.
-  place(x, z, turn) { this.perch = this.seat = this.pose = null; this.rising = this.held = false; this.p.set(x, this.map.ground(x, z), z); this.turn = turn; this.speed = 0; this.face = undefined; }
+  place(x, z, turn) { this.perch = this.seat = this.pose = null; this.rising = this.held = false; this.p.set(x, this.map.ground(x, z), z); this.turn = turn; this.speed = this.moved = this.interact = 0; this.face = undefined; }
   exit(s) { for (const q of exitsOf(s)) { const p = slide({ ...q }, 0, 0, RADIUS, this.map.solids, this.p.y); if (Math.hypot(p.x - q.x, p.z - q.z) < .12) return p; } return { x: s.x, z: s.z }; }
   // `now` skips the movement, for when the screen is dark or someone needs you on your feet at once.
   stand(now) {

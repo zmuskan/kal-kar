@@ -1,170 +1,391 @@
+<div align="center">
+
 # KAL KAR
 
-**Stop postponing. Start progressing.**
+**A small Indian city that grows when you do the thing you were putting off.**
 
-KAL KAR is an AI-powered life-progression game where your real-world goals become missions, your AI companion helps you take action, and your virtual world evolves as you make progress.
+[Play](https://kal-kar.onrender.com) · [Player Manual](docs/PLAYER_MANUAL.md) · [City Directory](docs/CITY_DIRECTORY.md) · [Test report](docs/TEST_REPORT.md)
 
-You walk around a small Indian city. Zoya, your companion, asks what you are avoiding. You tell her in your own words, typed or spoken, and she offers one small mission you can start now. You do it in real life, record how it went, and the city changes a little.
+<img src="docs/screenshots/opening-screen.jpg" width="860" alt="The opening screen: the name KAL KAR and the line Stop postponing, start progressing, over an evening street">
 
-> **Early access.** This is a development build made for the Sarvam AI Year-End Hackathon. It works, and it is not finished. [What is missing](#under-development) is listed below.
+</div>
 
-- **Play it:** the link will be added here once the live site has been checked.
-- **Demo video:** the link will be added here once it is uploaded.
-- **Code:** [github.com/zmuskan/kal-kar](https://github.com/zmuskan/kal-kar)
+*Kal* is Hindi for both tomorrow and yesterday, and *kar* means do. KAL KAR is a 3D browser game about the gap between the two. You walk around a city, tell a companion named Zoya what you are avoiding, and she offers one small mission. You do it in real life, come back and say how it went, and the city changes a little.
 
-## Screenshots
+**The problem.** People who procrastinate rarely lack a list. They lack a first step that feels small enough to take now. Most productivity tools ask for planning first, then punish the days you miss.
 
-These are taken from the running game. Zoya's words in them are real Sarvam replies.
+**How this differs**
+
+| A task tracker | A chatbot | KAL KAR |
+| --- | --- | --- |
+| You write and sort the tasks | You get advice, and the conversation ends | You say what is stuck, and get one mission of 2 to 45 minutes |
+| A missed day breaks a streak | Nothing remembers what you did | No streaks. Nothing is taken away if you stay away |
+| Progress is a number | Progress is not shown | Progress is lamps, gardens and furniture in a place you walk through |
+
+> **Status: early access.** Built for the Sarvam AI Year-End Hackathon. It is playable from start to finish in Chromium. It has not been tested on a real phone. See [Known limitations](#known-limitations-and-roadmap).
+
+## Contents
+
+- [Screenshots and demo](#screenshots-and-demo)
+- [Features](#features)
+- [How to play](#how-to-play)
+- [Architecture](#architecture)
+- [Technology](#technology)
+- [Repository structure](#repository-structure)
+- [Local development](#local-development)
+- [Configuration](#configuration)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Documentation](#documentation)
+- [Accessibility, safety and privacy](#accessibility-safety-and-privacy)
+- [Known limitations and roadmap](#known-limitations-and-roadmap)
+- [Credits and licences](#credits-and-licences)
+
+## Screenshots and demo
+
+Every picture is taken from the running game. Zoya's words in the conversation pictures are real Sarvam replies. The pictures of conversations, friends and the changed street are from 26 December 2026, so a few buttons there have moved since.
+
+### The city
 
 | | |
 | --- | --- |
-| ![Opening screen with the name, one sentence and an Enter button over the city](docs/screenshots/01-opening-screen.jpg) **Opening screen.** No account needed. | ![A round square with benches, trees and lamps, seen from above](docs/screenshots/02-city-overview.jpg) **The square,** where every street starts. |
-| ![The player walking along a pavement, seen from behind](docs/screenshots/03-exploring.jpg) **Exploring** on foot, in third person. | ![The player and Zoya facing each other on the street](docs/screenshots/04-meeting-zoya.jpg) **Meeting Zoya.** She walks around by herself. |
-| ![A small dialogue box where the player has typed what they are avoiding](docs/screenshots/05-telling-zoya.jpg) **Saying what you are avoiding,** instead of filling in a form. | ![A ticket with one small mission and three buttons](docs/screenshots/06-mission-ticket.jpg) **One small mission.** Take it, shrink it or leave it. |
-| ![A room of desks and shelves](docs/screenshots/07-study-hall.jpg) **The study hall.** | ![A street of studios and offices](docs/screenshots/08-career-district.jpg) **Studio Row,** where career missions happen. |
-| ![The gym](docs/screenshots/09-gym.jpg) **The gym.** | ![The player with both arms up in the co-working space](docs/screenshots/10-mission-done.jpg) **A finished mission.** |
-| ![Banners on the lamp posts of a street](docs/screenshots/11-city-changed.jpg) **The city after it.** The first career mission puts up the banners. | ![Three players walking together with their names above them](docs/screenshots/12-friends.jpg) **Friends** in the same city. |
+| ![The player on the pavement of a lane with shops, a parked car and a cow](docs/screenshots/nilgiri-lane.jpg)<br>**Nilgiri Lane**, where you live | ![The player on a zebra crossing at a square with street signs and trees](docs/screenshots/square.jpg)<br>**The Square**, where every street starts |
+| ![The player beside a chai stall, with an auto parked in the lane](docs/screenshots/chai-stall.jpg)<br>**Raju's chai stall**, with an auto waiting beside it | ![A living room opening onto a kitchen](docs/screenshots/home.jpg)<br>**Your flat**, with a kitchen, bathroom and desk |
+| ![A grocery shop with full shelves behind the counter](docs/screenshots/daily-kirana.jpg)<br>**Daily Kirana**, one of four shops you can enter | ![Rows of desks, bookshelves and a board](docs/screenshots/study-hall.jpg)<br>**The study hall** |
 
-<img src="docs/screenshots/13-phone.jpg" width="260" alt="The game on a phone-sized screen, with touch controls">
+### Zoya, missions and friends
 
-**On a phone-sized screen.** This is a desktop browser imitating a phone. See [Testing](#testing).
+| | |
+| --- | --- |
+| ![The player typing what they are avoiding while Zoya listens](docs/screenshots/telling-zoya.jpg)<br>**Say what you are avoiding** | ![A ticket with a five-minute mission and three buttons](docs/screenshots/mission-ticket.jpg)<br>**One small mission.** Take it, shrink it or leave it |
+| ![A dim screen with one task and a countdown](docs/screenshots/focus-session.jpg)<br>**Focus**, with the city dimmed | ![New banners on the lamp posts of a street](docs/screenshots/city-changed.jpg)<br>**The city afterwards.** The first career mission puts up banners |
+| ![Three players walking together on a pavement](docs/screenshots/friends.jpg)<br>**Friends** in the same city | ![The directory with a map, opening hours and a Show me the way button](docs/screenshots/city-directory.jpg)<br>**The City Directory** |
+
+![The Player Manual open at its controls chapter](docs/screenshots/player-manual.jpg)
+
+**The Player Manual**, inside the game.
+
+### Phone-sized screen
+
+These come from Chromium imitating a phone.
+
+<p>
+<img src="docs/screenshots/phone-mission.jpg" width="240" alt="A mission from Zoya on a phone-sized screen">
+<img src="docs/screenshots/phone-directory.jpg" width="240" alt="The City Directory on a phone-sized screen">
+<img src="docs/screenshots/phone-action.jpg" width="240" alt="The player outside a kirana, with an orange Enter shop button above Run">
+</p>
+
+<p>
+<img src="docs/screenshots/phone-sideways.jpg" width="600" alt="Inside the kirana with the phone held sideways">
+</p>
+
+### Video
+
+[City walkthrough](docs/media/city-walkthrough.mp4) (43 seconds, no sound): walking, a mission from Zoya, a focus session and the lane lighting up. It was recorded from the live site on 27 December 2026, before the shops, directory and manual were added.
+
+### The Hollow
+
+The Hollow is an optional horror building, hidden from ordinary players. These two pictures are its quieter side.
+
+| | |
+| --- | --- |
+| ![A dark shuttered building at night with the player at its door](docs/screenshots/hollow-entrance.jpg)<br>**The door** on Studio Row | ![A vast candlelit hall with a chandelier and dark drapes](docs/screenshots/hollow-court.jpg)<br>**The Imperial Court** |
+
+<details>
+<summary><b>Horror preview. Content warning:</b> jump scares, distorted faces, clustered holes, blood, a ghostly child</summary>
+
+<br>
+
+[The Hollow preview](docs/media/hollow-preview.mp4) (70 seconds, no sound).
+
+![The advisory shown before entering, with comfort settings](docs/screenshots/hollow-advisory.jpg)
+
+This advisory always comes before the door opens.
+
+</details>
 
 ## Features
 
-### Working now
-
-- **A city to walk in:** five districts, a study hall, a co-working space, a gym, a park, a dhaba and your own flat. Keyboard and mouse, or touch.
-- **Meeting Zoya:** a first-time player is asked for a name, which is optional, and is told in two short screens how it works. The controls lesson is optional, and Settings can bring it all back.
-- **Zoya:** she has her own routine, notices you, turns to you when you talk and walks with you to a mission. You never control her.
-- **Goals from conversation:** say what you are avoiding, get one small mission, then **Let's go**, **Make it easier** or **Not today**.
-- **I'm stuck scrolling:** a button on the opening screen and in the game. Put the phone down, move, then do one two-minute mission. It works without Sarvam.
-- **What is really in the way:** overwhelm, fear of failing, boredom, confusion, perfectionism, tiredness, the phone, or no clear first step. The first step changes to match.
-- **Begin it with me:** Zoya starts the task with you, with a draft you can copy, three steps, or your own list sorted. The game never sends, submits or pays for anything.
-- **Focus sessions:** 2, 10 or 25 minutes, with pause, extend and finish early. If you were away for five minutes or more, it asks if you were working instead of assuming.
-- **If-then plans:** when the same thing gets in the way again, the game offers a small plan. You can read, correct, switch off or delete what it noticed.
-- **Mission discovery:** a bookshelf, noticeboard, laptop, gym or desk each offers a small mission that belongs there.
-- **Recorded outcomes:** done, did some, or not now. Only a recorded outcome changes the city. It is your word: the game cannot check it.
-- **Your own time of day:** morning, afternoon, evening and night follow your device's clock.
-- **Progress you can see:** banners, lamps, gardens, new gym equipment, and things for your flat. A mission adds to the city after at least a minute on the clock, up to four times a day. **See it later on** shows a street as it will look. There are no streaks and nothing is taken away if you stay away.
-- **Coming back:** Zoya picks up from your last mission, without counting the days.
-- **Sound:** each place has its own, made in the browser, with real recordings laid on top where there are any (so far the steel plates, credited in Settings and `public/game/sounds/CREDITS.md`). Streets have traffic, horns and birds by day and crickets by night. Rooms have typing, pages, steel plates or a treadmill, and the street stays outside. You hear other people walk past, from the side they are on. Everything, surroundings, effects and voice have their own volume, mute is remembered, and the city goes quieter during a focus session.
-- **Two languages:** everyday English and Hinglish. Your choice is remembered.
-- **Talk out loud:** press **Speak**, then **Stop**. What Zoya heard appears in the box for you to change, and only **Say** sends it. She can answer aloud in one of four preset voices, with Pause, Stop and Hear it again. Her voice is off until you switch it on.
-- **Friends:** private groups of up to eight with a code or a link, text chat and voice chat.
-
-### Under development
-
-- Tuning on real phones, and testing in Safari and Firefox.
-- More for Zoya to do by herself.
-- More changes in the city for goals that take months.
-
-### Planned
-
-- Moving your city to another device. Today it belongs to one browser.
-- Permanent database hosting.
-
-There is no music and no payment. A bell at the end of a session is on by default. A notification is optional, asked for only when you press its button, and needs the page to stay open. For a reminder at a set time, the game gives you a calendar file.
-
-## How Sarvam AI is used
-
-| Product | Role in the game | Model |
+| Area | What works | Availability |
 | --- | --- | --- |
-| Sarvam 105B | Understands what you are avoiding, proposes the goal and the mission, makes it smaller, answers you, and reacts to outcomes | `sarvam-105b` |
-| Saaras | Turns speech into text. You see the text and can correct it before sending | `saaras:v4` |
-| Bulbul | Speaks Zoya's replies, a sentence at a time, in one of four preset voices. Hinglish is spoken from Devanagari and checked against the words on screen. Nobody's voice is cloned | `bulbul:v4-flash` |
+| **Living city** | Five districts, day and night from your device's clock, weather, shops with opening hours, animals | Always |
+| **People and traffic** | 29 neighbours with homes, routines, friendships and written conversations. Vehicles choose destinations, obey signals, park and carry passengers | Always |
+| **Movement** | Third-person walking and running, a mouse or touch camera, and one action for doors, seats, people and objects | Always |
+| **Zoya** | Walks the city by herself, notices you, and turns what you say into one mission. English and Hinglish | Live replies need a Sarvam key. Otherwise a fixed list of first steps |
+| **Missions and focus** | Start, pause, shrink, postpone and record. Focus for 2, 10 or 25 minutes | Always |
+| **I'm stuck scrolling** | Asks you to put the phone down and move, then offers a two-minute mission | Always |
+| **Home and daily life** | Cook, wash, sit, sleep, change clothes, shop, drink chai. Needs only change what is suggested | Always |
+| **City Directory** | 26 active places, with addresses, hours, search, map markers and directions | Always |
+| **Player Manual** | Controls and every system explained, in the game and [as a document](docs/PLAYER_MANUAL.md) | Always |
+| **Friends** | Groups of up to eight by link or code, with text and voice chat | Always |
+| **Spoken Zoya** | Preset Sarvam voices with captions | Off on the live site. See [Voice](#voice) |
+| **Challenge mode** | A power cut darkens the city. Five lines each return after ten recorded minutes of real work | **Optional**, off until switched on in Settings |
+| **The Hollow** | Eight floors, phobia rooms, the Little Guide, the Imperial Court and an ending | **Optional and hidden.** See [The Hollow](#entering-the-hollow) |
 
-All three were tested with real requests, in both languages, before 27 December. The newer prompts, for the eight blockers and **Begin it with me**, have only been tested with a stand-in. See [the test report](docs/TEST_REPORT.md).
+When the same obstacle keeps coming back, the game can offer a small if-then plan. You can read, correct, switch off or delete anything it noticed.
 
-The path from a sentence to a change in the city:
+## How to play
 
-1. You say something. A word list looks for signs of distress first, before any AI call.
-2. The server collects only your own goals, recent outcomes and where you are standing.
-3. Sarvam 105B answers with structured data: what to say, a mood and perhaps one mission.
-4. The server checks every field. The model never writes to the database.
-5. Nothing is saved until you accept.
-6. You do the thing and record the outcome. Fixed rules, not the AI, decide what changes in the city.
+1. Open the game and press **Enter the city**. There is no account.
+2. Tell Zoya one thing you keep postponing, in your own words.
+3. Press **Let's go** on the mission she offers, then **Start now**.
+4. Do it for real. Come back and press **Done**, **Did some** or **Not now**.
 
-If Sarvam is slow, unavailable or over the budget, the game says so and offers moves from a fixed list.
+### Controls
+
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Walk | `W` `A` `S` `D` or arrow keys | Left thumb circle |
+| Look | Drag, or `Q` and `R` | Drag the city |
+| Run | Hold `Shift` | **Run** button |
+| Use, talk, sit, enter, leave | `E` | The action button, which names what it will do |
+| Zoom | Scroll | Pinch |
+| Map, Zoya, Your world, Friends | `M` `T` `J` `F` | Buttons at the top |
+| Manual, sound, settings | `H` `N` `?` | **?** and the speaker button |
+| Close a panel | `Esc` | **Close** |
+
+A gamepad works in Chrome and Edge, though not every model has been tried.
+
+### How a mission moves
+
+```mermaid
+stateDiagram-v2
+  [*] --> proposed: Zoya offers it
+  proposed --> accepted: Let's go
+  accepted --> active: Start now
+  active --> paused
+  paused --> active
+  active --> completed: Done
+  paused --> completed: Done
+  accepted --> postponed: Later
+  active --> postponed: Did some, or Not now
+  paused --> postponed
+  postponed --> accepted
+  postponed --> active
+  completed --> [*]
+```
+
+Any mission can also be dropped until it is completed. You can have three open at once. A finished mission changes the city after at least one minute on the clock, up to four times a day. It is your word: the game cannot check it.
+
+### Finding places
+
+Open **Map**, then **All places and addresses**. Search or filter, choose a place, and press **Show me the way** for marks on the ground or **Go now** to arrive at once.
+
+### Entering The Hollow
+
+The Hollow is not part of the ordinary game. Its door exists only when the address ends in `/game/?hollow`.
+
+1. Walk to the shuttered building at the far end of Studio Row and use the door.
+2. Read the advisory. Choose **Gentle**, **Unsettling** or **Full**, and switch off any theme you don't want.
+3. Take the stairs, or the elevator for any floor you have reached.
+4. For the King and the Queen, choose **The King and the Queen** at the top of the elevator's list. It is open from the first visit. The longer way is through Floor 8.
+
+**Leave now** puts you back on the street at once. Nothing inside affects your goals, missions or city.
+
+The [Player Manual](docs/PLAYER_MANUAL.md) covers everything else.
 
 ## Architecture
 
+One Node.js process serves the page, the JSON API and the group connections. The 3D game runs entirely in the browser. The rules for missions live in one file that both sides import, so they cannot disagree.
+
 ```mermaid
 flowchart LR
-  subgraph Browser
-    G[Three.js city] --- P[Player controller]
-    G --- Z[Zoya]
-    G --- S[Sound, made in the browser]
-    M[Mission screens]
+  subgraph Browser["Browser (game/)"]
+    Loop["main.js: game loop"]
+    World["City, rooms, traffic, neighbours"]
+    Zoya["Zoya: companion.js, talk.js"]
+    Screens["Missions, focus, map, manual"]
+    Hollow["hollow/: loaded on demand"]
+    Loop --- World
+    Loop --- Zoya
+    Loop --- Screens
+    Loop -.-> Hollow
   end
-  subgraph Server[One Node.js process]
-    A[HTTP API] --> F[Distress check]
-    F --> C[Zoya's prompt and reply checks]
-    A --> E[Mission engine: states and unlocks]
-    A --> B[Rupee limits]
-    W[WebSocket groups, in memory]
+  subgraph Server["Node.js (server.js, src/)"]
+    API["HTTP API: game.js"]
+    Safety["Distress check: safety.js"]
+    Guide["Prompt and reply checks: guide.js"]
+    Limits["Sarvam calls and rupee limits: sarvam.js"]
+    Groups["Groups in memory: friends.js"]
+    API --> Safety --> Guide --> Limits
   end
-  P --> M
-  Z --> M
-  M -->|JSON| A
-  G <-->|positions, chat, voice| W
-  E --> D[(Postgres)]
-  B --> D
-  C --> X[Sarvam 105B]
-  A --> Y[Saaras and Bulbul]
+  Rules["game/rules.js: shared mission rules"]
+  Screens -->|JSON| API
+  Zoya -->|JSON| API
+  Loop <-->|WebSocket| Groups
+  Screens -.- Rules
+  API -.- Rules
+  API --> DB[("Postgres or PGlite")]
+  Limits --> DB
+  Limits --> Sarvam["Sarvam AI"]
 ```
 
-| Where | What |
+### From a sentence to a change in the city
+
+1. A word list on the server looks for signs of distress before any AI call.
+2. The server gathers only that player's goals, recent outcomes and location.
+3. Sarvam 105B returns structured data: what to say, a mood and perhaps one mission.
+4. The server checks every field. The model never writes to the database.
+5. Nothing is saved until the player accepts.
+6. When the player records an outcome, fixed rules decide what changes. The AI does not.
+
+If Sarvam is slow, unavailable or over budget, the game says so and offers first steps from its own list.
+
+### Design decisions
+
+| Decision | Reason |
 | --- | --- |
-| `game/` | The game: `city.js`, `rooms.js`, `player.js`, `companion.js`, `talk.js`, `daily.js`, `changes.js`, `sound.js`, `friends.js` |
-| `game/hollow/` | The Hollow, an optional horror building. Off for players until `OPEN` in `floors.js` is true; add `?hollow` to the address to preview it |
-| `game/rules.js` | Mission states and unlocks, shared by browser and server |
-| `server.js`, `src/game.js` | The API |
-| `src/guide.js`, `src/sarvam.js` | Zoya's instructions, the Sarvam calls and the spending limit |
-| `src/safety.js` | The word list, and checks on what Zoya may say |
-| `src/friends.js` | Groups |
-| `src/schema.sql` | The database |
-| `docs/first-prototype/` | The earlier version of this project, still playable at `/aunty/` |
+| Neighbours use written lines and simulation, not AI | Ambient life costs nothing and does not depend on Sarvam |
+| Every seat and fixture is a data point with a position and direction | New furniture needs one line and no new animation |
+| The Hollow, the flat and other heavy parts load when needed | The first visit downloads less |
+| The database schema only adds tables and columns | Older saves keep working after an update |
+| Groups live in server memory | Chat and voice are never stored. The cost is that a restart ends a group |
+
+[docs/SIMULATION.md](docs/SIMULATION.md) describes traffic, routines, seating and needs in detail.
 
 ## Technology
 
-- [Node.js](https://nodejs.org) 22, with no web framework
-- [Three.js](https://threejs.org) for 3D, bundled by [esbuild](https://esbuild.github.io)
-- [Postgres](https://www.postgresql.org) through `pg`, or [PGlite](https://pglite.dev) on your own computer
-- [`ws`](https://github.com/websockets/ws) for groups
-- Web Audio for sound
-- Plain JavaScript, HTML and CSS. No login service, analytics or trackers
+| Layer | Used |
+| --- | --- |
+| Game | [Three.js](https://threejs.org) 0.188, Web Audio, plain JavaScript modules, HTML and CSS |
+| Server | [Node.js](https://nodejs.org) 22.9 or newer, with no web framework |
+| Live groups | [`ws`](https://github.com/websockets/ws) |
+| Database | [Postgres](https://www.postgresql.org) through `pg`, or [PGlite](https://pglite.dev) on your own computer |
+| AI | [Sarvam AI](https://www.sarvam.ai): `sarvam-105b`, `saaras:v4`, `bulbul:v4-flash` |
+| Build and tests | [esbuild](https://esbuild.github.io), Node's own test runner, Playwright for the optional browser check |
+| Hosting | [Render](https://render.com) |
 
-## Run it on your computer
+## Repository structure
 
-You need Node.js 22.9 or newer.
+```text
+kal-kar/
+├── server.js             HTTP server, health check, speech routes, first prototype's API
+├── src/
+│   ├── game.js           The game's API: world, talk, missions, goals, memory
+│   ├── guide.js          Zoya's instructions and the checks on her replies
+│   ├── safety.js         Distress word list and rules for what may be said
+│   ├── sarvam.js         Sarvam requests, retries and spending limits
+│   ├── friends.js        Groups over WebSocket
+│   ├── store.js          Database access
+│   └── schema.sql        Tables, applied at each start
+├── game/                 Browser source
+│   ├── main.js           Starts everything and runs the loop
+│   ├── rules.js          Mission states and rewards, shared with the server
+│   ├── city.js, rooms.js, shops.js, home.js        Places
+│   ├── crowd.js, lives.js, dialogue.js             Neighbours
+│   ├── traffic.js, roads.js, fares.js              Vehicles
+│   ├── companion.js, talk.js, voice.js             Zoya
+│   ├── input.js, action.js, player.js, camera.js   Controls, the action button and movement
+│   ├── passage.js                                  Going through a door, as one step
+│   ├── directory.js, manual.js                     Directory data and manual text
+│   ├── powercut.js                                 Challenge mode
+│   └── hollow/           The Hollow: floors, creatures, settings and court/
+├── public/
+│   ├── game/             The page, styles, recordings and built files
+│   └── aunty/            The first prototype, still playable at /aunty/
+├── test/                 Automated tests
+├── scripts/              Document writer, browser check and paid Sarvam checks
+├── docs/                 Manuals, reports, licences and pictures
+├── prototype/companion/  Early character study
+└── render.yaml           Hosting description
+```
+
+## Local development
+
+### Requirements
+
+- Node.js 22.9 or newer, with npm
+- Git
+- A browser with WebGL
+
+Postgres and a Sarvam key are both optional.
+
+### Install and run
 
 ```bash
 git clone https://github.com/zmuskan/kal-kar.git
 cd kal-kar
-npm install
-cp .env.example .env    # then put your Sarvam key in .env
-npm start               # http://localhost:3000
+npm ci
+cp .env.example .env
+npm start
 ```
 
-Without a key the city, missions, sound and groups all work, and Zoya offers moves from a fixed list.
+Open <http://localhost:3000>. `npm start` builds the game first, then starts the server.
 
-## Environment variables
+Without a Sarvam key, the city, missions, focus, sound and groups all work, and Zoya offers first steps from a fixed list.
 
-| Name | Purpose |
+### Database
+
+With `DATABASE_URL` empty, data is kept by PGlite in the `.data` folder. To use Postgres, put its address in `.env`. There is no separate migration command: `src/schema.sql` runs at each start and only adds what is missing.
+
+### Commands
+
+| Command | What it does |
 | --- | --- |
-| `SARVAM_API_KEY` | Your Sarvam key. Only the server reads it |
-| `DATABASE_URL` | A Postgres address. Empty keeps data in the `.data` folder |
-| `DAILY_RUPEES` | The most the whole site may spend on Sarvam in a day. Default 100 |
-| `VISITOR_RUPEES` | The most one visitor may use in a day. Default 10 |
-| `EARN_SECONDS` | Least time on a mission before it adds to the city. Default 60 |
-| `EARN_A_DAY` | Most missions a day that add to the city. Default 4 |
-| `OBSTACLE_GAP_MINUTES` | Least minutes between two notes of the same obstacle. Default 10 |
-| `VOICE` | `off` gives captions only |
-| `TRUST_PROXY` | `1` when a host such as Render passes on each visitor's address |
-| `PORT` | The port. Default 3000 |
-| `LEVEL3` | First prototype only. Keep it `off` online |
+| `npm start` | Builds, then starts the server |
+| `npm run build` | Bundles `game/` into `public/game/` |
+| `npm test` | Runs every automated test, at no cost |
+| `npm run docs` | Rewrites the Player Manual and City Directory from the game's data |
 
-`.env` is ignored by git.
+There is no watch mode. After changing a file in `game/`, run `npm run build` and reload the page. After changing the server, restart it.
+
+### Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `node: bad option: --env-file-if-exists` | Node is older than 22.9. Update it |
+| `EADDRINUSE` | Port 3000 is taken. Set `PORT=3001` in `.env` |
+| The page loads but the city does not | Run `npm run build` and check that the browser has WebGL switched on |
+| Zoya only offers the same first steps | `SARVAM_API_KEY` is empty, or a daily limit was reached |
+| A test says the documents differ from the game | Run `npm run docs` |
+| You want an empty local database | Stop the server and delete `.data`. This erases your local saves |
+
+## Configuration
+
+All settings are environment variables. Locally they are read from `.env`, which git ignores. **None is required to run the game on your own computer.**
+
+| Name | Default | Local | Online | Purpose |
+| --- | --- | --- | --- | --- |
+| `SARVAM_API_KEY` | empty | Optional | For live replies | Read only by the server. Never put it in the code |
+| `DATABASE_URL` | empty | Optional | **Required** | Postgres address. Empty uses local files, which a host may erase |
+| `TRUST_PROXY` | empty | Leave empty | `1` on Render | Reads each visitor's address from the host's proxy |
+| `VOICE` | off | Optional | `off` today | `on` lets Zoya speak, if a key is set. `.env.example` turns it on |
+| `DAILY_RUPEES` | `100` | Optional | Recommended | Most the whole site may spend on Sarvam in a day |
+| `VISITOR_RUPEES` | `10` | Optional | Recommended | Most one visitor may use in a day |
+| `PORT` | `3000` | Optional | Set by the host | Port to listen on |
+
+<details>
+<summary>Tuning and debugging settings</summary>
+
+| Name | Default | Purpose |
+| --- | --- | --- |
+| `DATA_DIR` | `.data` | Where PGlite keeps data. `memory://` keeps nothing |
+| `EARN_SECONDS` | `60` | Least time on a mission before it changes the city |
+| `EARN_A_DAY` | `4` | Most missions a day that change the city |
+| `LINE_SECONDS` | `600` | Recorded time that repairs one line in challenge mode |
+| `OBSTACLE_GAP_MINUTES` | `10` | Least time between two notes of the same obstacle |
+| `GROUP_WAIT_MS` | `120000` | How long an empty group waits for someone to come back |
+| `CHAT_MODEL`, `STT_MODEL`, `TTS_MODEL` | see [Technology](#technology) | Other Sarvam models |
+| `TTS_SPEAKER`, `TTS_SPEAKER_WIDE` | set in `src/sarvam.js` | Other preset voices |
+| `SARVAM_BASE_URL` | `https://api.sarvam.ai` | Points at a stand-in for tests |
+| `SHOW_REPLIES` | off | Prints AI replies in the server log. Never use it online, because replies can be private |
+| `LEVEL3` | see `.env.example` | First prototype only. Keep it `off` online |
+
+</details>
+
+### Sarvam AI
+
+| Model | Role |
+| --- | --- |
+| Sarvam 105B | Understands what you are avoiding, proposes a goal and mission, makes it smaller, reacts to outcomes |
+| Saaras | Turns speech into text. You can correct it before anything is sent to Zoya |
+| Bulbul | Speaks Zoya's replies in one of four preset voices. No real person's voice is cloned |
+
+Estimated spending is recorded in the database, so the daily limits survive a restart.
+
+### Voice
+
+Zoya's voice needs three things: a Sarvam key, `VOICE=on`, and the player switching it on in the game. The live site runs with `VOICE=off`, so she answers in text there. **Speak**, which turns your own speech into text, is separate and needs only the key.
 
 ## Testing
 
@@ -172,40 +393,143 @@ Without a key the city, missions, sound and groups all work, and Zoya offers mov
 npm test
 ```
 
-260 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits, groups, traffic, the neighbours and the town.
+**Latest result: 271 of 271 passed** on 28 December 2026. The tests use a stand-in for Sarvam, so they cost nothing.
 
-The [Player Manual](docs/PLAYER_MANUAL.md) and the [City Directory](docs/CITY_DIRECTORY.md) are written from the game's own words and data. Run `npm run docs` after changing `game/manual.js`, a shop, a stall or its hours; a test fails until you do.
+| Automated tests cover | Examples |
+| --- | --- |
+| Missions and saving | Allowed states, rewards, returning players |
+| Privacy and limits | One guest cannot reach another's data, spending caps, distress handling |
+| Groups | Joining, reconnecting, what friends can see |
+| Simulation | Traffic without collisions or jams, neighbours' routines, seating |
+| Directory and manual | Every place exists, and the documents match the game |
+| The Hollow | Floors, comfort settings, the guide, the court and leaving |
+| Touch and doors | One tap is one action, a door can't be used twice, the camera stays behind you indoors |
 
-`scripts/check-browser.js` plays the game in a real browser and checks sitting, the flat, the street and saving. It needs Playwright, which the game does not.
+To play the game by script in a real browser, install Playwright without saving it to the project:
 
-The whole journey was also run in real Chromium browsers at desktop and phone size, and eight players joined one group from two separate browser programs.
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+npm run build && PORT=4100 DATA_DIR=memory:// node server.js
+```
 
-**Not tested yet:** a real phone, two separate devices, Safari, Firefox and a screen reader. The full list, and steps for testing with friends, are in [the test report](docs/TEST_REPORT.md).
+Then, in another terminal:
+
+```bash
+node scripts/check-browser.js http://localhost:4100
+node scripts/check-browser.js http://localhost:4100 phone
+node scripts/check-touch.js http://localhost:4100 390x844
+```
+
+> `npm run check:sarvam` and `scripts/check-voice.js` make real Sarvam requests and **cost money**. The game's own tests never do.
+
+| Coverage | Status |
+| --- | --- |
+| Chromium, desktop size | Tested by script |
+| Chromium imitating a phone, played with fingers only | Tested by script at four sizes, upright and sideways |
+| Real phones and tablets | **Not tested** |
+| Safari and Firefox | **Not tested** |
+| Screen readers | **Not tested** |
+| Two separate devices in one group | **Not tested** |
+
+[The test report](docs/TEST_REPORT.md) lists each check, what was simulated and what was not.
 
 ## Deployment
 
-The game, the API and the groups run together as one service on [Render](https://render.com). [`render.yaml`](render.yaml) describes it: branch `main`, a free web service and a free Postgres database, with automatic deployment off.
+The page, API and groups run as one web service on Render, with a Postgres database beside it. [`render.yaml`](render.yaml) describes both.
 
-1. In Render, choose **New**, then **Blueprint**, and pick this repository and the branch `main`.
-2. Enter `SARVAM_API_KEY` when Render asks for it. Never put it in the code.
-3. Deploy. `/api/health` answers 200 when the server and its database are ready, and 503 when they are not.
+| Setting | Value |
+| --- | --- |
+| Branch | `main`, with automatic deployment **off** |
+| Build | `npm ci --include=dev && npm run build` |
+| Start | `npm start` |
+| Health check | `/api/health` |
 
-The free service sleeps after 15 quiet minutes and takes about a minute to wake. **The free database expires 30 days after it is created,** so it suits a hackathon and not permanent storage.
+1. In Render, choose **New**, then **Blueprint**, and pick this repository.
+2. Enter `SARVAM_API_KEY` when Render asks for it.
+3. Deploy. New tables and columns are added as the server starts.
+4. Open `/api/health`. It answers 200 when the database is reachable and 503 when it is not, and says whether a Sarvam key is set and voice is on.
+5. Open the game, enter the city, and check that an earlier mission is still there.
 
-Vercel is not used. Groups need a server that keeps connections open, so a second address would only link back to this one.
+A push to `main` does not change the live site. Someone has to deploy it from Render.
 
-## Safety and privacy
+The free service sleeps when nobody visits, so the first page can take about a minute. **The free database expires 30 days after it is created.** [docs/DATABASE.md](docs/DATABASE.md) explains how to keep the data.
 
-- **No account.** A random id in a cookie that scripts cannot read keeps your city yours.
-- **Yours only.** Every goal and mission is looked up by its owner. Another guest gets "not found".
-- **What Zoya remembers.** Your goals, what you finished, what got in the way, and the last 12 turns of conversation, kept for a week. Settings show it, and let you switch it off, clear it or delete everything.
-- **What friends see.** Your name, look, position, messages, and "Working" or "Studying". The name of your mission appears only if you switch that on. They cannot open, change or finish your missions. Chat is not stored.
-- **When it is serious.** For distress, illness, grief, abuse or money trouble the teasing stops. For danger the game shows Tele-MANAS (14416) and 112. Text caught by the word list is not saved or sent to Sarvam. No word list catches everything, and this is not a counselling service.
-- **What goes to Sarvam.** What you say to Zoya, and the few facts she needs to answer, including the name you gave her. The name is optional, and Settings can change or remove it.
-- **The key and the budget.** The key stays on the server. Spending has a daily limit and a limit for each visitor.
+## Documentation
+
+| Document | For |
+| --- | --- |
+| [Player Manual](docs/PLAYER_MANUAL.md) | Every control and system, including [The Hollow](docs/PLAYER_MANUAL.md#the-hollow) |
+| [City Directory](docs/CITY_DIRECTORY.md) | All 26 places, with addresses and hours |
+| [World simulation](docs/SIMULATION.md) | How traffic, neighbours and daily life work |
+| [Test report](docs/TEST_REPORT.md) | What was checked, how, and what was not |
+| [Keeping the database](docs/DATABASE.md) | Moving or upgrading the database, and changes to its tables |
+| [Licences](docs/LICENCES.md) | Fonts, libraries, sounds and pictures |
+| [First prototype](docs/first-prototype/README.md) | Where the project began |
+
+## Accessibility, safety and privacy
+
+### Accessibility
+
+- The menus and panels can be used from the keyboard, and buttons and fields have names for screen readers.
+- Speech is captioned, and spoken input can be corrected before it is sent.
+- Surroundings, effects and voice have separate volumes.
+- Interface animations are reduced when your device asks for less motion.
+- Picture quality drops by itself on a slow device.
+
+No accessibility audit has been done, and no screen reader has been tried.
+
+### Horror content
+
+The Hollow contains darkness, distorted figures, jump scares, some blood, clustered holes, tight and flooded spaces, and a ghostly child. An advisory always comes first. You can choose the intensity, reduce or remove creatures, switch off 15 themes one by one, skip floors, reduce flicker and turn on captions. **Leave now** works at any moment.
+
+### Distress
+
+For signs of danger, Zoya stops joking, offers no mission and shows Tele-MANAS (14416) and 112. Text caught by the word list is neither saved nor sent to Sarvam. No word list catches everything. This is a game, not a counselling service.
+
+### Data
+
+| Data | What happens to it |
+| --- | --- |
+| Identity | A random id in a cookie that scripts cannot read. No account or email |
+| Goals and missions | Stored in the database, and looked up only by their owner |
+| Talks with Zoya | The last 12 turns are kept for a week, unless you turn memory off |
+| Sent to Sarvam | What you say to Zoya, recordings you make with **Speak**, and the facts she needs, including a name if you gave one |
+| Seen by friends | Your name, look, position, messages and that you are working. The mission's name only if you allow it |
+| Group chat and voice | Passed through the server and not stored. Voice does not go directly between devices |
+
+There are no analytics or advertising trackers. **Settings** can show, clear or delete what the game keeps. Nobody outside the project has done a security review.
+
+## Known limitations and roadmap
+
+**Limitations**
+
+- A save belongs to one browser. Clearing its cookies loses it, and it cannot be moved yet.
+- The game cannot check that a mission was really done.
+- Groups end when the server restarts.
+- A phone may pause the page when it locks, so the end-of-session bell can be late.
+- Frame rate has not been measured on a real phone or a computer with a graphics card.
+- The newest Sarvam prompts have been tested only with a stand-in.
+- Some shopfronts, such as the florist, are scenery.
+
+**Next**
+
+- Test on real phones, Safari and Firefox, and with a screen reader
+- Move to a database that does not expire
+- Let players move a save between devices
+
+**Deferred:** further sound recording and sound improvement. The game keeps the sounds it has. None of the items above exists yet.
 
 ## Credits and licences
 
-Every building, character, animation and sound is made by the code in this repository. No game, film or sample library was used. Fonts and libraries are listed in [docs/LICENCES.md](docs/LICENCES.md).
+- **Three.js, ws, pg and esbuild:** MIT. **PGlite:** Apache 2.0.
+- **Mukta** by Ek Type and **Yatra One** by The Yatra Project Authors: SIL Open Font License 1.1.
+- **Steel plate sound:** [Cutlery on table](https://commons.wikimedia.org/wiki/File:Cutlery_on_table.ogg) by thore, released into the public domain.
+- **The Hollow's creature and guide faces:** adapted by code from reference images that muskan made by prompting AI image tools, including GPT.
+- **AI replies, speech recognition and voices:** Sarvam AI.
 
-Zoya is a fictional AI character with an AI voice. Built by muskan with Claude for the Sarvam AI Year-End Hackathon.
+Other buildings, characters and surfaces in the city are drawn by the code in this repository, and most sounds are made in the browser. Versions and copyright lines are in [docs/LICENCES.md](docs/LICENCES.md).
+
+No licence has been chosen for this project's own code, so it is public to read but not licensed for reuse. Zoya is a fictional AI character.
+
+Built by [muskan](https://github.com/zmuskan) with Claude for the Sarvam AI Year-End Hackathon.

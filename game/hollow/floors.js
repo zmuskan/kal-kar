@@ -13,6 +13,8 @@ export const FLOORS = [
 ];
 // A place with no button on the lift: you reach it through a door on Floor 7, and it is loaded by itself like any floor.
 export const ANNEX = { n: 9, of: 7, id: 'doors', name: 'The Corridor of Doors', hint: 'Phobias, each one optional' };
+// The last part of The Hollow has a button of its own on the lift, open from the first visit. The long way there is the great door on Floor 8.
+export const THRONES = { id: 'thrones', name: 'The King and the Queen', hint: 'Go straight to the Imperial Court and the ending' };
 export const floorAt = n => n === ANNEX.n ? ANNEX : FLOORS[n];
 export const button = n => n === ANNEX.n ? ANNEX.of : n; // the floor it counts as
 // A floor can be chosen once you have been on it, or once every floor below it is reached or skipped.

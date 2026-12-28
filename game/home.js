@@ -12,6 +12,7 @@ export const HOME = { x: 400, z: 0, w: 12.4, d: 8.8, h: 2.9 };
 const { w: W, d: D, h: H } = HOME, OAK = '#8a6a4c', DARK = '#5a4334', IRON = '#2d2f32', STEEL = '#b4b5b1', GRANITE = '#3f4144', CREAM = '#e4dccd', WARM = new THREE.Color(2.2, 1.75, 1.2);
 export const inHome = (x, z) => Math.abs(x - HOME.x) < 12 && Math.abs(z - HOME.z) < 12;
 export const HOME_START = { x: HOME.x + .8, z: HOME.z + D / 2 - 1.15, turn: Math.PI };
+export const HOME_IN = { ...HOME_START, z: HOME_START.z - 1.3 }; // a little further in, with room behind you for the camera
 // The rooms inside the flat, for lights, sounds and words. Openings are given along the wall they are in.
 export const PARTS = { bedroom: [-6.2, -4.4, -2, 1.2], bathroom: [-6.2, 1.2, -2, 4.4], living: [-2, -4.4, 3, 4.4], kitchen: [3, -4.4, 6.2, .4], dining: [3, .4, 6.2, 4.4] };
 export const partAt = (x, z) => { const a = x - HOME.x, b = z - HOME.z; return Object.keys(PARTS).find(n => { const [x0, z0, x1, z1] = PARTS[n]; return a >= x0 && a < x1 && b >= z0 && b < z1; }) || null; };
