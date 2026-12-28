@@ -16,6 +16,7 @@ export class Traffic {
   }
   // Somewhere that is free, on another street if possible, and not where it has just been.
   #plan(c) {
+    if (c.want) { const to = c.want, route = this.roads.route(c.bay.id, to.id, () => 0); if (route) { c.want = null; Object.assign(c, { to, route, step: 0, s: 0, state: 'leaving', long: route.reduce((n, e) => n + e.long, 0), gone: 0 }); return; } to.taken = null; c.want = null; }
     const free = this.roads.bays.filter(b => b.taken === null && b !== c.bay && !(b.kind === 'gate' && c.kind === 'car')), score = b => this.rnd() + (b.street !== c.bay.street ? .8 : 0) - (c.been.includes(b.id) ? .9 : 0); if (!free.length) { c.rest = 5; return; }
     const to = free.map(b => [score(b), b]).sort((a, b) => b[0] - a[0])[0][1], busy = e => this.cars.reduce((n, o) => n + (o !== c && o.route?.[o.step] === e ? 5 : 0), 0), route = this.roads.route(c.bay.id, to.id, busy); if (!route) { c.rest = 5; return; } to.taken = c.id; Object.assign(c, { to, route, step: 0, s: 0, state: 'leaving', long: route.reduce((n, e) => n + e.long, 0), gone: 0 });
   }
@@ -46,7 +47,7 @@ export class Traffic {
   #move(dt, people, hour) {
     this.t += dt; this.dt = dt; const night = hour >= 23 || hour < 5.5;
     for (const c of this.cars) {
-      if (c.state === 'parked') { c.v = 0; c.turn += turnTo(c.turn, c.bay.turn) * Math.min(1, dt * 4); if ((c.rest -= dt) > 0) continue; if (night && c.id > 1) { c.rest = 25; continue; } this.#plan(c); if (c.state === 'parked') continue; }
+      if (c.state === 'parked') { c.v = 0; c.turn += turnTo(c.turn, c.bay.turn) * Math.min(1, dt * 4); if ((c.rest -= dt) > 0) continue; if (night && c.id > 1 && !c.want) { c.rest = 25; continue; } this.#plan(c); if (c.state === 'parked') continue; }
       if (c.state === 'leaving') { if (c.s === 0 && !this.#gap(c)) { c.v = 0; continue; } if (c.step > 0) { c.state = 'driving'; if (c.bay) { c.bay.taken = null; c.been = [c.bay.id, ...c.been].slice(0, 3); c.bay = null; } } }
       const e = c.route[c.step]; let want = Math.min(c.fast, e.slow ?? 99); c.light = null;
       // Slow for the bend ahead: the sharper it is, the slower.

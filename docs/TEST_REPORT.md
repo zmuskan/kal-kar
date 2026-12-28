@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 192 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 207 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -186,7 +186,7 @@ Run in Chromium, with its phone mode for the touch rows. No real phone, Safari o
 
 ## World simulation, 28 December
 
-`scripts/check-browser.js` in headless Chromium at desktop (1100 x 700) and phone (390 x 844) size: all 13 checks passed at both.
+`scripts/check-browser.js` in headless Chromium at desktop (1100 x 700) and phone (390 x 844) size: all 18 checks passed at both.
 
 | Area | Result |
 | --- | --- |
@@ -194,8 +194,10 @@ Run in Chromium, with its phone mode for the touch rows. No real phone, Safari o
 | Shower, drinking water, cooking | Passed, and each changes the need it should |
 | Traffic: three runs of ten simulated minutes | Passed, automated. No overlap of 3 cm or more, no red light run, no jam |
 | Neighbours: one simulated day | Passed, automated. No shared seat, nobody stuck, everyone went out and came home |
-| Simulation time for each frame | Middle 0.4 ms, 95% under 1.3 ms, longest 9.3 ms, on this computer's processor |
+| Simulation time for each frame | Middle 0.4 ms, 95% under 2.5 ms, longest 9.7 ms, with two browser checks running at the same time, on this computer's processor |
 | Drawing work, evening street | High: 524 draws and 1.04 million triangles with shadows. Low: 305 and 0.60 million |
-| Memory | A leak was found and fixed: laptops the neighbours closed were never freed |
+| Four shops, umbrella | Passed: walk in, buy, come out, order a coffee, umbrella up in rain and down after |
+| Neighbours in autos | Passed, automated: 25 simulated minutes, everyone who got in got out, no stopping place left blocked |
+| Memory | Level over about eight simulated minutes. A leak was found and fixed: laptops the neighbours closed were never freed |
 
 **Not measured:** frames per second on a real phone or a computer with a graphics card. This was run without one.

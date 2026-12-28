@@ -69,6 +69,7 @@ export class Motion {
     if (P.jack > .01) for (const [s, d] of [['L', 1], ['R', -1]]) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, 0, P.jack); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, d * 2.55, jack); B[`leg${s}`].rotation.z += d * .3 * jack; B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.12, P.jack); }
     if (P.cheer > .01) for (const [s, d] of [['L', 1], ['R', -1]]) { const w = Math.sin(t * 9 + (d > 0 ? 0 : 1.2)) * .12; B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, -.25, P.cheer); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, d * (2.5 + w), P.cheer); B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.55 + w, P.cheer); } if (P.cheer > .01) B.chest.rotation.x -= P.cheer * .09;
     if (P.stretch > .01) { const m = P.stretch, c = t * .55 % 3, bend = Math.sin(Math.min(1, c % 1) * Math.PI) ** .8 * m, kind = Math.floor(c); for (const [s, d] of [['L', 1], ['R', -1]]) { B[`arm${s}`].rotation.x = lerp(B[`arm${s}`].rotation.x, kind === 2 ? -2.2 * bend : 0, m); B[`arm${s}`].rotation.z = lerp(B[`arm${s}`].rotation.z, kind === 2 ? .05 * d : d * 2.8, m); B[`fore${s}`].rotation.x = lerp(B[`fore${s}`].rotation.x, -.08, m); } if (kind === 2) { B.spine.rotation.x += bend * .75; B.chest.rotation.x += bend * .5; } else { const q = (kind ? 1 : -1) * bend; B.spine.rotation.z += q * .28; B.chest.rotation.z += q * .22; } }
+    if (this.c.build?.stoop) { const m = this.c.build.stoop * (1 - P.lie); B.spine.rotation.x += m * .5; B.chest.rotation.x += m; B.neck.rotation.x += m * .4; B.head.rotation.x -= m * 1.5; }
     this.#hands(dt, t, hands);
     this.phase = p;
   }
@@ -91,6 +92,7 @@ export class Motion {
       if (n === 'brush') { put('R', -.13 + .02 * s(t * 15), f.head + .035, .2, .5, 0); B.spine.rotation.x += m * .1; B.head.rotation.x += m * .06; }
       if (n === 'cook') { const w = t * 3; put('R', -.1 + .05 * s(w), 1.17, .4 + .05 * Math.cos(w), -.9, -.1); put('L', .3, .99, .2, -1.2, .3); B.spine.rotation.x += m * .07; B.head.rotation.x += m * .3; }
       if (n === 'load') { const w = .5 + .5 * s(t * 1.8); B.hips.rotation.x += m * .3; B.spine.rotation.x += m * .38; put('R', -.1, .72, lerp(.35, .5, w), -1, 0); put('L', .1, .74, lerp(.5, .35, w), -1, 0); }
+      if (n === 'umbrella') { put('R', -.15, f.chest + .05, .21, -.15, .02); B.handR.rotation.x = lerp(B.handR.rotation.x, 0, m); }
       if (n === 'drink') { const up = smooth(-.2, .35, s(t * 1.2)); put('R', lerp(-.17, -.045, up), lerp(1.12, f.head + .02, up), lerp(.27, .175, up), .1, lerp(0, .5, up)); B.head.rotation.x -= m * up * .2; }
       if (n === 'wave') { to('armR', -.25, 0, -2.35); to('foreR', -.35, 0, -.28 * s(t * 9)); to('handR', 0, 0, -.2 * s(t * 9)); }
       if (n === 'eat') { const up = smooth(.35, .8, s(t * 1.5)); const sunk = this.sat ? this.sat.m * (f.hip - this.sat.hip) : 0, plate = sunk ? .84 : 1.12; put('R', lerp(-.1, -.03, up), lerp(plate, f.head - sunk - .02, up), lerp(sunk ? .4 : .3, .2, up), lerp(-.8, -.2, up), lerp(-.1, .5, up)); B.head.rotation.x += m * (.2 - up * .1); }

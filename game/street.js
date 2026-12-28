@@ -82,7 +82,7 @@ export function dressStreet(k, spots, arms) {
   for (const [zone, x, z, turn, id, r, label, make] of [['learn', 7.1, 57, -PI / 2, 'papers', 1.3, 'Look at the papers', papers], ['work', 7.2, 40, -PI / 2, 'letterbox', 1.2, 'Post something you owe', letterbox], ['play', -4, 56, PI / 2, 'birds', 1.5, 'Watch the birds', birdbath]]) at(zone, x, z, turn, .14, () => { make(k); const p = k.world(0, 0, 1.1); spots.push({ id, district: zone, x: p.x, z: p.z, r, label, act: true }); });
   // Fingerposts at the four corners of the square
   const S = 16.2; k.zone = 'hub'; for (const [x, z] of [[-6.3, S], [6.3, -S], [-S, -6.3], [S, 6.3]]) { k.at(x, z, 0, .14); const N = { 'NILGIRI LANE': [0, 27], 'STUDIO ROW': [0, -27], 'LIBRARY STREET': [-27, 0], 'NEEM PARK ROAD': [27, 0] }; post(k, Object.entries(N).sort((a, b) => Math.hypot(a[1][0] - x, a[1][1] - z) - Math.hypot(b[1][0] - x, b[1][1] - z)).map(([n, [a, b]]) => [n, Math.atan2(-(b - z), a - x)])); }
-  spots.push({ id: 'veg', district: 'home', x: -4.35, z: 70, r: .9, label: 'Buy vegetables', act: true }, { id: 'fitting', district: 'home', x: 6.9, z: 66.4, r: 1.1, label: 'Try something on', act: true });
+  spots.push({ id: 'veg', district: 'home', x: -4.35, z: 70, r: .9, label: 'Buy vegetables', act: true });
   spots.push({ id: 'chai', district: 'home', x: 5.7, z: 36, r: 1.3, label: 'Have a chai', act: true }); const q = new THREE.Vector3(-5.6, 0, 41).applyMatrix4(new THREE.Matrix4().makeRotationY(arms.play)); spots.push({ id: 'puri', district: 'play', x: q.x + .0, z: q.z - 1.5, r: 1.2, label: 'Eat pani puri', act: true });
 }
 

@@ -35,6 +35,10 @@ export const PLACES = {
   flat: { bed: [['brown', 'lowpass', 170, .3, .1, .2], ['fan', 'lowpass', 420, .3, .055, 0]], now: [['clock', 1, 1, .012], ['creak', 25, 70, .012], ['tap', 40, 100, .012], ['horn', 40, 90, .007], ['bird', 18, 45, .01, 'day'], ['cricket', 9, 22, .004, 'night']] },
   class: { bed: [AIR, STREET], now: [['page', 7, 17, .05], ['typing', 5, 13, .03], ['chair', 28, 60, .03], ['pen', 9, 24, .014], ['cough', 60, 140, .012]] },
   cowork: { bed: [AIR, STREET, ['crowd', 'lowpass', 800, .3, .035, .5]], now: [['typing', 2, 6, .04], ['click', 6, 16, .02], ['cup', 16, 40, .025], ['chair', 30, 70, .028], ['page', 25, 60, .02]] },
+  kirana: { bed: [['pink', 'lowpass', 300, .3, .05, .1], STREET, ['fan', 'lowpass', 300, .3, .03, 0]], now: [['steel', 14, 34, .008], ['page', 16, 40, .02], ['shutter', 60, 140, .008], ['horn', 22, 50, .008]] },
+  books: { bed: [AIR, STREET], now: [['page', 5, 14, .045], ['creak', 18, 45, .014], ['clock', 1, 1, .008], ['cough', 70, 150, .01]] },
+  cloth: { bed: [AIR, STREET, ['crowd', 'lowpass', 700, .3, .015, .5]], now: [['chair', 25, 60, .02], ['steel', 9, 24, .006], ['page', 14, 34, .018], ['horn', 30, 70, .006]] },
+  cafe: { bed: [['crowd', 'lowpass', 1100, .3, .07, .4], ['pink', 'lowpass', 300, .3, .05, .2], STREET], now: [['cup', 4, 11, .035], ['sizzle', 18, 40, .014], ['chair', 22, 50, .025], ['typing', 8, 20, .02], ['page', 20, 50, .02]] },
   gym: { bed: [['pink', 'lowpass', 460, .3, .06, .1], STREET, ['crowd', 'lowpass', 600, .3, .012, .5]], belt: 1, now: [['weight', 5, 13, .06], ['plates', 14, 34, .035], ['puffed', 9, 22, .012], ['squeak', 9, 24, .012]] },
   dhaba: { bed: [['crowd', 'lowpass', 1300, .3, .11, .4], ['white', 'highpass', 5200, .3, .01, .6], ['pink', 'lowpass', 300, .3, .05, .2], ['brown', 'lowpass', 240, .3, .1, .4]], now: [['steel', 3, 9, .022], ['cup', 6, 16, .035], ['sizzle', 12, 30, .022], ['chair', 20, 45, .03], ['horn', 25, 60, .009]] },
 };
@@ -45,7 +49,7 @@ export const heard = (from, p, yaw, reach = 5) => { const dx = from.x - p.x, dz 
 const OUT = ['hub', 'work', 'learn', 'home', 'play'];
 // What you are walking on: [filter, Hz, length, snap, thud, thud Hz].
 const FLOOR = { stone: ['bandpass', 1500, .055, .5, .32, 92], tar: ['bandpass', 850, .06, .42, .34, 80], wood: ['bandpass', 620, .07, .4, .55, 128], tile: ['bandpass', 2300, .045, .42, .26, 110], rubber: ['lowpass', 480, .07, .7, .4, 72], grass: ['highpass', 2100, .11, .22, .16, 65] };
-export const floorAt = (place, y) => place === 'flat' || place === 'dhaba' ? 'wood' : place === 'class' || place === 'cowork' ? 'tile' : place === 'gym' ? 'rubber' : y < .07 ? 'tar' : place === 'play' ? 'grass' : 'stone';
+export const floorAt = (place, y) => ['flat', 'dhaba', 'books', 'cloth', 'cafe'].includes(place) ? 'wood' : place === 'kirana' ? 'tile' : place === 'class' || place === 'cowork' ? 'tile' : place === 'gym' ? 'rubber' : y < .07 ? 'tar' : place === 'play' ? 'grass' : 'stone';
 export const LEVELS = { on: true, all: .8, place: .7, effects: .7, voice: 1 };
 
 export class Sound {
@@ -76,9 +80,9 @@ export class Sound {
   #settle(slow) { this.duck?.gain.setTargetAtTime((this.voiced ? .3 : 1) * (this.focused ? .4 : 1), this.now(), slow); }
 
   // Once a frame. Nothing is created here unless a sound is due.
-  tick(dt, { place, p, y, phase, moved, cars, yaw = 0, people = [], belt = false, day = true }) {
+  tick(dt, { place, p, y, phase, moved, cars, yaw = 0, people = [], belt = false, day = true, rain = 0 }) {
     if (!this.ctx) return; if (place !== this.place) this.#enter(place);
-    const b = phase >= .5 ? 1 : 0; if (moved > .3 && b !== this.foot) this.step(floorAt(place, y), moved); this.foot = b;
+    this.#rain(dt, rain, OUT.includes(place)); const b = phase >= .5 ? 1 : 0; if (moved > .3 && b !== this.foot) this.step(floorAt(place, y), moved); this.foot = b;
     const P = PLACES[place]; if (!P || !this.levels.on) return;
     for (const [name, a, z, g, when] of P.now) { const k = this.next[name] ??= rand(a * .4, z * .7); if ((this.next[name] = k - dt) > 0) continue; this.next[name] = rand(a, z); if (when && (when === 'day') !== day) continue; const who = people.filter(q => FROM[name] && q.does === FROM[name]), at = who.length ? heard(who[Math.random() * who.length | 0], p, yaw) : { gain: rand(.6, 1), pan: rand(-.8, .8) }; if (FROM[name] && !who.length) continue; this[`_${name}`](g * at.gain, at.pan); }
     // Other people's footsteps, from where they are, and only the few you could really hear.
@@ -87,6 +91,12 @@ export class Sound {
     for (const w of this.layer?.beds || []) if ((w.wait -= dt) <= 0) { w.wait = rand(5, 14); w.air.gain.setTargetAtTime(rand(.72, 1.18), this.now(), rand(1.5, 4)); }
     if (this.layer?.belt && this.layer.on !== belt) { this.layer.on = belt; this.layer.belt.gain.setTargetAtTime(belt ? .11 : .022, this.now(), .5); }
     if (this.engine && (this.cars += dt) > .12) { this.cars = 0; let d = 99, v = 0, near = null; for (const c of cars) { const e = Math.hypot((c.x ?? 999) - p.x, (c.z ?? 999) - p.z); if (e < d) { d = e; v = c.v; near = c; } } this.engine.gain.gain.setTargetAtTime((P.traffic || 0) * .16 * (.45 + Math.min(1, v / 5)) / (1 + d * d / 22), this.now(), .15); this.engine.osc.frequency.setTargetAtTime(24 + v * 5.5, this.now(), .2); if (near) this.engine.side.pan.setTargetAtTime(heard(near, p, yaw).pan, this.now(), .15); }
+  }
+  // Rain: a wide hiss with a low body under it, and single drops off the awnings. Indoors it is only the low part, through the wall.
+  #rain(dt, much, out) {
+    if (much < .02 && !this.wet) return; const t = this.now(), c = this.ctx; if (!this.wet) { const all = c.createGain(), cut = c.createBiquadFilter(), sources = []; all.gain.value = 0; cut.type = 'lowpass'; cut.frequency.value = out ? 7000 : 420; for (const [kind, type, f, q, g] of [['white', 'bandpass', 3200, .35, .5], ['pink', 'bandpass', 900, .4, .75], ['brown', 'lowpass', 260, .3, .5]]) { const s = c.createBufferSource(), k = c.createBiquadFilter(), v = c.createGain(); s.buffer = this.noise[kind]; s.loop = true; k.type = type; k.frequency.value = f; k.Q.value = q; v.gain.value = g; s.connect(k).connect(v).connect(cut); s.start(t, rand(0, 4)); sources.push(s); } cut.connect(all).connect(this.duck); this.wet = { all, cut, sources, was: -1, drop: 0 }; }
+    const w = this.wet, key = Math.round(much * 20) + (out ? 0 : 100); if (key !== w.was) { w.was = key; w.all.gain.setTargetAtTime(much * (out ? .16 : .11), t, .9); w.cut.frequency.setTargetAtTime(out ? 7000 : 420, t, .3); }
+    if (much < .02) { w.all.gain.setTargetAtTime(0, t, .5); for (const s of w.sources) s.stop(t + 3); this.wet = null; return; } if (out && this.levels.on && (w.drop -= dt) <= 0) { w.drop = rand(.05, .4) / much; this.#note(this.duck, rand(700, 1900), { len: rand(.03, .06), gain: .012 * much, to: rand(300, 600), pan: rand(-.8, .8) }); }
   }
   // Going from place to place: the old one fades and is thrown away, the new one fades in.
   #enter(place) {

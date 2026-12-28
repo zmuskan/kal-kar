@@ -10,9 +10,13 @@ import { Motion } from './motion.js';
 const FRONT = Math.PI / 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 // Joint positions for the two bodies, standing, in metres. About seven and a half heads tall.
 const FRAME = {
-  a: { hip: .93, hipX: .082, knee: .5, ankle: .088, spine: 1.03, chest: 1.17, shoulder: 1.385, shoulderX: .143, armX: .131, neck: 1.425, head: 1.47, chin: 1.462, arm: .262, fore: .232, sx: 1 },
-  b: { hip: .965, hipX: .086, knee: .52, ankle: .09, spine: 1.07, chest: 1.22, shoulder: 1.455, shoulderX: .173, armX: .162, neck: 1.495, head: 1.538, chin: 1.53, arm: .285, fore: .252, sx: 1.12 },
+  a: { hip: .93, hipX: .082, knee: .5, ankle: .088, spine: 1.03, chest: 1.17, shoulder: 1.394, shoulderX: .147, armX: .135, neck: 1.427, head: 1.462, chin: 1.453, arm: .262, fore: .232, sx: 1 },
+  b: { hip: .965, hipX: .086, knee: .52, ankle: .09, spine: 1.07, chest: 1.22, shoulder: 1.468, shoulderX: .178, armX: .167, neck: 1.5, head: 1.532, chin: 1.523, arm: .285, fore: .252, sx: 1.12 },
 };
+// Nobody is exactly average. `tall` stretches the bones and leaves the head its size; `wide` is across the shoulders and round the middle.
+const UP = ['hip', 'knee', 'ankle', 'spine', 'chest', 'shoulder', 'neck', 'head', 'chin', 'arm', 'fore'], ACROSS = ['hipX', 'shoulderX', 'armX'];
+export const frameOf = (body, { tall = 1, wide = 1 } = {}) => { const f = { ...FRAME[body] }; for (const n of UP) f[n] *= tall; for (const n of ACROSS) f[n] *= 1 + (wide - 1) * .7; f.sx *= wide; return f; };
+export const someBuild = (r = Math.random) => ({ tall: .94 + r() * .12, wide: .94 + r() * .16 });
 export const ARM_REST = .5; // arms are modelled held away from the body, so sleeves and sides do not merge
 
 function skeleton(f) {
@@ -192,11 +196,11 @@ function extras(b, look, f, M) {
 }
 
 export class Character {
-  constructor(look, { iris = ['#4a2c1c', '#b07a45'], mark = false, detail = 1 } = {}) {
-    this.group = new THREE.Group(); this.options = { iris, mark }; this.detail = detail; this.speed = 0; this.dress(look);
+  constructor(look, { iris = ['#4a2c1c', '#b07a45'], mark = false, detail = 1, build = {} } = {}) {
+    this.group = new THREE.Group(); this.options = { iris, mark }; this.detail = detail; this.build = build; this.speed = 0; this.dress(look);
   }
   dress(look) {
-    const keep = this.look?.innerColour, l = this.look = { ...cleanLook(look), innerColour: look.innerColour || keep }, f = this.frame = FRAME[l.body];
+    const keep = this.look?.innerColour, l = this.look = { ...cleanLook(look), innerColour: look.innerColour || keep }, f = this.frame = frameOf(l.body, this.build);
     this.#clear();
     const B = this.bones = skeleton(f), bones = Object.values(B), sk = this.skeleton = new THREE.Skeleton(bones), [skin, shade] = SKINS[l.skin], colours = HAIR_COLOURS[l.hairColour], meshes = [];
     this.face = new Face({ skin, shade, broad: l.body === 'b', browColour: colours[0], shape: faceOf({ ...l, face: look.face }), ...this.options });
