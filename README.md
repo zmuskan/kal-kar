@@ -172,7 +172,7 @@ Without a key the city, missions, sound and groups all work, and Zoya offers mov
 npm test
 ```
 
-206 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits, groups, traffic, the neighbours and the town.
+211 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits, groups, traffic, the neighbours and the town.
 
 `scripts/check-browser.js` plays the game in a real browser and checks sitting, the flat, the street and saving. It needs Playwright, which the game does not.
 

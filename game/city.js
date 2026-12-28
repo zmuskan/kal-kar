@@ -7,6 +7,7 @@ import * as P from './props.js';
 import { signUV } from './materials.js';
 import { buildHome } from './home.js';
 import { buildRooms, roomAt, ROOMS } from './rooms.js';
+import { buildShops, shopDoors } from './shops.js';
 import { dressCity } from './desi.js';
 import { dressStreet, signalPosts } from './street.js';
 import { HOLLOW } from './hollow/gate.js';
@@ -54,9 +55,9 @@ export function buildCity() {
     if (park) { arm(0, 0); for (const s of [-1, 1]) yard(s * (WALK + .7), 41.7, 45.3); }
     PLAN[name]({ k, arm, lot, corner, street, flat, pool, spots, lamps, rnd });
   }
-  spots.push({ id: 'gym-door', district: 'work', x: 7.1, z: -71.5, r: 2, label: 'Go in to Dum Fitness', act: true }, { id: 'dhaba-door', district: 'home', x: 7, z: 47.9, r: 1.9, label: 'Go in to Swad Dhaba', act: true }); hub(k, flat, pool, lamps, spots); dressStreet(k, spots, TURN); signalPosts(k); dressCity(k, TURN);
+  spots.push({ id: 'gym-door', district: 'work', x: 7.1, z: -71.5, r: 2, label: 'Go in to Dum Fitness', act: true }, { id: 'dhaba-door', district: 'home', x: 7, z: 47.9, r: 1.9, label: 'Go in to Swad Dhaba', act: true }, ...shopDoors(districtAt)); hub(k, flat, pool, lamps, spots); dressStreet(k, spots, TURN); signalPosts(k); dressCity(k, TURN);
   skyline(k);
-  const city = { kit: k, solids: k.solids, floors: k.floors, signals: k.signals, lamps, spots, seats: k.seats }; buildHome(city); buildRooms(city); return city;
+  const city = { kit: k, solids: k.solids, floors: k.floors, signals: k.signals, lamps, spots, seats: k.seats }; buildHome(city); buildRooms(city); buildShops(city); return city;
 }
 
 const alt = (i, f) => (i + f) % 2 === 0;

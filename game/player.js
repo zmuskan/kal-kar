@@ -35,7 +35,7 @@ export class Player {
     const near = this.others?.(); slide(this.p, vx * dt, vz * dt, RADIUS, this.map.solids, this.p.y, touched); if (near?.length) { slide(this.p, 0, 0, RADIUS, near, this.p.y, touched); slide(this.p, 0, 0, RADIUS, this.map.solids, this.p.y); }
     // One bump when you walk into something, and silence for as long as you keep leaning on it.
     this.rest = Math.max(0, this.rest - dt); if (what && into > .35) { if (!this.rest && into > 1) this.bumped?.(madeOf(what), into); this.rest = .45; }
-    const real = Math.hypot(this.p.x - x, this.p.z - z) / Math.max(dt, .001); this.moved = Math.min(this.speed, real); if (real < this.speed * .35) this.speed = Math.max(real, this.speed - 14 * dt);
+    if (this.body.bones) carry(this.body, this.hold || null); const real = Math.hypot(this.p.x - x, this.p.z - z) / Math.max(dt, .001); this.moved = Math.min(this.speed, real); if (real < this.speed * .35) this.speed = Math.max(real, this.speed - 14 * dt);
     this.p.y += (this.map.ground(this.p.x, this.p.z) - this.p.y) * Math.min(1, dt * 12); this.interact = Math.max(0, this.interact - dt);
     this.body.group.rotation.y = this.turn;
     this.body.update(dt, t, { speed: this.moved, turning: this.spin, interact: this.interact > 0 ? 1.1 - this.interact : null, talking: this.talking, hold: this.hold || null });

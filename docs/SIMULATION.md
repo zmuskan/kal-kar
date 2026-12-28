@@ -23,7 +23,7 @@ How people, furniture, traffic and daily life work in KAL KAR, what was wrong be
 
 - **Roads** (`roads.js`, `traffic.js`). A graph of lanes with a direction, junctions with allowed movements, and parking bays. Each vehicle picks a free bay on another street, takes the shortest route, stops at red, looks along its own path for vehicles and people, pulls in, waits, and picks again.
 - **Auto passengers** (`fares.js`). Someone leaves a door, walks to a waiting auto, rides to where it stops and walks to another door.
-- **Neighbours** (`lives.js`, `crowd.js`). 26 people, each with a home, a day of their own, people they know, a pace and habits. `lives.js` is only data and choices; `crowd.js` walks them there. People far away are updated twice a second. A blocked path is walked round, then planned again.
+- **Neighbours** (`lives.js`, `crowd.js`). 29 people, each with a home, a day of their own, people they know, a pace and habits. `lives.js` is only data and choices; `crowd.js` walks them there. People far away are updated twice a second. A blocked path is walked round, then planned again.
 - **Talk** (`dialogue.js`). Written lines, picked by person, hour, activity, whether you have met, and what was said recently. Pairs who know each other start their own conversations.
 - **Hours and weather** (`hours.js`, `town.js`). Shop shutters, covered stalls, how many windows are lit, cloud, rain and winter mist. `?hour=22` holds the clock and `?weather=rain` holds the weather, for looking at either.
 - **Animals** (`animals.js`). The cow, Moti the street dog, and pigeons.
@@ -38,11 +38,15 @@ All five have a first working version on `main`.
 - D. The activity list used outdoors too, needs, and visitors.
 - E. Shops opening and closing, windows going dark, weather, animals, passengers, and a performance pass.
 
+## Second round
+
+- **Shops** (`shops.js`). Daily Kirana, the bookshop, Thread & Fit and Slow Coffee each have an inside, a keeper, opening hours that match their shutters, and customers. You can buy ingredients, biscuits and coffee, read a book, or try clothes on.
+- **Neighbours in autos** (`crowd.js`, `fares.js`). On a trip of more than 40 metres some look for an auto, wait up to 30 seconds, ride in it and get out near where they were going. If none is free they walk. This also fixed a jam: somebody pushing against a parked vehicle in the road used to hold up the traffic behind it, and now moves on after 12 seconds.
+- **Rain** (`town.js`, `sound.js`). It has a sound, which is muffled indoors. It does not fall under awnings and balconies, worked out once from a height picture of the city. You and two neighbours in three put up an umbrella, the benches empty, and people mention it.
+- **Bodies** (`character.js`, `lives.js`). Everyone has their own height, width and posture.
+
 ## Not done
 
 - Neighbours never use live AI. The words are all written.
-- Auto passengers are passers-by, not the named neighbours, who still walk everywhere.
 - The home life of a neighbour is not shown: they go in at the front door and come out again.
-- Rain falls through awnings, makes no sound, and nobody opens an umbrella or remarks on it.
-- Characters keep their earlier proportions. Only their poses and movement changed.
-- Shops other than the dhaba, gym, co-work and study hall cannot be entered.
+- The florist, the electronics shop and the other small shops cannot be entered.
