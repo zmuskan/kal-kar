@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 211 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 215 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 

@@ -47,7 +47,7 @@ These are taken from the running game. Zoya's words in them are real Sarvam repl
 - **Your own time of day:** morning, afternoon, evening and night follow your device's clock.
 - **Progress you can see:** banners, lamps, gardens, new gym equipment, and things for your flat. A mission adds to the city after at least a minute on the clock, up to four times a day. **See it later on** shows a street as it will look. There are no streaks and nothing is taken away if you stay away.
 - **Coming back:** Zoya picks up from your last mission, without counting the days.
-- **Sound:** each place has its own, made in the browser and never a recording. Streets have traffic, horns and birds by day and crickets by night. Rooms have typing, pages, steel plates or a treadmill, and the street stays outside. You hear other people walk past, from the side they are on. Everything, surroundings, effects and voice have their own volume, mute is remembered, and the city goes quieter during a focus session.
+- **Sound:** each place has its own, made in the browser, with real recordings laid on top where there are any (so far the steel plates, credited in Settings and `public/game/sounds/CREDITS.md`). Streets have traffic, horns and birds by day and crickets by night. Rooms have typing, pages, steel plates or a treadmill, and the street stays outside. You hear other people walk past, from the side they are on. Everything, surroundings, effects and voice have their own volume, mute is remembered, and the city goes quieter during a focus session.
 - **Two languages:** everyday English and Hinglish. Your choice is remembered.
 - **Talk out loud:** press **Speak**, then **Stop**. What Zoya heard appears in the box for you to change, and only **Say** sends it. She can answer aloud in one of four preset voices, with Pause, Stop and Hear it again. Her voice is off until you switch it on.
 - **Friends:** private groups of up to eight with a code or a link, text chat and voice chat.
@@ -172,7 +172,7 @@ Without a key the city, missions, sound and groups all work, and Zoya offers mov
 npm test
 ```
 
-211 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits, groups, traffic, the neighbours and the town.
+215 automated tests, using a stand-in for Sarvam, so they cost nothing. They cover the mission rules, saving, what each guest can reach, distress handling, spending limits, groups, traffic, the neighbours and the town.
 
 `scripts/check-browser.js` plays the game in a real browser and checks sitting, the flat, the street and saving. It needs Playwright, which the game does not.
 

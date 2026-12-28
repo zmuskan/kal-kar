@@ -1,5 +1,6 @@
-// Everything you hear except voices. No recordings: each sound is made here from noise and simple waves,
-// so there is nothing to download, nothing that can fail to load and nothing to license.
+// Everything you hear except voices. Each sound is made here from noise and simple waves, so there is always something to
+// hear. Where real recordings exist (recordings.js) they are laid on top once they arrive, and the made ones step back.
+import { Recordings, UNDER } from './recordings.js';
 const rand = (a, b) => a + Math.random() * (b - a);
 const RATE = 22050;
 
@@ -53,7 +54,7 @@ export const floorAt = (place, y) => ['flat', 'dhaba', 'books', 'cloth', 'cafe']
 export const LEVELS = { on: true, all: .8, place: .7, effects: .7, voice: 1 };
 
 export class Sound {
-  constructor(levels, keep) { this.levels = { ...LEVELS, ...levels }; this.keep = keep; this.next = {}; this.foot = 0; this.cars = 0; this.hush = 1; this.last = -9; }
+  constructor(levels, keep) { this.levels = { ...LEVELS, ...levels }; this.keep = keep; this.next = {}; this.foot = 0; this.cars = 0; this.hush = 1; this.last = -9; this.real = new Recordings(); this.under = 1; }
   get works() { return !!(globalThis.AudioContext || globalThis.webkitAudioContext); }
   now() { return this.clock ? this.clock() : this.ctx.currentTime; }
   // Call this from a click or a tap: browsers allow sound only after one.
@@ -84,11 +85,12 @@ export class Sound {
     if (!this.ctx) return; if (place !== this.place) this.#enter(place);
     this.#rain(dt, rain, OUT.includes(place)); const b = phase >= .5 ? 1 : 0; if (moved > .3 && b !== this.foot) this.step(floorAt(place, y), moved); this.foot = b;
     const P = PLACES[place]; if (!P || !this.levels.on) return;
-    for (const [name, a, z, g, when] of P.now) { const k = this.next[name] ??= rand(a * .4, z * .7); if ((this.next[name] = k - dt) > 0) continue; this.next[name] = rand(a, z); if (when && (when === 'day') !== day) continue; const who = people.filter(q => FROM[name] && q.does === FROM[name]), at = who.length ? heard(who[Math.random() * who.length | 0], p, yaw) : { gain: rand(.6, 1), pan: rand(-.8, .8) }; if (FROM[name] && !who.length) continue; this[`_${name}`](g * at.gain, at.pan); }
+    for (const [name, a, z, g, when] of P.now) { const k = this.next[name] ??= rand(a * .4, z * .7); if ((this.next[name] = k - dt) > 0) continue; this.next[name] = rand(a, z); if (when && (when === 'day') !== day) continue; const who = people.filter(q => FROM[name] && q.does === FROM[name]), at = who.length ? heard(who[Math.random() * who.length | 0], p, yaw) : { gain: rand(.6, 1), pan: rand(-.8, .8) }; if (FROM[name] && !who.length) continue; if (!this.real.call(this.ctx, this.duck, name, at.gain, at.pan)) this[`_${name}`](g * at.gain, at.pan); }
     // Other people's footsteps, from where they are, and only the few you could really hear.
     this.near = this.near || new WeakMap(); for (const q of people) if (q.moved > .3) { const f = q.phase >= .5 ? 1 : 0, was = this.near.get(q.body); this.near.set(q.body, f); if (was === undefined || was === f) continue; const h = heard(q, p, yaw, 2.4); if (h.gain > .08) this.step(floorAt(place, q.y), q.moved, h.gain * .55, h.pan); }
+    if ((this.look = (this.look || 0) - dt) <= 0) { this.look = 1.5; const under = this.real.settle(this.ctx, this.duck, place, day) ? UNDER : 1; if (under !== this.under) { this.under = under; for (const w of this.layer?.beds || []) w.wait = 0; } }
     // The air of a place is never quite still: every few seconds each part of it settles somewhere a little different.
-    for (const w of this.layer?.beds || []) if ((w.wait -= dt) <= 0) { w.wait = rand(5, 14); w.air.gain.setTargetAtTime(rand(.72, 1.18), this.now(), rand(1.5, 4)); }
+    for (const w of this.layer?.beds || []) if ((w.wait -= dt) <= 0) { w.wait = rand(5, 14); w.air.gain.setTargetAtTime(rand(.72, 1.18) * this.under, this.now(), rand(1.5, 4)); }
     if (this.layer?.belt && this.layer.on !== belt) { this.layer.on = belt; this.layer.belt.gain.setTargetAtTime(belt ? .11 : .022, this.now(), .5); }
     if (this.engine && (this.cars += dt) > .12) { this.cars = 0; let d = 99, v = 0, near = null; for (const c of cars) { const e = Math.hypot((c.x ?? 999) - p.x, (c.z ?? 999) - p.z); if (e < d) { d = e; v = c.v; near = c; } } this.engine.gain.gain.setTargetAtTime((P.traffic || 0) * .16 * (.45 + Math.min(1, v / 5)) / (1 + d * d / 22), this.now(), .15); this.engine.osc.frequency.setTargetAtTime(24 + v * 5.5, this.now(), .2); if (near) this.engine.side.pan.setTargetAtTime(heard(near, p, yaw).pan, this.now(), .15); }
   }
@@ -100,7 +102,7 @@ export class Sound {
   }
   // Going from place to place: the old one fades and is thrown away, the new one fades in.
   #enter(place) {
-    const c = this.ctx, t = this.now(), old = this.layer; if (old) { old.gain.gain.setTargetAtTime(0, t, .28); for (const s of old.sources) s.stop(t + 1.8); } this.place = place; this.next = {}; const P = PLACES[place]; if (!P) { this.layer = null; return; }
+    const c = this.ctx, t = this.now(), old = this.layer; if (old) { old.gain.gain.setTargetAtTime(0, t, .28); for (const s of old.sources) s.stop(t + 1.8); } this.place = place; this.next = {}; this.look = 0; this.under = 1; const P = PLACES[place]; if (!P) { this.layer = null; return; }
     const gain = c.createGain(), sources = [], beds = []; gain.gain.setValueAtTime(0, t); gain.gain.setTargetAtTime(1, t, .5); gain.connect(this.duck);
     for (const [kind, type, f, q, g, swell] of P.bed) { const s = c.createBufferSource(), k = c.createBiquadFilter(), v = c.createGain(), air = c.createGain(); s.buffer = this.noise[kind] || this.noise.brown; s.loop = true; s.playbackRate.value = rand(.94, 1.05); k.type = type; k.frequency.value = f; k.Q.value = q; v.gain.value = g; s.connect(k).connect(v).connect(air).connect(gain); beds.push({ air, wait: rand(2, 8) }); s.start(t, rand(0, s.buffer.duration - .1)); sources.push(s); if (swell || kind === 'fan') { const o = c.createOscillator(), d = c.createGain(); o.frequency.value = kind === 'fan' ? 3.1 : rand(.05, .12); d.gain.value = g * (kind === 'fan' ? .35 : swell * .55); o.connect(d).connect(v.gain); o.start(t); sources.push(o); } }
     this.layer = { gain, sources, beds }; this.engine = null;
