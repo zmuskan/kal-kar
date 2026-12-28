@@ -14,7 +14,7 @@ export const UNDER = .098; // from the hip joint down to what you are sitting on
 
 // Where the hip, knee and ankle end up on a surface `y` high, so that the soles rest on the floor. Heights are from the floor, z is forward.
 export function seated(frame, y, { tuck = .1 } = {}, floor = 0) {
-  const thigh = frame.hip - frame.knee, shin = frame.knee - frame.ankle, hip = y + UNDER * (frame.hip / .93), ankle = floor + frame.ankle;
+  const thigh = frame.hip - frame.knee, shin = frame.knee - frame.ankle, hip = y + UNDER * (frame.hip / .93) * (frame.m ? (frame.m.thigh + frame.m.hips) / 2 : 1), ankle = floor + frame.ankle;
   const kneeY = Math.min(hip + thigh * .55, ankle + shin * Math.cos(tuck)), drop = Math.max(-thigh, Math.min(thigh, hip - kneeY)), kneeZ = Math.sqrt(thigh * thigh - drop * drop);
   return { hip, knee: { y: hip - drop, z: kneeZ }, ankle: { y: ankle, z: kneeZ - shin * Math.sin(tuck) } };
 }

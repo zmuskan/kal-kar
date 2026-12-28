@@ -7,7 +7,7 @@
     "node": ">=22.9"
   },
   "scripts": {
-    "build": "esbuild game=game/main.js --bundle --format=esm --splitting --minify --target=es2022 --outdir=public/game --chunk-names=part-[name]-[hash] --log-level=warning",
+    "build": "node scripts/build.js",
     "prestart": "npm run build",
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test",

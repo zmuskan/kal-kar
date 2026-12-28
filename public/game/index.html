@@ -7,7 +7,14 @@
 <meta name="description" content="A life-progression game. Your real goals become small missions, and your city grows when you finish them. Development preview.">
 <link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#1d1f21">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KAL KAR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="style.css">
+<script src="early.js"></script>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="The city. Move with W A S D or the arrow keys."></canvas>
@@ -36,8 +43,8 @@
   <h1 id="name">KAL KAR</h1>
   <p class="line1">Stop postponing. Start progressing.</p>
   <p>Tell Zoya what you keep putting off. She finds one small step. When you really do it, your city grows.</p>
-  <div class="ways"><button id="enter" type="button">Enter the city</button><button id="enter-stuck" type="button">I’m stuck scrolling</button><button id="how" type="button">How to play</button></div>
-  <div class="opts"><label><input id="intro-sound" type="checkbox" checked> Sound</label><label id="intro-voice" hidden><input type="checkbox"> Zoya speaks aloud</label><label><span class="sr">Language</span><select id="intro-lang"><option value="en">English</option><option value="hi">Hinglish</option></select></label></div>
+  <div class="ways"><button id="enter" type="button">Enter the city</button><button id="enter-stuck" type="button">I’m stuck scrolling</button><button id="how" type="button">How to play</button><button id="create" type="button">Your character</button><button id="safety" type="button">Comfort and safety</button></div>
+  <div class="opts"><label><input id="intro-sound" type="checkbox" checked> Sound</label><label id="intro-voice" hidden><input type="checkbox"> Zoya speaks aloud</label><label><span class="sr">Language</span><select id="intro-lang"><option value="en">English</option><option value="hi">Hinglish</option></select></label><button id="install" type="button">Install the game</button></div>
   <p class="how keys">Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys, and press <kbd>E</kbd> to use things</p><p class="how thumbs">Left thumb walks. Drag anywhere else to look around. Near a door, a person or a seat, tap the button that names it.</p>
 </section>
 <p id="dev">Development preview</p>

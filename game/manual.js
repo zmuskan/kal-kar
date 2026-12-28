@@ -6,6 +6,8 @@ import { MODES } from './focus.js';
 import { HOLLOW } from './hollow/gate.js';
 import { FLOORS, THRONES } from './hollow/floors.js';
 import { THEMES } from './hollow/settings.js';
+import { WORKS, NEEDS, STEPS, APART, SAME } from './install.js';
+import { ADVISORY, CONFIRM, SUPPORT, SUPPORT_NOTE, GROUPS, reach } from './advice.js';
 
 /* A chapter is { id, title, parts }. A part is one of:
      'text'                    a paragraph          { h: 'text' }        a small heading
@@ -18,11 +20,11 @@ const DO = { delayed: 'Clear the blocked passage, turn off the alarms and reach 
 const hollow = [
   'The Hollow is an optional horror building at the far end of Studio Row. Nothing in it affects your goals, your missions or the city, and you never need to go in.',
   { h: 'Before you go in' },
-  'Walk up to the door, then press E or tap Enter. You can\u2019t go in during a focus session, so finish or pause that first. A warning always comes first, and Not now leaves you on the street.',
+  'It is the tall dark building with its name in red. Choose The Hollow on the Map, or in the City directory, to be shown the way or taken to its door. Then press E or tap Enter. You can\u2019t go in during a focus session, so finish or pause that first. A warning always comes first, and Not now leaves you on the street.',
   `It is meant to be disturbing: darkness, distorted figures, mirrors that show you wrongly, tight and flooded rooms, and unsettling sound.${whole ? ' It also has jump scares, some blood, faces full of holes and a ghostly child.' : ''} Its themes are avoidance, self-image, money worries, loneliness, being trapped and being overwhelmed${whole ? ', and also jealousy, grief, shame and dread' : ''}. Nothing inside can hurt you, and creatures never block your way.`,
   { h: 'Making it easier' },
   'Set these before you go in, or at any time from Comfort at the top of the screen.',
-  { list: ['How frightening: Gentle, Unsettling or Full. It starts at Unsettling.', `Creatures: All, Fewer or None.${whole ? ' The Little Guide: Often, Now and then or Never.' : ''}`, `Themes you can switch off: ${Object.values(THEMES).map(lower).join('; ')}.`, 'Flickering lights, captions for sounds, quieter overall, and separate volumes.', 'Floors to skip: any of them.'] },
+  { list: ['How frightening: Gentle, Unsettling or Full. It starts at Unsettling.', `Creatures: All, Fewer or None.${whole ? ' The Little Guide: Often, Now and then or Never.' : ''}`, `Themes you can switch off: ${Object.values(THEMES).map(lower).join('; ')}.`, 'Flickering lights, less movement, brightness, captions for sounds, quieter overall, and separate volumes.', 'Floors to skip: any of them.'] },
   { h: 'Leaving' },
   `Press X, or the Leave now button at the top, and you are back on the street at once.${whole ? ' During the ending, Skip jumps past a scene.' : ''} Movement, the camera, E and the action button work as they do in the city.`,
   { h: 'The floors' },
@@ -89,7 +91,7 @@ export const CHAPTERS = [
   { id: 'life', title: 'Home and daily life', parts: [
     'Your flat is in Nilgiri Residency on Nilgiri Lane. Walk up to its door and go in.',
     { h: 'At home' },
-    { list: ['Kitchen: cook, drink water, make chai, wash the dishes. What you cook can be eaten at the table or on the sofa.', 'Bathroom: use the toilet, wash your hands and face, brush your teeth, shower, start the washing. The door closes and the picture fades for anything private.', 'Wardrobe: change your body, skin, hair, clothes and accessories. Your look is saved.', 'Desk: start a mission or use the laptop. Bed: lie down. Sofa: read, rest or watch television.', 'Things you earn for the flat can be put out or put away.'] },
+    { list: ['Kitchen: cook, drink water, make chai, wash the dishes. What you cook can be eaten at the table or on the sofa.', 'Bathroom: use the toilet, wash your hands and face, brush your teeth, shower, start the washing. The door closes and the picture fades for anything private.', 'Wardrobe: opens Your character, with everything about how you look.', 'Desk: start a mission or use the laptop. Bed: lie down. Sofa: read, rest or watch television.', 'Things you earn for the flat can be put out or put away.'] },
     { h: 'Food, water and rest' },
     'You get a little hungry, thirsty or tired as you play. This only changes what is suggested first. It never stops you or costs you anything. It drifts down while you are away too, but only so far.',
     { h: 'Shops, food and chai' },
@@ -99,6 +101,17 @@ export const CHAPTERS = [
     'The neighbours have homes, work and routines of their own. Say hello, and stay close to talk a little longer. They remember that you have met. On long trips some of them take an auto, and in the rain most of them put up an umbrella or hurry home. If you stand near two people who are talking, you can read what they say. Sometimes somebody you know comes to your door, and you can let them in or not. Their lines are written in advance, not made by AI.',
     { h: 'Missions around the city' },
     'Some things offer a small real mission that suits them: the bookshelf and the noticeboard, desks in the study hall and co-work, the gym, the park and a few more. You can always say no.',
+  ] },
+  { id: 'character', title: 'Your character', parts: [
+    'Press Your character on the opening screen, open the wardrobe in your flat, or try something on at Thread & Fit. You can skip it and come back at any time. The city waits while it is open.',
+    { h: 'Looking at yourself' },
+    'Drag to turn round. Scroll, pinch or use the slider to come closer. Front, Side and Back turn you straight there. Undo takes back one change at a time.',
+    { h: 'What you can change' },
+    { list: ['Body: two frames, then sliders from height and weight to calves. Clothes are fitted to you.', 'Face: six faces to start from, then the shape of the face, eyes, eyebrows, nose, lips and ears, and facial hair.', 'Skin: one smooth line of tones from very fair to very deep, cooler or warmer, with freckles and moles.', 'Hair: 25 styles, from straight and wavy to afro, coils, locs, twists, box braids and cornrows, with length, fullness and parting.', 'Hair colour: any colour, and a second one as ends, ombre, highlights, lowlights, roots or two halves.', 'Clothes: 14 tops, 10 bottoms and 6 kinds of shoes, each in any colour. A sari comes with its own skirt.', 'Accessories: 20, each with its own colour. Only one thing is worn on the head at a time.'] },
+    { h: 'Colours and outfits' },
+    'Every colour has ready choices, three sliders and a box for a code such as #2f7f80. Keep this colour saves up to 16. In Preview you can see yourself in other light, walking or running, and save up to 12 outfits. An outfit keeps clothes and accessories, and leaves your face, body and hair alone.',
+    { h: 'What is saved' },
+    'Your character stays with your saved game. Friends in your group see how you look. They can\u2019t see your saved outfits or colours. Nothing here asks who you are.',
   ] },
   { id: 'friends', title: 'Friends', parts: [
     { steps: ['Press Friends, write a name and choose Start a group.', 'Press Invite a friend and send the link. Up to eight people can be in a group.', 'Your friend opens the link and presses Join them. They can also type the six-letter code.'] },
@@ -114,9 +127,28 @@ export const CHAPTERS = [
     { h: 'Challenge: power cut' },
     `Optional, for days when you want something harder. The city goes dark, and each finished mission of ${LINE_SECONDS / 60} minutes or more brings one of ${LINES} lines back. There is no deadline, you lose nothing you earned, and you can turn it off at any moment.`,
     { h: 'Less movement' },
-    'If your device is set to reduce motion, the game shortens fades and holds the camera still in scenes.',
+    'If your device is set to reduce motion, the game shortens fades and holds the camera still in scenes. You can also choose Less movement under Comfort and safety. It takes effect when you next open the page.',
+    { h: 'Picture quality' },
+    'Settings lets you choose Light, Standard or High, or leave it to the game. Light is meant for phones. Standard adds glow, soft shade in the corners and reflections on wet roads. High adds sharper shadows and shafts of evening light. A change takes effect when you reload the page.',
     { h: 'If something is slow or stuck' },
-    { list: ['The game lowers its own picture quality on a slow device.', 'Close other tabs, then reload the page. Your place and your missions are saved.', 'If the page says the records aren\u2019t answering, wait a minute and press Try again.'] },
+    { list: ['Under Settings, Picture you can choose Light, Standard or High. The game keeps your choice. With Choose for me it picks one, and picks something lighter if your device is slow.', 'Close other tabs, then reload the page. Your place and your missions are saved.', 'If the page says the records aren\u2019t answering, wait a minute and press Try again.'] },
+  ] },
+  { id: 'install', title: 'Installing the game', parts: [
+    'You can install KAL KAR so that it opens from its own icon, in its own window. It is free, and you can also go on playing in the browser. Press Install the game on the opening screen or in Settings. If your browser can do it for you, there is an Install now button. If not, the same page shows the steps.',
+    { h: 'On an iPhone or iPad' }, { steps: STEPS.ios }, APART,
+    { h: 'On an Android phone' }, { steps: STEPS.android }, { h: 'In Chrome or Edge on a computer' }, { steps: STEPS.chromium }, { h: 'In Safari on a Mac' }, { steps: STEPS.mac }, SAME,
+    { h: 'Without the internet' }, 'After you have opened the game once with a connection and let it finish loading, it can start without one, installed or not. These work:', { list: WORKS },
+    'These need the internet:', { list: NEEDS }, 'If you start without a connection, your missions and what you earned are not shown. They are safe, and come back when you are online and press Try again.',
+    { h: 'New versions' }, 'The game looks for a new version each time it opens. If one arrives while you are playing, a message asks whether to update now or later. If you choose later, it changes over once every window of the game has been closed.',
+    { h: 'Removing it' }, 'Remove it the way you remove other apps. On a computer, the app\u2019s own menu has Uninstall. On an iPhone, deleting the icon also deletes the game kept with it.',
+    { soft: 'Installing has been tested in Chromium only. It has not yet been tried on a real phone.' },
+  ] },
+  { id: 'safety', title: 'Age, content and safety', parts: [
+    `${ADVISORY.age}. ${ADVISORY.own}`, ...ADVISORY.short, { hidden: 'What it contains', parts: [{ list: ADVISORY.themes }] }, ...ADVISORY.after,
+    { h: 'The first time you play' }, `The game asks you to agree to this: \u201C${CONFIRM.text}\u201D It is your own word, and the game does not check it. ${CONFIRM.soft}`, 'To read the notice again, press Comfort and safety on the opening screen or in Settings.',
+    { h: 'If you need to talk to someone' }, { list: SUPPORT.map(s => `${s.name}: ${s.numbers.join(' or ')}. ${s.text}`) }, { soft: SUPPORT_NOTE },
+    { h: 'Playing with friends' }, { list: GROUPS },
+    { h: 'Reporting a problem' }, reach(),
   ] },
   { id: 'missing', title: 'Not available yet', parts: [
     'So that you don\u2019t look for things that aren\u2019t there:',

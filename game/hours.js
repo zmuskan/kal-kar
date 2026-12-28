@@ -2,6 +2,7 @@
 // Pure numbers, like daylight.js, so all of it can be tested without a screen.
 export const HOURS = {
   'DAILY KIRANA': [7, 22.5], 'CHAI ADDA': [6.5, 23], 'SLOW COFFEE': [8, 23], 'FRAME HOUSE': [10, 20.5], 'KAGAZ BOOKS': [10, 21], 'BLOOM FLORIST': [8, 21], 'THREAD & FIT': [10, 21], 'WASH & FOLD': [8, 20], 'FIXIT ELECTRONICS': [10.5, 20.5],
+  'MITHAI GHAR': [8, 22.5], 'BARTAN BHANDAR': [10, 20], 'CHASHMA POINT': [10.5, 20.5], 'MASTERJI TAILORS': [10, 20], 'PATANG STATIONERY': [8, 20.5], 'TAALA CHAABI': [9.5, 19.5], 'RANG HARDWARE': [9, 20], 'SUR MUSIC': [11, 20.5], 'CHAPPAL CORNER': [10, 21], 'NAANKHATAI BAKERY': [7, 21.5], 'COPY & PRINT': [8.5, 20.5], 'GHADI WALA': [10.5, 20], 'CYCLE DOCTOR': [8, 19.5], 'SAREE MAHAL': [10.5, 21], 'KULFI CORNER': [11, 23.5], 'KHILONA TOYS': [10, 21], 'MOBILE HOSPITAL': [10.5, 21.5], 'NEW LOOK SALON': [9, 21], 'MASALA MANDI': [8, 20.5], 'DIYA LIGHTS': [10, 20.5],
   // These never shut, because you can walk in to two of them at any hour and somebody always needs the third.
   'DUM FITNESS': [0, 24], 'SWAD DHABA': [0, 24], 'NIGHT PHARMACY': [0, 24],
 };

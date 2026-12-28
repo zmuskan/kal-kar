@@ -4,6 +4,7 @@ import { seeded, tint } from './kit.js';
 import { foliage, GREENS } from './props.js';
 import { signUV } from './materials.js';
 import { inHome } from './home.js';
+import { roomDetails } from './details.js';
 const OAK = '#8a6a4c', DARK = '#5a4334', IRON = '#2d2f32', STEEL = '#9a9b99', WARM = new THREE.Color(2.4, 1.75, 1.05);
 // `out` is where the door leads: two steps outside, facing the street.
 export const ROOMS = {
@@ -25,7 +26,7 @@ export function shell(k, city, id, { floor, floorColour, wall, low, lamps }) {
   const { x: X, w: W, d: D, h: H } = ROOMS[id]; k.zone = `room-${id}`; k.at(X, 0, 0);
   k.quad(floor, [-W / 2, 0, D / 2], [W / 2, 0, D / 2], [W / 2, 0, -D / 2], [-W / 2, 0, -D / 2], floorColour); k.quad('plaster', [-W / 2, H, -D / 2], [W / 2, H, -D / 2], [W / 2, H, D / 2], [-W / 2, H, D / 2], '#b9b1a2');
   for (const [x, z, t, L] of [[0, -D / 2, 0, W], [W / 2, 0, -Math.PI / 2, D], [0, D / 2, Math.PI, W], [-W / 2, 0, Math.PI / 2, D]]) k.within(x, 0, z, t, () => { k.wall('plaster', -L / 2, L / 2, low ? 1.15 : 0, H, 0, [], wall); if (low) { k.quad('trim', [-L / 2, 0, 0], [L / 2, 0, 0], [L / 2, 1.15, 0], [-L / 2, 1.15, 0], low); k.box('trim', 0, 1.15, .01, L, .05, .03, tint(low, .7)); } k.box('trim', 0, 0, .012, L, .1, .024, tint(wall, .8)); k.solid(0, 0, L + .4, .4, H); });
-  k.solid(0, 0, W, D, .5, H + .05);
+  k.solid(0, 0, W, D, .5, H + .05); roomDetails(k, { W, D, H });
   // The door out, on the front wall by the right-hand corner
   k.within(W / 2 - 1.5, 0, D / 2 - .03, Math.PI, () => { k.box('trim', 0, 0, 0, 1.14, 2.25, .06, '#c9c0b0'); k.box('wood', 0, 0, .03, .96, 2.12, .05, '#6a4a37'); k.box('glow', 0, 1.2, .06, .6, .7, .01, '#a8896a'); k.box('metal', -.38, .95, .09, .03, .25, .04, '#c9a562'); k.box('glow', 0, 2.36, .02, .42, .16, .03, '#7f9a6a'); const q = k.world(0, 0, .8); city.spots.push({ id: `out-${id}`, district: id, x: q.x, z: q.z, r: 1.05, label: 'Go out', act: true }); });
   for (const [x, z] of lamps) { k.box('metal', x, H - .32, z, 1.5, .05, .2, IRON); k.quad('glow', [x - .72, H - .325, z - .08], [x + .72, H - .325, z - .08], [x + .72, H - .325, z + .08], [x - .72, H - .325, z + .08], WARM); for (const s of [-.6, .6]) k.box('metal', x + s, H - .3, z, .012, .3, .012, IRON); city.lamps.push(k.world(x, H - .7, z)); }
@@ -57,7 +58,7 @@ function cowork(k, city) {
 }
 function gym(k, city) {
   const { x: X, w: W, d: D } = ROOMS.gym, r = seeded(73); shell(k, city, 'gym', { floor: 'trim', floorColour: '#4a4c4e', wall: '#9a9486', low: '#5b4a3f', lamps: [[-3, -1], [3, -1], [0, 2.4]] }); wallSign(k, 'DUM FITNESS', 0, 2.45, -D / 2 + .03, 0, 2.6);
-  k.quad('glass', [-4.6, .3, -D / 2 + .03], [4.6, .3, -D / 2 + .03], [4.6, 2.3, -D / 2 + .03], [-4.6, 2.3, -D / 2 + .03], '#a9aeac'); for (let i = 0; i <= 4; i++) k.box('metal', -4.6 + i * 2.3, .28, -D / 2 + .04, .04, 2.04, .02, IRON);
+  city.mirrors.push({ x: X, y: 1.3, z: -D / 2 + .03, w: 9.2, h: 2, turn: 0, zone: 'room-gym' }); for (let i = 0; i <= 4; i++) k.box('metal', -4.6 + i * 2.3, .28, -D / 2 + .04, .04, 2.04, .02, IRON);
   city.mats = []; for (let i = 0; i < 4; i++) { const x = -3.6 + i * 2.05, z = -1.6; k.box('cloth', x, 0, z, .8, .018, 1.9, ['#5b6450', '#8d4f38', '#4d5a66', '#8a7a5a'][i], { skip: 'u' }); city.mats.push({ x: X + x, z, turn: Math.PI }); }
   for (const s of [0, 1]) k.within(-W / 2 + 1.5, 0, 1.0 + s * 1.7, Math.PI / 2, () => { k.box('rubber', 0, .12, 0, .62, .06, 1.7, '#1f2022'); for (const q of [-.36, .36]) { k.box('metal', q, 0, 0, .1, .2, 1.8, '#6b6d6e'); k.tube('metal', [[q, .2, .75], [q, 1.15, .82], [q, 1.1, .3]], .025, STEEL, 6, 8); } k.box('metal', 0, 1.1, .84, .7, .28, .08, IRON); k.box('glow', 0, 1.16, .795, .4, .14, .01, '#8fae8a'); k.solid(0, .1, .85, 1.9, 1.2, 0, 'metal'); });
   k.within(W / 2 - .4, 0, -1.2, -Math.PI / 2, () => { for (let row = 0; row < 3; row++) { k.box('metal', 0, .3 + row * .38, 0, 3, .05, .34, IRON); for (let i = 0; i < 8; i++) k.within(-1.3 + i * .37, .42 + row * .38, 0, 0, () => { k.geo('metal', new THREE.CylinderGeometry(.016, .016, .28, 8).rotateX(Math.PI / 2), STEEL); for (const s of [-1, 1]) k.geo('rubber', new THREE.CylinderGeometry(.05 + i * .004, .05 + i * .004, .08, 6).rotateX(Math.PI / 2), '#26282a', new THREE.Matrix4().makeTranslation(0, 0, s * .1)); }); } for (const s of [-1.45, 1.45]) k.box('metal', s, 0, 0, .06, 1.2, .36, IRON); k.solid(0, 0, 3.1, .5, 1.3, 0, 'metal'); });

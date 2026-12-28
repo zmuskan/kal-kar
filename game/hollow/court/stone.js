@@ -49,8 +49,13 @@ float seg(vec2 p, vec2 a, vec2 b){ vec2 q = p - a, d = b - a; return length(q - 
 float glyph(vec2 q){ vec2 i = floor(q), f = fract(q) - .5; float d = 9., k = h2(i); for (int n = 0; n < 3; n++) { float a = h2(i + float(n) * 7.1), b = h2(i + float(n) * 3.7 + 2.); vec2 A = vec2(floor(a * 3.) - 1., floor(fract(a * 9.) * 3.) - 1.) * .3, B = vec2(floor(b * 3.) - 1., floor(fract(b * 9.) * 3.) - 1.) * .3; d = min(d, seg(f, A, B + vec2(.001))); } if (k > .8) d = min(d, abs(length(f) - .26)); float w = fwidth(q.x) + fwidth(q.y); return smoothstep(.075 + w, .045, d) * smoothstep(.9, .3, w); }
 // A long procession, cut into the wall: some kneel, some carry, some are far too tall.
 float crowd(vec2 q){ vec2 i = floor(q), f = fract(q) - vec2(.5, 0.); float k = h2(i), T = .5 + .42 * k, b = fract(k * 7.), l = .13 * sin(k * 40.); float d = seg(f, vec2(0., .06), vec2(l, T * .72)) - .1 - .05 * b * (1. - f.y); d = min(d, length(f - vec2(l * 1.2, T * .9)) - .075 - .03 * b); d = min(d, seg(f, vec2(l, T * .62), vec2(l + (b > .5 ? .28 : -.26), T * (b > .7 ? 1.05 : .45))) - .025); float w = fwidth(q.x) + fwidth(q.y); return smoothstep(.02 + w, -.01, d) * smoothstep(1.2, .3, w); }
+#ifdef FINE
+// The way a carved or beaten thing faces, from its height; and a rough idea of the hall round it, for anything that shines.
+vec3 raised(vec3 n, float h){ vec3 a = dFdx(vP), b = dFdy(vP), r = cross(b, n), s = cross(n, a); float d = dot(a, r); return normalize(abs(d) * n - sign(d) * (dFdx(h) * r + dFdy(h) * s) + 1e-9 * n); }
+vec3 around(vec3 R, float soft){ vec3 e = high * (.7 + .9 * R.y) + gold * .1 * smoothstep(-.5, .1, R.y) * smoothstep(.75, .0, R.y) * (.55 + .45 * sin(atan(R.x, R.z) * 18. + R.y * 6.)) * flick; for (int s = 0; s < 5; s++) { vec3 L = spot[s].xyz - vP; float l = length(L), k = spot[s].w; e += tone[s] * pow(max(0., dot(R, L / l)), soft) * 1.6 / (1. + l * l / (k * k) * 3.); } return e; }
+#endif
 void main(){
-  float K = floor(vK.x + .5), par = vK.y, f = vK.z; vec3 N = normalize(vN), E = normalize(cameraPosition - vP), M = abs(vM), c = vC, add = vec3(0.); if (!gl_FrontFacing) N = -N; vec3 o = vO * f;
+  float K = floor(vK.x + .5), par = vK.y, f = vK.z, pl_ = 0.; vec3 N = normalize(vN), E = normalize(cameraPosition - vP), M = abs(vM), c = vC, add = vec3(0.); if (!gl_FrontFacing) N = -N; vec3 o = vO * f;
 #ifdef FIGURE
   o += vPh;
 #endif
@@ -59,7 +64,7 @@ void main(){
   else if (K < 1.5) { float rot = smoothstep(.62 - par * .4, .8 - par * .3, g); c = mix(c * (.55 + .8 * b), vec3(.014, .008, .008), rot); shine = mix(1.4, .3, rot); rough = 34.; }
   else if (K < 2.5) { float weave = .8 + .2 * sin(uv.x * f * 60.) * sin(uv.y * f * 60.) * smoothstep(1., 0., fwidth(uv.x) * f * 60.); c *= (.5 + .8 * a) * weave; shine = .1; rough = 9.; if (par > .01) { vec2 w = M.y > .8 ? vO.xz * f * 1.6 : vec2(atan(vO.x, vO.z + .001) * max(.4, length(vO.xz)), vO.y) * f * 1.6; float bd = abs(fract(w.y * (.12 + par * .3) + par * 7.) - .5) * 2., m = glyph(vec2(w.x * 2., w.y) * 1.4) * step(1. - par, fract(floor(w.y * 1.4) * .37)) + smoothstep(.05, .02, abs(bd - .5)) * .7 * step(.25, par); m *= smoothstep(.3, .55, a + .25 * b); float live = .6 + .4 * sin(t * .4 + w.y * 2. + w.x * 3.); c = mix(c, vec3(.34, .22, .08) * live, clamp(m, 0., 1.) * .85); shine += m * .9; } }
   else if (K < 3.5) { // the King: old black stone, plates of cracked china, and something moving underneath
-    float pl = smoothstep(.45, .6, vn(o * .7 + 11.)), cr = 1. - smoothstep(0., .04, abs(vn(o * 1.6 + 3.) + .25 * b - .6)); vec3 st = vec3(.055, .05, .052) * (.6 + g), ch = vec3(.42, .385, .33) * (.6 + .55 * b); c = mix(st, ch, pl * .8 * (.35 + .65 * c.r)) * (.45 + .75 * c.g); c *= 1. - cr * .9; float flow = vn(vec3(o.x * 2.2, o.y * .9 - t * .13, o.z * 2.2) + vn(o * 1.7 + t * .05) * 1.4), line = 1. - smoothstep(0., .03, abs(flow - .5)); c *= 1. - line * .6 * par; add += vec3(.5, .09, .03) * line * par * .13 * (.6 + .4 * sin(t * .7 + o.y)); shine = .5; rough = 18.; ink = .12; }
+    float pl = pl_ = smoothstep(.45, .6, vn(o * .7 + 11.)), cr = 1. - smoothstep(0., .04, abs(vn(o * 1.6 + 3.) + .25 * b - .6)); vec3 st = vec3(.055, .05, .052) * (.6 + g), ch = vec3(.42, .385, .33) * (.6 + .55 * b); c = mix(st, ch, pl * .8 * (.35 + .65 * c.r)) * (.45 + .75 * c.g); c *= 1. - cr * .9; float flow = vn(vec3(o.x * 2.2, o.y * .9 - t * .13, o.z * 2.2) + vn(o * 1.7 + t * .05) * 1.4), line = 1. - smoothstep(0., .03, abs(flow - .5)); c *= 1. - line * .6 * par; add += vec3(.5, .09, .03) * line * par * .13 * (.6 + .4 * sin(t * .7 + o.y)); shine = .5; rough = 18.; ink = .12; }
   else if (K < 4.5) { float cr = 1. - smoothstep(0., .02 + .02 * par, abs(vn(o * 1.3 + 5.) + .3 * vn(o * 4.) - .66)); c *= .9 + .14 * a; c = mix(c, vec3(.02, .012, .014), cr * par); shine = .8; rough = 60.; }
   else if (K < 5.5) { add = c * par * mix(1., flick, .6); c = vec3(0.); shine = 0.; }
   else if (K < 6.5) { c *= .5 + .8 * g; ink = 1.; shine = .15; }
@@ -68,18 +73,29 @@ void main(){
   else if (K < 9.5) { c *= .4 + .9 * vn(vec3(o.x * 6., o.y * .3, o.z * 6.)); shine = .5; rough = 14.; }
   else if (K < 10.5) { shine = 2.6; rough = 90.; add = c * par; }
   else { shine = 3.; rough = 70.; add = c * .25 * (.6 + .4 * sin(t + vO.x)); c *= .3; }
+#ifdef FINE
+  float near = smoothstep(34., 8., vD), relief_ = 0.; if (near > 0.) {
+    if (K < .5) relief_ = (b * .05 + (par > .5 ? .09 * (par > 1.5 ? crowd(uv * f * .5) : glyph(uv * f * 1.1)) : 0.)) / f;
+    else if (K < 1.5) { float w = sin(uv.x * f * 9. + 2.4 * sin(uv.y * f * 5.)) * sin(uv.y * f * 9. + 2.4 * sin(uv.x * f * 5.)); relief_ = (.02 * smoothstep(-.1, .25, w) + .03 * vn(o * 7.)) / f; c *= .8 + .35 * smoothstep(-.1, .25, w); }
+    else if (K < 2.5) { relief_ = (.014 * sin(uv.x * f * 60.) * sin(uv.y * f * 60.) * smoothstep(12., 3., vD) + .05 * vn(vec3(o.x * 2.6, o.y * .5, o.z * 2.6))) / f; }
+    else if (K < 3.5) relief_ = (.05 * b + .02 * vn(o * 9.) + .06 * pl_) / f; else if (K < 4.5) relief_ = .008 * vn(o * 11.) / f; else if (K > 5.5 && K < 6.5) relief_ = .04 * vn(vec3(o.x * 8., o.y * 1.2, o.z * 8.)) / f; else if (K > 8.5 && K < 9.5) relief_ = .03 * vn(vec3(o.x * 14., o.y * .5, o.z * 14.)) / f;
+    N = raised(N, relief_ * near); if (dot(N, E) < .02) N = normalize(N + E * .1); }
+#endif
   // Lamps in two endless rows, then a handful placed by hand, then the little light you carry.
   vec3 dif = vec3(0.), spc = vec3(0.); float z = clamp(floor((vP.z - row.w) / row.z + .5) * row.z + row.w, ends.x, ends.y);
   for (int s = 0; s < 2; s++) { vec3 L = vec3(s == 0 ? row.x : -row.x, row.y, z) - vP; float l = length(L); L /= l; float at = flick / (1. + l * l * .035); dif += gold * at * max(0., dot(N, L) * .8 + .2); spc += gold * at * pow(max(0., dot(N, normalize(L + E))), rough); }
   for (int s = 0; s < ${SPOTS}; s++) { vec3 L = spot[s].xyz - vP; float l = length(L), R = spot[s].w; L /= l; float at = 1. / (1. + (l * l) / (R * R) * 6.); dif += tone[s] * at * max(0., dot(N, L) * .75 + .25); spc += tone[s] * at * pow(max(0., dot(N, normalize(L + E))), rough); }
   { vec3 L = you + vec3(0., 1.7, 0.) - vP; float l = length(L); L /= l; float at = torch / (1. + l * l * .12); dif += vec3(.9, .84, .72) * at * max(0., dot(N, L) * .7 + .3); spc += vec3(.9, .84, .72) * at * .4 * pow(max(0., dot(N, normalize(L + E))), rough); }
   dif += high * (.5 + .5 * N.y) * (1. + vP.y * .02); float edge = pow(1. - max(0., dot(N, E)), 3.); vec3 L0 = c * dif + spc * shine * .5 * (c * 2. + .04) + high * edge * .9;
+#ifdef FINE
+  { float fr = .06 + .94 * pow(1. - max(0., dot(N, E)), 5.); vec3 R = reflect(-E, N); if (K > .5 && K < 1.5) L0 += around(R, 14.) * c * 2.6 * min(1.4, shine); else if (K > 3.5 && K < 4.5 || K > 7.5 && K < 8.5) L0 += around(R, 30.) * fr * shine * .8; else if (K > 9.5) { L0 += around(R, 60.) * (fr + .12) * 1.6; if (K > 10.5) { float g2 = pow(max(0., dot(refract(-E, N, .5), normalize(vec3(sin(t * .3), .6, cos(t * .3))))), 6.); L0 += vC * g2 * 2.4 * flick; } } else L0 += around(R, 8.) * fr * shine * .5; }
+#endif
   if (ink > 0.) { float tn = clamp(dot(L0, vec3(.4, .4, .2)) * 4.5, 0., 1.), q = vO.y * f * 9. + vn(o * 1.5) * 5. + vO.x * f * 3., w = fwidth(q), h = smoothstep(.75 - tn * .9, 1.05 - tn * .7, abs(fract(q) - .5) * 2.); L0 *= mix(1., mix(.3, 1.2, mix(h, .7, clamp(w * 1.5, 0., 1.))), ink); }
-  L0 = L0 * dark + add * mix(1., dark, .9); float fd = 1. - exp(-vD * vD * thick * thick); fd = max(fd, smoothstep(26., 95., vP.y) * .85 * smoothstep(20., 60., vD)); gl_FragColor = vec4(mix(L0, fog * dark, fd), 1.);
+  L0 = L0 * dark + add * mix(1., dark, .9); float fd = 1. - exp(-vD * vD * thick * thick); fd = max(fd, smoothstep(26., 95., vP.y) * .85 * smoothstep(20., 60., vD)); gl_FragColor = vec4(mix(L0, fog * dark, fd), 1.); if (any(isnan(gl_FragColor))) gl_FragColor = vec4(0., 0., 0., 1.); gl_FragColor.rgb = min(gl_FragColor.rgb, 24.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
-export function stone(U, { figure = false, side = THREE.FrontSide } = {}) { return new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side, ...(figure && { defines: { FIGURE: '' } }) }); }
+export function stone(U, { figure = false, fine = false, side = THREE.FrontSide } = {}) { return new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side, defines: { ...(figure && { FIGURE: '' }), ...(fine && { FINE: '' }) } }); }
 
 // Shapes, gathered into one mesh. Positions are in metres where the thing stands; `f` is how fine its surface is.
 export class Mason {

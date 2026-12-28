@@ -1,6 +1,13 @@
 // The building as the city sees it: eight floors of wet concrete that nobody has got round to pulling down.
 import { seeded, tint } from '../kit.js';
 import { wallLamp } from '../buildings.js';
+import * as THREE from 'three';
+
+// The name, in bent glass tube. Each letter is drawn in a box one high and two thirds wide.
+const LETTERS = { T: [[[0, 1], [.66, 1]], [[.33, 1], [.33, 0]]], H: [[[0, 0], [0, 1]], [[.62, 0], [.62, 1]], [[0, .5], [.62, .5]]], E: [[[.56, 1], [0, 1], [0, 0], [.56, 0]], [[0, .5], [.46, .5]]], O: [[[.31, 1], [.06, .84], [0, .5], [.06, .16], [.31, 0], [.56, .16], [.62, .5], [.56, .84], [.31, 1]]], L: [[[0, 1], [0, 0], [.54, 0]]], W: [[[0, 1], [.16, 0], [.35, .7], [.54, 0], [.7, 1]]] };
+function neon(k, word, x, y, h, { down = false, dead = -1 } = {}) {
+  const on = new THREE.Color(2.5, .34, .2), off = '#3a1512', step = .9 * h; [...word].forEach((c, i) => { const X = x + (down ? 0 : i * step), Y = y - (down ? i * h * 1.22 : 0); for (const line of LETTERS[c] || []) for (let j = 1; j < line.length; j++) k.tube('glow', [line[j - 1], line[j]].map(([a, b]) => [X + a * h, Y + b * h, 0]), h * .036, i === dead ? off : on, 5, 1); });
+}
 
 // Drawn in a plot `w` wide with the street at +z, like every other building on the row.
 export function abandoned(k, { w = 14, d = 11 } = {}) {
@@ -22,5 +29,8 @@ export function abandoned(k, { w = 14, d = 11 } = {}) {
   k.quad('plaster', [-1.5, 0, -1.6], [1.5, 0, -1.6], [1.5, 3.2, -1.6], [-1.5, 3.2, -1.6], '#1b1b19'); for (const s of [-1, 1]) k.quad('plaster', s < 0 ? [-1.5, 0, -.5] : [1.5, 0, -1.6], s < 0 ? [-1.5, 0, -1.6] : [1.5, 0, -.5], s < 0 ? [-1.5, 3.2, -1.6] : [1.5, 3.2, -.5], s < 0 ? [-1.5, 3.2, -.5] : [1.5, 3.2, -1.6], '#262622'); k.quad('stone', [-1.5, .02, 0], [1.5, .02, 0], [1.5, .02, -1.6], [-1.5, .02, -1.6], '#3b3a35');
   k.box('wood', 0, 0, -1.55, 1.5, 2.4, .06, '#33261c'); k.box('glow', -.02, .02, -1.5, .05, 2.3, .01, '#b0713a'); for (let i = 0; i < 9; i++) { const x = -1.45 + i * .1; k.box('metal', x, .02, -.06, .02, 3.1, .02, '#5a3524'); if (i < 8) for (let j = 0; j < 5; j++) k.tube('metal', [[x, .2 + j * .6, -.05], [x + .1, .5 + j * .6, -.05]], .008, '#5a3524', 4, 1); }
   k.box('stone', 0, 3.3, .6, 4.4, .24, 1.5, '#45453f'); for (const s of [-1, 1]) { k.box('stone', s * 1.95, 0, 1.1, .34, 3.3, .34, '#50514a'); k.solid(s * 1.95, 1.1, .34, .34, 3.3); } wallLamp(k, .0, 3.0, .28); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.within(s * 4.4, 1 + i * .5, -.1, 0, () => k.slab('wood', [[-1.6, -.1 + r() * .16], [1.6, -.14 + r() * .24], [1.6, .12 + r() * .16], [-1.6, .1 + r() * .16]], 0, .05, tint('#5a4a3a', .6 + r() * .4), .006));
+  // Its name over the porch, and again end-on, so that it can be read from either way along the street.
+  k.box('metal', 0, 3.54, 1.27, 4.5, .05, .05, '#1e1d1b'); k.box('metal', 0, 4.42, 1.27, 4.5, .04, .04, '#1e1d1b'); for (const x of [-2.2, -1.1, 0, 1.1, 2.2]) k.box('metal', x, 3.54, 1.25, .035, .92, .035, '#1e1d1b'); k.within(0, 0, 1.32, 0, () => { neon(k, 'THE', -2.16, 3.68, .62); neon(k, 'HOLLOW', -.3, 3.68, .45 * 1.0); });
+  const sign = [w / 2 - .5, 9, 1.2]; k.box('metal', sign[0], sign[1], sign[2], .16, 7.7, 1.45, '#1a1917'); for (const y of [9.6, 12.8, 16]) k.box('metal', sign[0], y, .3, .06, .06, .7, '#2a2622'); for (const s of [-1, 1]) k.within(sign[0] + s * .11, 0, sign[2], s * Math.PI / 2, () => neon(k, 'HOLLOW', -.33, 15.45, 1, { down: true, dead: 4 }));
   k.solid(0, -d / 2, w, d, H + 3);
 }

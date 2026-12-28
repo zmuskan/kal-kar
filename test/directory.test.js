@@ -8,7 +8,9 @@ import { ROOMS } from '../game/rooms.js';
 import { HOMES, PEOPLE } from '../game/lives.js';
 import { isOpen, HOURS } from '../game/hours.js';
 import { directory, directoryPage, statusOf, hoursOf, addressOf, hourText, KINDS } from '../game/directory.js';
+import { PLACES } from '../game/places.js';
 import { CHAPTERS, markdown } from '../game/manual.js';
+import { advisoryPage } from '../game/advice.js';
 const city = buildCity(), ways = new Ways(city.solids), all = directory(city), { places, shut } = all, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 test('every door, stall and home in the city is in the directory once, and nothing else is', () => {
@@ -16,7 +18,7 @@ test('every door, stall and home in the city is in the directory once, and nothi
   for (const id of Object.keys(ROOMS)) assert.equal(places.filter(p => p.enter && far(p, ROOMS[id].out) < 2.5).length, 1, id); for (const h of Object.values(HOMES)) assert.equal(places.filter(p => p.name === h.name).length, 1, h.name);
   assert.equal(new Set(places.map(p => p.name)).size, places.length); assert.equal(new Set(places.map(p => p.id)).size, places.length); for (const p of places) { assert.ok(KINDS.includes(p.kind), p.kind); assert.ok(p.name && p.what && p.address, p.name); assert.ok(p.can.length || p.kind === 'Homes', p.name); }
   // A shop front is either a way in or named as scenery, never both.
-  assert.equal(shut.length + places.filter(p => p.front).length, city.kit.shutters.length); assert.ok(!places.some(p => p.name === 'The Hollow'), 'hidden while its door is not in the city');
+  assert.equal(shut.length + places.filter(p => p.front).length, city.kit.shutters.length); { const h = places.filter(p => p.name === 'The Hollow'), door = city.spots.find(s => s.id === 'hollow-door'); assert.equal(h.length, 1, 'anybody can look up The Hollow'); assert.ok(Math.hypot(h[0].x - door.x, h[0].z - door.z) < door.r, 'and Go now puts you within reach of its door'); assert.match(h[0].what, /optional horror.*warns you/i); assert.equal(PLACES.filter(p => p.id === 'hollow').length, 1, 'and it is on the map'); }
 });
 test('a new stall shows up in the directory by itself', () => { const more = { ...city, spots: [...city.spots, { id: 'juice', district: 'home', x: 6, z: 52, r: 1, label: 'Have a juice', act: true }] }; const p = directory(more).places.find(p => p.id === 'juice'); assert.equal(p.name, 'Have a juice'); assert.equal(p.address, '25 Nilgiri Lane'); });
 test('addresses are on the right street, and no two working places share one', () => {
@@ -29,10 +31,10 @@ test('hours and opening are the ones the shutters keep, and an absent keeper is 
   const k = places.find(p => p.name === 'Daily Kirana'), raju = places.find(p => p.id === 'chai'); assert.equal(hoursOf(k), `${hourText(HOURS['DAILY KIRANA'][0])} to ${hourText(HOURS['DAILY KIRANA'][1])}`); assert.match(statusOf(k, 12, () => false).text, /Mohan is not at the counter/); assert.equal(statusOf(raju, 12, () => false).open, false); assert.equal(statusOf(raju, 12, () => true).open, true); assert.match(hoursOf(raju), /6 am to 1:30 pm/); assert.deepEqual([hourText(0), hourText(12), hourText(13.6), hourText(23.999)], ['12 am', '12 pm', '1:36 pm', '12 am']);
   assert.equal(places.flatMap(p => p.lives || []).length, PEOPLE.length);
 });
-test('the two pages in docs are the same as the game', () => { const read = n => readFileSync(new URL(`../docs/${n}`, import.meta.url), 'utf8'), say = 'run "npm run docs"'; assert.equal(read('PLAYER_MANUAL.md'), markdown(), say); assert.equal(read('CITY_DIRECTORY.md'), directoryPage(all), say); });
+test('the two pages in docs are the same as the game', () => { const read = n => readFileSync(new URL(`../docs/${n}`, import.meta.url), 'utf8'), say = 'run "npm run docs"'; assert.equal(read('PLAYER_MANUAL.md'), markdown(), say); assert.equal(read('CONTENT_ADVISORY.md'), advisoryPage(), say); assert.equal(read('CITY_DIRECTORY.md'), directoryPage(all), say); });
 test('the manual names keys and buttons that exist', () => {
   const src = ['main', 'talk', 'plan', 'options', 'friends', 'input', 'daily', 'meet'].map(n => readFileSync(new URL(`../game/${n}.js`, import.meta.url), 'utf8')).join('\n') + readFileSync(new URL('../public/game/index.html', import.meta.url), 'utf8'), words = JSON.stringify(CHAPTERS);
   for (const k of CHAPTERS.find(c => c.id === 'controls').parts.flatMap(p => p.keys || []).flatMap(([k]) => (Array.isArray(k) ? k : []))) assert.ok(k === 'Shift' || k === '?' ? src.includes(`'${k}'`) || src.includes(k) : k === 'Esc' || k === 'Enter' || src.includes(`Key${k}`), k);
   for (const b of ['Let\\u2019s go', 'Make it easier', 'Begin it with me', 'Not today', 'Start now', 'Take me there', 'Drop it', 'Remind me', 'Did some', 'Not now', 'Start a group', 'Invite a friend', 'Join them', 'Talk with voice', 'Delete everything of mine']) { assert.ok(words.includes(JSON.parse(`"${b}"`)), `manual: ${b}`); assert.ok(src.includes(b), `game: ${b}`); }
-  assert.equal(CHAPTERS.find(c => c.id === 'hollow').live, false); assert.ok(!words.includes('TODO'));
+  assert.equal(CHAPTERS.find(c => c.id === 'hollow').live, true); assert.ok(!words.includes('TODO'));
 });

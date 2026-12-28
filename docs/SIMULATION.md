@@ -45,8 +45,13 @@ All five have a first working version on `main`.
 - **Rain** (`town.js`, `sound.js`). It has a sound, which is muffled indoors. It does not fall under awnings and balconies, worked out once from a height picture of the city. You and two neighbours in three put up an umbrella, the benches empty, and people mention it.
 - **Bodies** (`character.js`, `lives.js`). Everyone has their own height, width and posture.
 
+## Third round
+
+- **Motorcycles** (`street.js`, `traffic.js`). Parked beside the scooters and ridden in the traffic. Riders of both hold the handlebars.
+- **Shopfronts** (`buildings.js`, `materials.js`, `hours.js`). 32 fronts with 32 names. What stands on the shelves and in the window belongs to the shop.
+
 ## Not done
 
 - Neighbours never use live AI. The words are all written.
 - The home life of a neighbour is not shown: they go in at the front door and come out again.
-- The florist, the electronics shop and the other small shops cannot be entered.
+- Six shops can be entered. The other 26 shopfronts each have their own name, goods, window and hours, and no inside.

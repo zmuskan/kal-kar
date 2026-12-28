@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { seeded, tint } from './kit.js';
 import { roomUV, signUV } from './materials.js';
 import { STYLE, personal } from './desi.js';
+import { fixings } from './details.js';
 import { acUnit, foliage, waterTank, GREENS } from './props.js';
 
 const IRON = '#2d2f32', LIGHT = new THREE.Color(1.15, .8, .5);
@@ -28,17 +29,55 @@ function balcony(k, x, y, z, w, d, colour, style, rnd) {
   if (q < .3) { k.tube('metal', [[L, y + 1.75, z + d * .6], [x, y + 1.7, z + d * .6], [R, y + 1.75, z + d * .6]], .008, '#c9c4b8', 4, 6); const C = ['#a3927a', '#6f7d80', '#8d5a47', '#d6cdbb', '#7a8068']; for (let i = 0; i < 4; i++) { const px = L + .25 + (w - .5) * i / 4, cw = .3 + rnd() * .2, h = .5 + rnd() * .4; k.box('cloth', px + cw / 2, y + 1.72 - h, z + d * .6, cw, h, .012, C[Math.floor(rnd() * 5)]); } }
 }
 
+// What each kind of shop keeps on its shelves: the colours, and how wide and tall one thing is.
+const STOCK = {
+  books: { c: ['#8d4a38', '#c9b48c', '#4f6160', '#7b7a52', '#d9cbb0', '#3f4750'], w: [.05, .06], h: [.2, .17], gap: .004 }, food: { c: ['#b98a4b', '#7f8a55', '#c4b596', '#96533a', '#d5c6a2'] }, cloth: { c: ['#7d6a5a', '#a89a86', '#59645e', '#8c5a48', '#403f42'], w: [.3, 0], h: [.16, .1] }, tech: { c: ['#3c4146', '#7c8a8c', '#b7b7ae', '#525a5a'] },
+  saree: { c: ['#8c2f4a', '#c98a3c', '#2f6a5e', '#6b3a72', '#b5532f', '#d9b45c'], w: [.34, 0], h: [.09, .22] }, sweets: { c: ['#e0b052', '#c9742f', '#efe3c8', '#8f9a4c', '#b5603a'], w: [.26, .1], h: [.1, .06] }, phones: { c: ['#20262b', '#dfe3e0', '#4f7f94', '#b5533f'], w: [.09, .03], h: [.17, .05], gap: .05 }, paper: { c: ['#f0ece0', '#e2ddcf', '#c9d3d6', '#e9d9a0'], w: [.24, .06], h: [.08, .2] },
+  specs: { c: ['#e9e4d8', '#c9d3d6', '#3f3a35', '#8a5a3c'], w: [.12, .04], h: [.06, .04], gap: .06 },
+  clocks: { c: ['#c9a45c', '#3f3a35', '#d9d3c4', '#7a4a34'], w: [.12, .06], h: [.12, .08], gap: .1 }, kites: { c: ['#c9483a', '#d9a62f', '#3f7f8f', '#5f8a4a', '#e6dcc4', '#7a4a86'], w: [.07, .08], h: [.18, .16], gap: .01 }, music: { c: ['#7a4a2c', '#a8703c', '#2c2a2b', '#c9a066'], w: [.2, .16], h: [.2, .16], gap: .08 }, shoes: { c: ['#6b4432', '#a8764a', '#2e2c2b', '#c9b48c', '#8c3b30'], w: [.24, .02], h: [.09, .03], gap: .07 },
+  spice: { c: ['#c0401f', '#d99a24', '#8a5a2c', '#6f7a35', '#b5642c', '#e3cf9a'], w: [.17, .02], h: [.26, .03], gap: .03 }, wheels: { c: ['#2b2d2f', '#9a9b99', '#a8402f', '#3f5f73'], w: [.16, .14], h: [.12, .16], gap: .08 }, lamps: { c: ['#efc67a', '#d98a4a', '#e9dcc0', '#b5533f'], w: [.12, .08], h: [.18, .14], gap: .1 }, toys: { c: ['#c9483a', '#e0b13a', '#3f7f9a', '#5f9a54', '#c9739a', '#f0e6d0'], w: [.13, .14], h: [.13, .18] },
+  pots: { c: ['#b9bcbb', '#d2d3cf', '#b07a3f', '#9a9d9c'], w: [.2, .12], h: [.14, .18], gap: .06 }, salon: { c: ['#d9cfc6', '#2f2f31', '#c98f86', '#8fa39c'], w: [.06, .03], h: [.17, .1], gap: .05 }, paint: { c: ['#c9483a', '#e0b13a', '#3f6f9a', '#5f8a54', '#efe8d8', '#8a5a7a'], w: [.17, .02], h: [.19, .02], gap: .03 }, keys: { c: ['#b0893f', '#8f9291', '#5a4a3a', '#c9b27a'], w: [.1, .05], h: [.1, .09], gap: .07 },
+  flowers: { c: ['#6f8a4c', '#c9566a', '#e0a83a', '#e9dfe0', '#8a5a9a', '#5b7a45'], w: [.14, .08], h: [.24, .14] }, medicine: { c: ['#eef0ec', '#cfe0da', '#5f9a86', '#c9d6e0', '#c96a5a'], w: [.07, .05], h: [.13, .07], gap: .012 }, frames: { c: ['#5a3f2c', '#c9a45c', '#2f2f31', '#d9cdb4'], w: [.22, .12], h: [.24, .12], gap: .05 },
+};
+// What stands in the window, right behind the glass, so a shop can be told from across the road.
+const ring = (k, x, y, z, r, t, c, mat = 'metal') => k.geo(mat, new THREE.TorusGeometry(r, t, 6, 22), c, new THREE.Matrix4().setPosition(x, y, z)), disc = (k, x, y, z, r, c) => k.geo('glow', new THREE.CircleGeometry(r, 22), c, new THREE.Matrix4().setPosition(x, y, z));
+const pot = (k, x, y, z, r, h, c, mat = 'metal') => k.turned(mat, x, y, z, [[.001, 0], [r * .7, 0], [r, h * .35], [r * .92, h * .75], [r * .6, h * .88], [r * .72, h], [.001, h * .97]], c, 14);
+const SHOW = {
+  saree(k, i, x, z, c) { const h = 1.55; for (let n = 0; n < 5; n++) k.box('glow', x - .2 + n * .1, 2.12 - h, z + (n % 2) * .03, .098, h, .02, tint(c, 1.05 - (n % 2) * .16)); k.box('glow', x, 2.12 - h, z + .035, .5, .12, .02, '#d9b45c'); k.tube('metal', [[x - .32, 2.13, z], [x + .32, 2.13, z]], .012, IRON, 5, 2); },
+  sweets(k, i, x, z, c, rnd) { k.box('metal', x, .52, z, .56, .03, .34, '#c9cbc8'); for (let r = 0; r < 3; r++) for (let q = 4 - r, n = 0; n < q; n++) k.geo('glow', new THREE.SphereGeometry(.062, 8, 6), tint(c, .95 + rnd() * .2), new THREE.Matrix4().setPosition(x + (n - (q - 1) / 2) * .125, .61 + r * .1, z)); },
+  phones(k, i, x, z) { for (const s of [-.2, .02, .24]) { k.box('metal', x + s, .74, z, .15, .3, .02, '#17191b'); k.box('glow', x + s, .765, z + .012, .13, .25, .004, ['#5f8f9a', '#c98f5a', '#8a9a6a'][(i + Math.round(s * 5) + 3) % 3]); k.box('trim', x + s, .52, z - .03, .06, .24, .03, '#d9d6cc'); } },
+  paper(k, i, x, z) { k.box('trim', x, .52, z - .1, .62, .5, .4, '#d5d3cb'); k.box('trim', x, 1.02, z - .1, .66, .08, .44, '#4a5257'); k.box('glow', x + .18, 1.1, z + .02, .16, .02, .1, '#8fc0a0'); k.box('glow', x, .74, z + .14, .4, .02, .16, '#f4f0e6'); },
+  clocks(k, i, x, z, c) { const y = 1.35 + (i % 2) * .32, r = .2 + (i % 3) * .03; ring(k, x, y, z, r, .03, c, 'trim'); disc(k, x, y, z, r - .01, '#efe7d2'); for (const [a, l] of [[i * 1.3, r * .5], [i * 2.1 + 1, r * .75]]) k.tube('metal', [[x, y, z + .012], [x + Math.sin(a) * l, y + Math.cos(a) * l, z + .012]], .009, IRON, 4, 2); },
+  specs(k, i, x, z) { for (const [y, n] of [[.62, 0], [.98, 1], [1.34, 2]]) { const c = ['#2a2420', '#7a3f28', '#b08d4a', '#3f5a66'][(i + n) % 4]; k.box('trim', x, y - .1, z - .06, .56, .03, .14, '#e6e0d2'); for (const s of [-.12, .12]) { ring(k, x + s, y + .05, z, .085, .015, c, 'trim'); disc(k, x + s, y + .05, z - .004, .08, n % 2 ? '#4a5a60' : '#c3d3d6'); } k.tube('trim', [[x - .04, y + .07, z], [x, y + .085, z], [x + .04, y + .07, z]], .01, c, 5, 4); } },
+  kites(k, i, x, z, c) { const y = 1.5 + (i % 2) * .22, r = .32; k.quad('glow', [x, y - r, z], [x + r, y, z], [x, y + r, z], [x - r, y, z], c); k.tube('wood', [[x, y - r, z + .01], [x, y + r, z + .01]], .007, '#5a4334', 4, 2); k.tube('wood', [[x - r, y, z + .01], [x, y + .1, z + .01], [x + r, y, z + .01]], .006, '#5a4334', 4, 6); k.tube('glow', [[x, y - r, z], [x + .06, y - r - .2, z], [x - .04, y - r - .42, z]], .012, tint(c, .8), 4, 8); },
+  music(k, i, x, z) { if (i % 2) { pot(k, x - .16, .52, z, .15, .27, '#b7b9b6'); pot(k, x + .17, .52, z, .13, .32, '#7a4a2c', 'trim'); for (const [q, h, r] of [[-.16, .795, .115], [.17, .845, .095]]) k.turned('trim', x + q, h, z, [[r, 0], [r * .4, .008], [.001, .012]], '#e9dcc0', 14); return; } k.turned('trim', x, .55, z, [[.001, 0], [.12, .04], [.17, .15], [.13, .28], [.05, .36], [.001, .38]], '#a8703c', 16); k.box('trim', x, .85, z, .05, .95, .035, '#6b3f26'); k.box('trim', x, 1.76, z, .09, .16, .04, '#3a2a20'); for (const s of [-.012, .012]) k.tube('metal', [[x + s, .7, z + .15], [x + s, 1.8, z + .03]], .002, '#d9d3c4', 3, 2); },
+  shoes(k, i, x, z, c) { for (const [y, q] of [[.62, -.15], [.62, .15], [1.0, -.15], [1.0, .15], [1.38, 0]]) { k.quad('glow', [x + q - .13, y - .03, z + .1], [x + q + .13, y - .03, z + .1], [x + q + .13, y + .13, z - .14], [x + q - .13, y + .13, z - .14], '#d9c7a4'); for (const s of [-.06, .06]) k.within(x + q + s, y + .045, z - .005, 0, () => { k.m.multiply(new THREE.Matrix4().makeRotationX(.59)); k.geo('glow', new THREE.SphereGeometry(1, 10, 7), tint(c, .55), new THREE.Matrix4().makeScale(.046, .014, .125)); k.tube('glow', [[-.044, .012, .03], [0, .055, .045], [.044, .012, .03]], .016, tint(c, 1.2), 5, 6); }); } },
+  spice(k, i, x, z, c) { k.turned('cloth', x, .5, z, [[.001, 0], [.2, 0], [.24, .16], [.22, .34], [.25, .37], [.2, .38]], '#b9a37c', 16); k.turned('glow', x, .84, z, [[.2, 0], [.1, .13], [.001, .19]], c, 16); },
+  wheels(k, i, x, z) { ring(k, x, 1.0, z, .33, .022, '#1f2022', 'rubber'); ring(k, x, 1.0, z, .3, .01, '#aeb2b1'); for (let a = 0; a < 8; a++) k.tube('metal', [[x, 1.0, z], [x + Math.cos(a * .785) * .3, 1.0 + Math.sin(a * .785) * .3, z]], .004, '#aeb2b1', 3, 2); ring(k, x + .1, 1.72, z, .15, .016, '#a8402f', 'rubber'); },
+  lamps(k, i, x, z, c) { const y = 1.62 - (i % 3) * .24; k.tube('metal', [[x, y + .2, z], [x, 2.4, z]], .006, IRON, 4, 2); k.turned('glow', x, y, z, i % 2 ? [[.001, 0], [.13, .06], [.16, .16], [.06, .24], [.001, .25]] : [[.18, 0], [.12, .1], [.04, .2], [.001, .21]], new THREE.Color(c).multiplyScalar(2.1), 14); },
+  toys(k, i, x, z, c) { if (i % 2) { k.box('glow', x, .6, z, .42, .14, .2, c); k.box('glow', x - .06, .74, z, .2, .12, .18, '#f0e6d0'); for (const s of [-.13, .13]) k.geo('rubber', new THREE.CylinderGeometry(.06, .06, .22, 12).rotateX(PI / 2), '#26282a', new THREE.Matrix4().setPosition(x + s, .58, z)); return; } k.geo('glow', new THREE.SphereGeometry(.15, 14, 10), '#b98a5a', new THREE.Matrix4().setPosition(x, .66, z)); k.geo('glow', new THREE.SphereGeometry(.11, 14, 10), '#c79a68', new THREE.Matrix4().setPosition(x, .9, z)); for (const s of [-.09, .09]) { k.geo('glow', new THREE.SphereGeometry(.045, 8, 6), '#b98a5a', new THREE.Matrix4().setPosition(x + s, 1.0, z)); k.geo('rubber', new THREE.SphereGeometry(.012, 6, 5), '#17110e', new THREE.Matrix4().setPosition(x + s * .4, .92, z + .105)); } },
+  pots(k, i, x, z) { pot(k, x, .52, z, .2, .3, '#c2c5c3'); pot(k, x, .82, z, .15, .22, i % 2 ? '#b5783c' : '#cfd1ce'); pot(k, x, 1.04, z, .1, .16, '#c2c5c3'); k.turned('metal', x, 1.8, z, [[.001, 0], [.12, .01], [.15, .05], [.14, .05], [.001, .02]], '#b9bcbb', 14); },
+  salon(k, i, x, z) { if (i % 2) { ring(k, x, 1.35, z, .27, .025, '#c9a45c', 'trim'); disc(k, x, 1.35, z, .26, '#a9b7ba'); return; } k.geo('glow', new THREE.SphereGeometry(.13, 14, 10), '#c08a68', new THREE.Matrix4().setPosition(x, .86, z)); k.turned('glow', x, .52, z, [[.12, 0], [.05, .1], [.05, .24], [.001, .25]], '#c08a68', 12); k.geo('trim', new THREE.SphereGeometry(.15, 14, 8, 0, 6.3, 0, 1.75), '#2a1d18', new THREE.Matrix4().setPosition(x, .885, z - .02)); },
+  paint(k, i, x, z, c, rnd) { for (let r = 0; r < 3; r++) for (let q = 3 - r, n = 0; n < q; n++) { const X = x + (n - (q - 1) / 2) * .19, y = .52 + r * .2; k.turned('metal', X, y, z, [[.001, 0], [.085, 0], [.085, .18], [.001, .185]], '#b7bab8', 14); k.turned('glow', X, y + .03, z, [[.087, 0], [.087, .11]], STOCK.paint.c[(i * 2 + r + n * 2) % 6], 14); } },
+  keys(k, i, x, z, c) { const y = .56; k.box('metal', x, y, z, .24, .2, .08, c); k.tube('metal', [[x - .07, y + .2, z], [x - .07, y + .33, z], [x + .07, y + .33, z], [x + .07, y + .2, z]], .018, '#c9ccca', 6, 14); k.box('wood', x, 1.2, z, .5, .55, .03, '#6b5138'); for (let n = 0; n < 8; n++) { const X = x - .18 + (n % 4) * .12, Y = 1.66 - Math.floor(n / 4) * .26; ring(k, X, Y, z + .03, .022, .007, '#c9a45c'); k.box('metal', X, Y - .12, z + .025, .012, .1, .008, '#c9a45c'); } },
+  flowers(k, i, x, z, c, rnd) { pot(k, x, .5, z, .15, .34, i % 2 ? '#a4562f' : '#6f7f7c', 'trim'); foliage(k, x, 1.0, z, .24, 14, GREENS.olive, rnd, { size: .1 }); for (let n = 0; n < 9; n++) k.geo('glow', new THREE.SphereGeometry(.045, 7, 5), tint(c, 1.1), new THREE.Matrix4().setPosition(x + (rnd() - .5) * .42, .95 + rnd() * .32, z + .1 + rnd() * .08)); },
+  medicine(k, i, x, z) { if (i % 2) { for (const [a, b] of [[.36, .11], [.11, .36]]) k.box('glow', x, 1.45 - b / 2, z, a, b, .03, new THREE.Color(.3, 1.5, .85)); return; } for (let r = 0; r < 3; r++) k.box('glow', x + (r % 2) * .04, .52 + r * .16, z, .34, .15, .2, ['#eef0ec', '#5f9a86', '#c9d6e0'][r]); },
+  frames(k, i, x, z, c) { const h = .5 + (i % 2) * .22, w = .46, y = 1.05; k.box('trim', x, y, z, w, h, .035, c); k.box('glow', x, y + .05, z + .02, w - .1, h - .1, .006, ['#8a9a86', '#c9a98a', '#7f95a3'][i % 3]); k.box('glow', x, y + .05, z + .024, w - .1, (h - .1) * .4, .005, ['#5f6f52', '#8a5a44', '#4f6a5e'][i % 3]); },
+};
+const PI = Math.PI;
+
 // A shop you can look into: a lit room with shelves, behind glass, under a sign and an awning.
 function shop(k, x0, x1, h, z, { sign, awning, frame = '#2f3133', goods = 'books', door = 1 }, rnd) {
   const y0 = .5, y1 = h - .95, g = z - .2, D = 2.6, B = z - D, w = x1 - x0, dx = door > 0 ? x1 - 1.35 : x0 + .25, warm = new THREE.Color(.86, .5, .24);
   k.quad('glow', [x0, .02, B], [x1, .02, B], [x1, y1 + .1, B], [x0, y1 + .1, B], tint(warm, .5), { low: .5 }); k.quad('glow', [x0, .02, z - .2], [x1, .02, z - .2], [x1, .02, B], [x0, .02, B], tint('#8a6442', .8)); k.quad('glow', [x0, y1 + .1, B], [x1, y1 + .1, B], [x1, y1 + .1, z - .2], [x0, y1 + .1, z - .2], tint(warm, 1.1)); k.quad('glow', [x0, .02, z - .2], [x0, .02, B], [x0, y1 + .1, B], [x0, y1 + .1, z - .2], tint(warm, .34), { low: .5 }); k.quad('glow', [x1, .02, B], [x1, .02, z - .2], [x1, y1 + .1, z - .2], [x1, y1 + .1, B], tint(warm, .34), { low: .5 });
-  const G = { books: ['#8d4a38', '#c9b48c', '#4f6160', '#7b7a52', '#d9cbb0', '#3f4750'], food: ['#b98a4b', '#7f8a55', '#c4b596', '#96533a', '#d5c6a2'], cloth: ['#7d6a5a', '#a89a86', '#59645e', '#8c5a48', '#403f42'], tech: ['#3c4146', '#7c8a8c', '#b7b7ae', '#525a5a'] }[goods];
-  for (let s = 0; s < 4; s++) { const y = .45 + s * .52; if (y > y1 - .3) break; k.box('glow', (x0 + x1) / 2, y, B + .17, w - .3, .035, .32, tint('#a5774c', 1.05)); let px = x0 + .25; while (px < x1 - .3) { const bw = goods === 'books' ? .05 + rnd() * .06 : goods === 'cloth' ? .3 : .14 + rnd() * .14, bh = goods === 'cloth' ? .16 + rnd() * .1 : .2 + rnd() * .17; if (rnd() > .1) k.box('glow', px + bw / 2, y + .035, B + .2, bw * .92, bh, .2, tint(G[Math.floor(rnd() * G.length)], 1.15 - s * .06 + rnd() * .25), { skip: 'bu' }); px += bw + (goods === 'books' ? .004 : .04); } }
+  const { c: G, w: [bw0, bw1] = [.14, .14], h: [bh0, bh1] = [.2, .17], gap = .04 } = STOCK[goods];
+  for (let s = 0; s < 4; s++) { const y = .45 + s * .52; if (y > y1 - .3) break; k.box('glow', (x0 + x1) / 2, y, B + .17, w - .3, .035, .32, tint('#a5774c', 1.05)); let px = x0 + .25; while (px < x1 - .3) { const bw = bw0 + rnd() * bw1, bh = bh0 + rnd() * bh1; if (rnd() > .1) k.box('glow', px + bw / 2, y + .035, B + .2, bw * .92, bh, .2, tint(G[Math.floor(rnd() * G.length)], 1.15 - s * .06 + rnd() * .25), { skip: 'bu' }); px += bw + gap; } }
   k.box('glow', x0 + w * (door > 0 ? .34 : .66), .02, z - 1.35, Math.min(1.9, w * .4), .9, .55, tint('#7a5236', 1.1), { top: tint('#c79a68', 1.2) }); for (let i = 0; i < 3; i++) { const px = x0 + w * (i + .5) / 3; k.turned('glow', px, y1 - .42, z - 1.2, [[.001, .24], [.04, .24], [.15, .02], [.14, 0], [.001, .03]], new THREE.Color(3.4, 2.4, 1.3), 10); k.box('metal', px, y1 - .18, z - 1.2, .012, .3, .012, IRON); }
   // Frame, glass and door
   const bay = door > 0 ? [x0, dx] : [dx + 1.1, x1]; k.box('wood', (bay[0] + bay[1]) / 2, 0, g, bay[1] - bay[0], y0, .16, frame); k.box('trim', (bay[0] + bay[1]) / 2, y0, g + .04, bay[1] - bay[0], .06, .26, tint(frame, 1.3));
   const nb = Math.max(1, Math.round((bay[1] - bay[0]) / 1.7)); for (let i = 0; i <= nb; i++) k.box('trim', bay[0] + (bay[1] - bay[0]) * i / nb, y0, g, .07, y1 - y0, .1, frame); for (const y of [y1 - .5, y1 - .04]) k.box('trim', (x0 + x1) / 2, y, g, w, .06, .1, frame);
   const dc = dx + .55; for (const s of [-.5, .5]) k.box('trim', dc + s, 0, g, .09, y1 - .5, .08, frame); k.box('trim', dc, 0, g, .92, .22, .06, frame); k.box('metal', dc + .36, .85, g + .07, .03, .5, .03, '#c5a873'); k.box('stone', dc, -.001, z + .06, 1.3, .03, .5, '#8d877c');
+  if (SHOW[goods]) { const own = seeded(Math.round(x0 * 31 + w * 97) + goods.length), n = Math.max(2, Math.floor((bay[1] - bay[0] - .2) / .72)); for (let i = 0; i < n; i++) SHOW[goods](k, i, bay[0] + (bay[1] - bay[0]) * (i + .5) / n, z - .46, G[(i * 2 + 1) % G.length], own); }
   // Fascia, sign and awning
   k.box('trim', (x0 + x1) / 2, h - .92, z + .04, w, .78, .2, tint(frame, 1.15), { skip: 'b' }); k.box('trim', (x0 + x1) / 2, h - .14, z + .08, w + .1, .08, .32, frame);
   if (sign) k.shutters.push({ sign, door: k.world(dc, 0, z + 1.1), w, h: y1 + .02, m: k.m.clone().multiply(new THREE.Matrix4().makeTranslation((x0 + x1) / 2, y1 + .02, z - .02)) });
@@ -62,7 +101,7 @@ export function building(k, plan) {
   const o = { ...plan, ...STYLE[plan.seed] };
   const { w, d = 11, floors = 3, base = 3.6, fh = 3.1, mat = 'plaster', colour = '#b6a993', trim = '#8b8175', frame = '#3a3936', baseMat = mat, baseColour = colour, bays = Math.round(w / 2.7), win = [1.25, 1.6], sill = .85, balconies = () => false, rail = 'bars', lit = .42, seed = 1, roof = 'parapet', cornice = true, bands = false, piers = false, cross = false, ac = .22, sides = true, inset = 0 } = o;
   const rnd = seeded(seed * 131 + 7), H = base + floors * fh, L = -w / 2, R = w / 2;
-  const street = (w, g) => {
+  const free = [], street = (w, g, front) => {
   const L = -w / 2, R = w / 2, holes = []; let x = L; const total = g.reduce((s, b) => s + b.w, 0);
   for (const b of g) {
     const bw = b.w / total * w, a = x + .22, c = x + bw - .22;
@@ -71,10 +110,12 @@ export function building(k, plan) {
     else if (b.window) { const n = Math.max(1, Math.round((c - a) / 2.4)); for (let i = 0; i < n; i++) { const m = a + (c - a) * (i + .5) / n, h = [m - .65, m + .65, .95, 2.65]; holes.push(h); window(k, h, 0, .22, frame, rnd() < lit, rnd, { sill: trim, cross: true }); } }
     x += bw;
   }
+  // What is left of the wall between the openings is where meters and notices go
+  if (front) { let from = L + .35; for (const [a, b] of holes.map(h => { const near = h[2] === 0 ? .7 : .2; return [h[0] - near, h[1] + near]; }).sort((p, q) => p[0] - q[0])) { if (a - from > .5) free.push([from, a]); from = Math.max(from, b); } if (R - .35 - from > .5) free.push([from, R - .35]); }
   k.wall(baseMat, L, R, 0, base, 0, holes, baseColour, { low: .72 }); if (!g.some(b => b.shop)) k.box('stone', 0, 0, .03, w, .35, .06, tint(trim, .8), { skip: 'bu' });
   k.box('stone', 0, base - .06, .06, w + .04, .16, .2, trim, { skip: 'b' });
   };
-  street(w, o.ground || [{ w, window: true }]);
+  street(w, o.ground || [{ w, window: true }], true);
   // Upper floors, front and the sides that can be seen
   const face = (W, faceSeed, front) => {
     const n = front ? bays : Math.max(1, Math.round(W / 3.4)), hs = [], r = seeded(faceSeed), l = -W / 2;
@@ -100,8 +141,7 @@ export function building(k, plan) {
   const sx = (rnd() - .5) * w * .4; k.box(mat, sx, H, -d * .62, 3, 2.5, 3.2, tint(colour, .92)); k.box('stone', sx, H + 2.5, -d * .62, 3.3, .12, 3.5, trim); if (o.tank !== false) { waterTank(k, sx + 2.6, H, -d * .5); if (rnd() > .5) waterTank(k, sx + 4, H, -d * .55); }
   if (rnd() > .4) { const tx = L + w * .2; k.tube('metal', [[tx, H, -d * .3], [tx, H + 3.4, -d * .3]], .025, IRON, 5, 2); for (let i = 0; i < 4; i++) k.box('metal', tx, H + 2.4 + i * .28, -d * .3, .8 - i * .13, .02, .02, IRON); }
   personal(k, o, { w, d, H, floors, base, fh, bays, sill, colour, trim, rnd });
-  // A drainpipe gives the wall some scale
-  k.box('metal', R - .28, .1, .06, .09, H - .2, .09, tint(trim, .7), { skip: 'b' });
+  fixings(k, { w, H, base, floors, fh, seed, trim, free });
   k.solid(0, -d / 2, w, d, H + 2);
 }
 

@@ -17,17 +17,20 @@ export function onHead(a, y, off, out = new THREE.Vector3()) {
   out.x += out.x / l * off; out.z += (out.z + .01) / l * off; out.y = y + off * up * up * .9; return out;
 }
 const bell = (x, w) => Math.exp(-(x * x) / (w * w));
-export function headMesh(broad) {
+// What the face sliders do to the skull. Hair, ears, hats and glasses go through the same function, so they always fit.
+export const skull = (F = {}) => { const w = (F.width || 0) * .06, jaw = (F.jaw || 0) * .11, bone = (F.cheekbones || 0) * .055, brow = (F.forehead || 0) * .06, full = (F.cheeks || 0) * .06, chin = (F.chin || 0) * .1; return v => { const on = Math.min(1, Math.max(0, (v.y + .06) / .06)); v.x *= 1 + w + on * (jaw * bell(v.y - .03, .032) + bone * bell(v.y - .088, .022) + full * bell(v.y - .058, .026) + brow * bell(v.y - .165, .045) + chin * bell(v.y, .02)); }; };
+export function headMesh(broad, F = {}) {
+  const nose = .0145 * (1 + .22 * (F.noseTip || 0)), wide = .0085 * (1 + .42 * (F.noseWidth || 0)), low = .063 - .005 * (F.noseLength || 0), bridge = .0075 * (1 + .75 * (F.noseBridge || 0)), lips = .0022 * (1 + .9 * (F.lipFull || 0)), eyes = .0052 * (1 - .25 * (F.cheeks || 0)), gap = .034 + (F.eyeGap || 0) * .0022, lift = (F.eyeHeight || 0) * .004;
   const pos = [], uv = [], idx = [], rows = 46, seg = 56, p = new THREE.Vector3(), jaw = broad ? 1.09 : 1;
   for (let j = 0; j <= rows; j++) for (let i = 0; i < seg; i++) {
     const y = .2365 * (j / rows), a = i / seg * Math.PI * 2; ringPoint(headRing(y), a, p);
     p.x *= 1 + (jaw - 1) * Math.max(0, 1 - y / .1); if (broad && y < .03) p.x *= 1.12;
     if (p.z > .02) {
-      const e = Math.abs(p.x) - .034;
-      p.z += .0145 * bell(p.x, .0085) * bell(y - .063, .0095) + .0075 * bell(p.x, .008) * Math.max(0, Math.min(1, (y - .06) / .01)) * bell(y - .066, .032); // nose, then bridge
-      p.z -= .0052 * bell(e, .021) * bell(y - .101, .015);                                                 // eye sockets
-      p.z += .0022 * bell(p.x, .017) * bell(y - .035, .007) - .003 * bell(p.x, .02) * bell(y - .0225, .005); // lips and the dip under them
-      p.z += .0022 * bell(e + .004, .02) * bell(y - .073, .013);                                           // cheeks
+      const e = Math.abs(p.x) - gap;
+      p.z += nose * bell(p.x, wide) * bell(y - low, .0095) + bridge * bell(p.x, .008) * Math.max(0, Math.min(1, (y - .06) / .01)) * bell(y - .066, .032); // nose, then bridge
+      p.z -= eyes * bell(e, .021) * bell(y - .101 - lift, .015);                                                 // eye sockets
+      p.z += .0045 * (F.chin || 0) * bell(p.x, .02) * bell(y - .008, .014); p.z += lips * bell(p.x, .017) * bell(y - .035, .007) - .003 * bell(p.x, .02) * bell(y - .0225, .005); // lips and the dip under them
+      p.z += (.0022 + .0026 * (F.cheekbones || 0)) * bell(e + .004, .02) * bell(y - .073, .013);                                           // cheeks
     }
     pos.push(p.x, p.y, p.z); uv.push(p.x, p.y);
   }

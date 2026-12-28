@@ -20,7 +20,7 @@ export function ringPoint(r, a, out = new THREE.Vector3()) { // a: 0 is the left
 }
 
 export class SkinBuilder {
-  constructor(bones, detail = 1) { this.bones = bones; this.detail = detail; this.index = Object.fromEntries(bones.map((b, i) => [b.name, i])); this.parts = []; }
+  constructor(bones, detail = 1) { this.bones = bones; this.detail = detail; this.index = Object.fromEntries(bones.map((b, i) => [b.name, i])); this.parts = []; this.warp = null; this.whole = false; this.kind = 0; }
   add(pos, idx, { color, weights, matrix, uv, normal }) {
     const g = new THREE.BufferGeometry(), n = pos.length / 3, v = new THREE.Vector3(), col = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), c = new THREE.Color();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
@@ -30,11 +30,14 @@ export class SkinBuilder {
       const w = typeof weights === 'string' ? [[weights, 1]] : weights(v, i);
       w.forEach(([b, k], j) => { si[i * 4 + j] = this.index[b]; sw[i * 4 + j] = k; });
     }
-    if (matrix) g.applyMatrix4(matrix);
+    // Fitting to one person's measurements happens in the bone's own space, so cloth and skin are let out by the same amount.
+    // On the trunk (`whole`) that is the body's space, after a button or a buckle has been put in its place.
+    const fit = () => { if (this.warp) for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.attributes.position, i); this.warp(v); g.attributes.position.setXYZ(i, v.x, v.y, v.z); } };
+    if (!this.whole) fit(); if (matrix) g.applyMatrix4(matrix); if (this.whole) fit();
     g.computeVertexNormals();
     if (normal) for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.attributes.normal, i); normal(v, i); g.attributes.normal.setXYZ(i, v.x, v.y, v.z); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv || new Float32Array(n * 2), 2));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv || new Float32Array(n * 2).fill(this.kind), 2));
     this.parts.push(g); return g;
   }
   // from/to: part of the way round, for an open jacket. bump: extra radius, for folds.
@@ -63,15 +66,16 @@ export class SkinBuilder {
   // A flattened, tapering strand along a curve: hair locks, straps, drawstrings, fingers.
   strand(points, { width, depth = width * .4, out, seg = 6, rows = 10, taper = w => 1 - w ** 2.2, ...rest }) {
     rows = Math.max(5, Math.round(rows * this.detail)); if (this.detail < 1) seg = Math.min(seg, 5);
-    const curve = new THREE.CatmullRomCurve3(points), pos = [], idx = [], t = new THREE.Vector3(), o = new THREE.Vector3(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    const curve = new THREE.CatmullRomCurve3(points), pos = [], uv = [], id = this.matt ? 57 : this.parts.length % 56, // 57: hair too tightly curled to shine
+      idx = [], t = new THREE.Vector3(), o = new THREE.Vector3(), s = new THREE.Vector3(), p = new THREE.Vector3();
     for (let j = 0; j <= rows; j++) {
       const v = j / rows; curve.getPoint(v, p); curve.getTangent(v, t); out(p, o, v); s.crossVectors(t, o).normalize(); o.crossVectors(s, t).normalize();
       const k = Math.max(.02, taper(v)), w = width * k, d = depth * (.35 + .65 * k);
-      for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2, x = Math.cos(a) * w / 2, z = Math.sin(a) * d / 2; pos.push(p.x + s.x * x + o.x * z, p.y + s.y * x + o.y * z, p.z + s.z * x + o.z * z); }
+      for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2, x = Math.cos(a) * w / 2, z = Math.sin(a) * d / 2; pos.push(p.x + s.x * x + o.x * z, p.y + s.y * x + o.y * z, p.z + s.z * x + o.z * z); uv.push(id + v * .98, Math.cos(a)); }
     }
     for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const k = (i + 1) % seg, a = j * seg + i, b = j * seg + k; idx.push(a, b, b + seg, a, b + seg, a + seg); }
     for (const j of [0, rows]) for (let i = 1; i < seg - 1; i++) j ? idx.push(j * seg, j * seg + i, j * seg + i + 1) : idx.push(0, i + 1, i);
-    return this.add(pos, idx, rest);
+    return this.add(pos, idx, this.kind === 'hair' ? { uv, ...rest } : rest); // a hair knows how far along it is, and how far across
   }
   merge() {
     let n = 0, m = 0; for (const g of this.parts) { n += g.attributes.position.count; m += g.index.count; }

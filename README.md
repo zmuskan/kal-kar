@@ -85,7 +85,7 @@ These come from Chromium imitating a phone.
 
 ### The Hollow
 
-The Hollow is an optional horror building, hidden from ordinary players. These two pictures are its quieter side.
+The Hollow is an optional horror building. These two pictures are its quieter side.
 
 | | |
 | --- | --- |
@@ -96,7 +96,7 @@ The Hollow is an optional horror building, hidden from ordinary players. These t
 
 <br>
 
-[The Hollow preview](docs/media/hollow-preview.mp4) (70 seconds, no sound).
+[The Hollow in motion](docs/media/hollow-preview.mp4) (70 seconds, no sound).
 
 ![The advisory shown before entering, with comfort settings](docs/screenshots/hollow-advisory.jpg)
 
@@ -115,12 +115,13 @@ This advisory always comes before the door opens.
 | **Missions and focus** | Start, pause, shrink, postpone and record. Focus for 2, 10 or 25 minutes | Always |
 | **I'm stuck scrolling** | Asks you to put the phone down and move, then offers a two-minute mission | Always |
 | **Home and daily life** | Cook, wash, sit, sleep, change clothes, shop, drink chai. Needs only change what is suggested | Always |
-| **City Directory** | 26 active places, with addresses, hours, search, map markers and directions | Always |
+| **City Directory** | 27 active places, with addresses, hours, search, map markers and directions | Always |
 | **Player Manual** | Controls and every system explained, in the game and [as a document](docs/PLAYER_MANUAL.md) | Always |
+| **Your character** | Body, face, skin tone, 25 hairstyles, clothes and accessories in any colour, with saved outfits. [How it works](docs/CHARACTERS.md) | Always |
 | **Friends** | Groups of up to eight by link or code, with text and voice chat | Always |
 | **Spoken Zoya** | Preset Sarvam voices with captions | Off on the live site. See [Voice](#voice) |
 | **Challenge mode** | A power cut darkens the city. Five lines each return after ten recorded minutes of real work | **Optional**, off until switched on in Settings |
-| **The Hollow** | Eight floors, phobia rooms, the Little Guide, the Imperial Court and an ending | **Optional and hidden.** See [The Hollow](#entering-the-hollow) |
+| **The Hollow** | Eight floors, phobia rooms, the Little Guide, the Imperial Court and an ending | **Optional.** See [The Hollow](#entering-the-hollow) |
 
 When the same obstacle keeps coming back, the game can offer a small if-then plan. You can read, correct, switch off or delete anything it noticed.
 
@@ -173,9 +174,9 @@ Open **Map**, then **All places and addresses**. Search or filter, choose a plac
 
 ### Entering The Hollow
 
-The Hollow is not part of the ordinary game. Its door exists only when the address ends in `/game/?hollow`.
+The Hollow is optional, and nothing in the rest of the game depends on it.
 
-1. Walk to the shuttered building at the far end of Studio Row and use the door.
+1. Open **Map** and choose **The Hollow**, or walk to the dark building with the red sign at the far end of Studio Row. Then use the door.
 2. Read the advisory. Choose **Gentle**, **Unsettling** or **Full**, and switch off any theme you don't want.
 3. Take the stairs, or the elevator for any floor you have reached.
 4. For the King and the Queen, choose **The King and the Queen** at the top of the elevator's list. It is open from the first visit. The longer way is through Floor 8.
@@ -237,7 +238,9 @@ If Sarvam is slow, unavailable or over budget, the game says so and offers first
 | --- | --- |
 | Neighbours use written lines and simulation, not AI | Ambient life costs nothing and does not depend on Sarvam |
 | Every seat and fixture is a data point with a position and direction | New furniture needs one line and no new animation |
-| The Hollow, the flat and other heavy parts load when needed | The first visit downloads less |
+| The Hollow, the flat and other heavy parts load when needed | The city can open before they arrive |
+| The installed game keeps whole versions, checked file by file | A page is never mixed with code from another version, even in the middle of a deploy |
+| The service worker never handles `/api` | Goals, talks and saves are not copied into the browser's file cache |
 | The database schema only adds tables and columns | Older saves keep working after an update |
 | Groups live in server memory | Chat and voice are never stored. The cost is that a restart ends a group |
 
@@ -278,7 +281,10 @@ kal-kar/
 │   ├── input.js, action.js, player.js, camera.js   Controls, the action button and movement
 │   ├── passage.js                                  Going through a door, as one step
 │   ├── directory.js, manual.js                     Directory data and manual text
+│   ├── world.js, film.js, reflect.js, air.js      Light, finish, mirrors, steam and dust
+│   ├── materials.js, surface.js, details.js       Surfaces, their age, and small fittings
 │   ├── powercut.js                                 Challenge mode
+│   ├── install.js, worker.js                      Installing, offline, new versions
 │   └── hollow/           The Hollow: floors, creatures, settings and court/
 ├── public/
 │   ├── game/             The page, styles, recordings and built files
@@ -323,11 +329,11 @@ With `DATABASE_URL` empty, data is kept by PGlite in the `.data` folder. To use 
 | Command | What it does |
 | --- | --- |
 | `npm start` | Builds, then starts the server |
-| `npm run build` | Bundles `game/` into `public/game/` |
+| `npm run build` | Bundles `game/` into `public/game/`, and writes the service worker with a list of exactly those files |
 | `npm test` | Runs every automated test, at no cost |
 | `npm run docs` | Rewrites the Player Manual and City Directory from the game's data |
 
-There is no watch mode. After changing a file in `game/`, run `npm run build` and reload the page. After changing the server, restart it.
+There is no watch mode. After changing a file in `game/` or `public/game/`, run `npm run build` and reload the page. Your browser keeps the game's files, so without a build it goes on showing the earlier version. After changing the server, restart it.
 
 ### Troubleshooting
 
@@ -349,7 +355,7 @@ All settings are environment variables. Locally they are read from `.env`, which
 | `SARVAM_API_KEY` | empty | Optional | For live replies | Read only by the server. Never put it in the code |
 | `DATABASE_URL` | empty | Optional | **Required** | Postgres address. Empty uses local files, which a host may erase |
 | `TRUST_PROXY` | empty | Leave empty | `1` on Render | Reads each visitor's address from the host's proxy |
-| `VOICE` | off | Optional | `off` today | `on` lets Zoya speak, if a key is set. `.env.example` turns it on |
+| `VOICE` | off | Optional | `off` today | `on` lets Zoya speak, if a key is set. `app` is reserved for a future installed app and is silent in a browser |
 | `DAILY_RUPEES` | `100` | Optional | Recommended | Most the whole site may spend on Sarvam in a day |
 | `VISITOR_RUPEES` | `10` | Optional | Recommended | Most one visitor may use in a day |
 | `PORT` | `3000` | Optional | Set by the host | Port to listen on |
@@ -359,6 +365,7 @@ All settings are environment variables. Locally they are read from `.env`, which
 
 | Name | Default | Purpose |
 | --- | --- | --- |
+| `FEATURES` | empty | Reserved. Leave it empty, because [nothing is sold](docs/ACCESS_AND_VOICE.md) |
 | `DATA_DIR` | `.data` | Where PGlite keeps data. `memory://` keeps nothing |
 | `EARN_SECONDS` | `60` | Least time on a mission before it changes the city |
 | `EARN_A_DAY` | `4` | Most missions a day that change the city |
@@ -393,7 +400,7 @@ Zoya's voice needs three things: a Sarvam key, `VOICE=on`, and the player switch
 npm test
 ```
 
-**Latest result: 271 of 271 passed** on 28 December 2026. The tests use a stand-in for Sarvam, so they cost nothing.
+**Latest result: 304 of 304 passed** on 28 December 2026. The tests use a stand-in for Sarvam, so they cost nothing.
 
 | Automated tests cover | Examples |
 | --- | --- |
@@ -419,6 +426,7 @@ Then, in another terminal:
 node scripts/check-browser.js http://localhost:4100
 node scripts/check-browser.js http://localhost:4100 phone
 node scripts/check-touch.js http://localhost:4100 390x844
+node scripts/check-install.js http://localhost:4100 all     # installing, offline, updates. Without a screen: xvfb-run -a node ...
 ```
 
 > `npm run check:sarvam` and `scripts/check-voice.js` make real Sarvam requests and **cost money**. The game's own tests never do.
@@ -460,8 +468,14 @@ The free service sleeps when nobody visits, so the first page can take about a m
 | Document | For |
 | --- | --- |
 | [Player Manual](docs/PLAYER_MANUAL.md) | Every control and system, including [The Hollow](docs/PLAYER_MANUAL.md#the-hollow) |
-| [City Directory](docs/CITY_DIRECTORY.md) | All 26 places, with addresses and hours |
+| [City Directory](docs/CITY_DIRECTORY.md) | All 27 places, with addresses and hours |
+| [Content advisory](docs/CONTENT_ADVISORY.md) | Age guidance, what the game contains, and where to get help |
+| [Characters](docs/CHARACTERS.md) | How a character is described, built, saved and animated |
+| [Access and voice](docs/ACCESS_AND_VOICE.md) | The groundwork for paid items and voice, both switched off |
+| [India: safety and regulation](docs/INDIA_SAFETY_REVIEW.md) | What a lawyer needs to check before a wider launch |
 | [World simulation](docs/SIMULATION.md) | How traffic, neighbours and daily life work |
+| [Rendering and quality](docs/RENDERING.md) | How the picture is made, the three quality levels, and what is not there |
+| [The installed game](docs/INSTALLING.md) | What is kept on the device, how versions change, and what works offline |
 | [Test report](docs/TEST_REPORT.md) | What was checked, how, and what was not |
 | [Keeping the database](docs/DATABASE.md) | Moving or upgrading the database, and changes to its tables |
 | [Licences](docs/LICENCES.md) | Fonts, libraries, sounds and pictures |
@@ -469,13 +483,21 @@ The free service sleeps when nobody visits, so the first page can take about a m
 
 ## Accessibility, safety and privacy
 
+### Age and content
+
+KAL KAR is recommended for players aged **16 and over**. That is the developer's own recommendation, not an official rating. The first screen gives the advisory and asks for an acknowledgement, which does not verify anyone's age. Read the [full advisory](docs/CONTENT_ADVISORY.md).
+
+In India, Tele-MANAS is free at any hour on **14416** or **1800-891-4416**. In immediate danger, call **112**.
+
+To report a problem or complain, write to **[monsterbad188@gmail.com](mailto:monsterbad188@gmail.com)**. In a group you can mute someone or leave. There is no blocking and no moderator yet.
+
 ### Accessibility
 
 - The menus and panels can be used from the keyboard, and buttons and fields have names for screen readers.
 - Speech is captioned, and spoken input can be corrected before it is sent.
 - Surroundings, effects and voice have separate volumes.
-- Interface animations are reduced when your device asks for less motion.
-- Picture quality drops by itself on a slow device.
+- **Comfort and safety**, on the opening screen and in Settings, has less movement, The Hollow's comfort settings and the helplines. Movement is also reduced when your device asks for it.
+- Picture quality can be chosen in Settings and is kept. With "Choose for me" the game picks one, and drops it by itself on a slow device.
 
 No accessibility audit has been done, and no screen reader has been tried.
 
@@ -492,6 +514,7 @@ For signs of danger, Zoya stops joking, offers no mission and shows Tele-MANAS (
 | Data | What happens to it |
 | --- | --- |
 | Identity | A random id in a cookie that scripts cannot read. No account or email |
+| Your character | Stored with your save. Saved outfits and colours are never sent to friends |
 | Goals and missions | Stored in the database, and looked up only by their owner |
 | Talks with Zoya | The last 12 turns are kept for a week, unless you turn memory off |
 | Sent to Sarvam | What you say to Zoya, recordings you make with **Speak**, and the facts she needs, including a name if you gave one |
@@ -504,8 +527,11 @@ There are no analytics or advertising trackers. **Settings** can show, clear or 
 
 **Limitations**
 
-- A save belongs to one browser. Clearing its cookies loses it, and it cannot be moved yet.
+- A save belongs to one browser. Clearing its cookies loses it, and it cannot be moved yet. On an iPhone, the installed game and Safari keep separate saves.
+- Without a connection you can walk around and enter The Hollow. Zoya, missions, progress and friends need the server. Installing has been tested in Chromium only.
 - The game cannot check that a mission was really done.
+- Characters are stylised, not photographs. Legs can show through a long skirt for a moment while running.
+- Data is kept in Singapore, and nobody has checked the game against Indian gaming and privacy law. See the [review](docs/INDIA_SAFETY_REVIEW.md).
 - Groups end when the server restarts.
 - A phone may pause the page when it locks, so the end-of-session bell can be late.
 - Frame rate has not been measured on a real phone or a computer with a graphics card.

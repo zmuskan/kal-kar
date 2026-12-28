@@ -8,7 +8,7 @@
 | Characters, faces, hair, clothes and movement | `game/` | Drawn and animated by code |
 | Surface patterns, signs and posters | `game/materials.js`, `game/desi.js` | Drawn by code when the game loads |
 | Every sound except voices and the recording below | `game/sound.js` | Made in the browser from noise and simple waves |
-| Icon | `public/game/icon.svg` | Drawn for this project |
+| Icon | `public/game/icon.svg`, `public/game/icons/` | Drawn for this project |
 
 There is no music.
 

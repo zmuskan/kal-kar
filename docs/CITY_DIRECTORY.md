@@ -1,7 +1,7 @@
 <!-- Written by "npm run docs" from the city itself. Don't change it by hand. -->
 # KAL KAR City Directory
 
-26 places work today. In the game, open **Map** and press **All places and addresses** for the same list with live opening, a map and the way there.
+27 places work today. In the game, open **Map** and press **All places and addresses** for the same list with live opening, a map and the way there.
 
 The game has no street numbers on its doors. These are counted from where each door stands: along a street from The Square, odd on the left and even on the right, and around The Square clockwise from its north-west corner. Shops open and shut up to 15 minutes either side of the hours shown, and people keep their own hours to within about 20 minutes. Nothing costs money.
 
@@ -66,6 +66,12 @@ The game has no street numbers on its doors. These are counted from where each d
 | **Saraswati Hostel**<br>Neighbours live here. You cannot go in, but you can meet them on their way in and out | 24 Library Street | Private homes | No | Meet the neighbours outside<br>Home of Imran, Ananya, Dev, Omkar |
 | **Shanti Apartments**<br>Neighbours live here. You cannot go in, but you can meet them on their way in and out | 35 Nilgiri Lane | Private homes | No | Meet the neighbours outside<br>Home of Farida, Kabir, Lata, Joseph, Iqbal |
 
+## Horror
+
+| Place | Address | Hours | Can you go in? | What you can do |
+| --- | --- | --- | --- | --- |
+| **The Hollow**<br>Optional horror building. It warns you before you go in, and you can leave at any moment | 58 Studio Row | Open at every hour | Yes | Go in to The Hollow |
+
 ## Shop fronts you can't go in to yet
 
 These 26 have a sign and a shutter that follows their hours, but no door that opens. The game does not offer them as places to go.
@@ -74,25 +80,25 @@ These 26 have a sign and a shutter that follows their hours, but no door that op
 - Frame House, 41 The Square
 - Bloom Florist, 11 Nilgiri Lane
 - Night Pharmacy, 30 The Square
-- Thread & Fit, 32 The Square
+- Saree Mahal, 32 The Square
 - Wash & Fold, 42 Nilgiri Lane
 - Fixit Electronics, 33 Nilgiri Lane
-- Slow Coffee, 8 Neem Park Road
-- Daily Kirana, 25 The Square
-- Wash & Fold, 27 The Square
-- Bloom Florist, 7 Neem Park Road
-- Chai Adda, 16 The Square
-- Slow Coffee, 6 Studio Row
-- Fixit Electronics, 11 The Square
-- Thread & Fit, 13 The Square
-- Frame House, 5 Studio Row
-- Kagaz Books, 2 The Square
-- Chai Adda, 41 Studio Row
-- Kagaz Books, 6 Library Street
-- Kagaz Books, 53 The Square
-- Chai Adda, 55 The Square
-- Frame House, 44 The Square
-- Bloom Florist, 46 The Square
-- Slow Coffee, 21 Library Street
-- Fixit Electronics, 38 Library Street
-- Kagaz Books, 33 Library Street
+- Khilona Toys, 8 Neem Park Road
+- Bartan Bhandar, 25 The Square
+- New Look Salon, 27 The Square
+- Rang Hardware, 7 Neem Park Road
+- Taala Chaabi, 16 The Square
+- Naankhatai Bakery, 6 Studio Row
+- Mobile Hospital, 11 The Square
+- Masterji Tailors, 13 The Square
+- Copy & Print, 5 Studio Row
+- Ghadi Wala, 2 The Square
+- Kulfi Corner, 41 Studio Row
+- Patang Stationery, 6 Library Street
+- Sur Music, 53 The Square
+- Mithai Ghar, 55 The Square
+- Chashma Point, 44 The Square
+- Chappal Corner, 46 The Square
+- Masala Mandi, 21 Library Street
+- Cycle Doctor, 38 Library Street
+- Diya Lights, 33 Library Street

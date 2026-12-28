@@ -47,6 +47,6 @@ test('whoever switched off what the Court is made of is offered the way round', 
 test('having seen the ending is remembered, and can be forgotten', () => { const box = {}, store = { getItem: k => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }; let k = recall(store); assert.equal(k.memory.ending, 0); k.memory.ending = 1; k.save(); k = recall(store); assert.equal(k.memory.ending, 1); k.forget(); assert.equal(recall(store).memory.ending, 0); });
 test('the lift has a button for the King and the Queen from the very first visit', () => {
   const at = readFileSync(new URL('../game/hollow/ui.js', import.meta.url), 'utf8'), all = readFileSync(new URL('../game/hollow/index.js', import.meta.url), 'utf8'); assert.equal(THRONES.name, 'The King and the Queen'); assert.ok(!FLOORS.some(f => f.id === THRONES.id), 'it is not a ninth floor');
-  const row = at.split('\n').find(l => l.includes("className: 'thrones'")); assert.ok(row && !row.includes('disabled'), 'never shut'); assert.match(all, /n === THRONES\.id\) this\.court\(false, true\)/);
+assert.match(at, /row\('thrones'[^\n]*\(\) => close\(THRONES\.id\)\)/, 'never shut'); assert.match(all, /n === THRONES\.id\) this\.court\(false, true\)/);
   assert.match(NOTES.thrones[1], /stopped before anyone is hurt/); assert.match(NOTES.thrones[1], /skip any scene/); assert.match(NOTES.gate, /the lift goes there too/);
 });

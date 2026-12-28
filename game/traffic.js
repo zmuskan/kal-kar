@@ -65,7 +65,7 @@ export class Traffic {
   #show(t, show, dt = 0) {
     for (const c of this.cars) {
       const g = c.group; g.visible = show; g.position.set(c.x, Math.sin(t * 31 + c.id) * .004 * Math.min(1, c.v), c.z); g.rotation.set(0, c.turn, Math.sin(t * 2.1 + c.id) * .008 * Math.min(1, c.v)); const w = Math.abs(Math.sin(c.turn)) * c.len + Math.abs(Math.cos(c.turn)) * c.wide, d = Math.abs(Math.cos(c.turn)) * c.len + Math.abs(Math.sin(c.turn)) * c.wide; Object.assign(c.box, { x0: c.x - w, x1: c.x + w, z0: c.z - d, z1: c.z + d });
-      if (c.rider) { c.rider.group.visible = show; if (show && dt) c.rider.update(dt, t, { pose: 'sit', chair: { y: c.sits, kind: 'ride' } }); }
+      if (c.rider) { c.rider.group.visible = show; if (show && dt) c.rider.update(dt, t, { pose: 'sit', chair: { y: c.sits, kind: 'ride', bars: c.bars } }); }
     }
     this.lamps?.(this.t, show);
   }

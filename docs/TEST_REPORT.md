@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 271 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 304 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -268,3 +268,23 @@ A player on a real phone reported that Use often did nothing, that going in to a
 | `scripts/check-browser.js`, desktop and phone size | 22 of 22 at each |
 
 **Not tested:** the fixed version on a real phone, iPhone Safari, and Firefox.
+
+## Everything joined, 28 December, late evening
+
+The graphics upgrade, character creator, public Hollow entrance and installable game in one build. Chromium only, on a computer without a graphics card.
+
+| Command | Result |
+| --- | --- |
+| `npm test` | 304 of 304 passed |
+| `xvfb-run -a node scripts/check-install.js http://localhost:4320 all` | 34 of 34 passed |
+| `node scripts/check-touch.js http://localhost:4320 390x844` | 91 of 91 passed |
+| The same at `430x932` | 91 of 91 passed |
+| The same at `844x390` | 91 of 91 passed |
+| The same at `932x430` | 91 of 91 passed |
+| `node scripts/check-browser.js http://localhost:4320 desktop high` | 22 of 22 passed |
+| The same with `desktop standard` | 22 of 22 passed |
+| The same with `phone low` | 22 of 22 passed |
+
+A save made with the version of `3015cdf` was opened by this one: name, look, goal and mission were unchanged. Light, Standard and High each draw a different picture, and the choice is still there after a reload.
+
+Not tested: a real phone, a real graphics card, frame rates, Safari, Firefox, a screen reader, and installing from the live site.

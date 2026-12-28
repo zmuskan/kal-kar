@@ -41,4 +41,5 @@ The game adds what is missing each time it starts, from `src/schema.sql`. Every 
 | 27 December 2026 | Focus session length and whether a mission counts on `missions`; `pattern_notes` |
 | 28 December 2026 | `name` and `welcome` on `worlds` |
 | 28 December 2026 | `chat` and `chat_at` on `worlds`: the last 12 turns with Zoya, for a week, only while memory is on |
+| 28 December 2026 | `wardrobe` on `worlds`: saved outfits and colours. `entitlements`: an empty table that nothing writes to |
 | 28 December 2026 | `challenge_at` on `worlds`: when the optional power cut was switched on, empty when it is off |

@@ -10,8 +10,10 @@ const GAIT = { // reach of one step on the ground, share of time the foot is dow
 const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const V = () => new THREE.Vector3(), M = new THREE.Matrix4(), BASIS = new THREE.Matrix4(), Q = new THREE.Quaternion(), CHEST = new THREE.Quaternion(), ONE = V(), P0 = V(), U = V(), W = V(), POLE = V(), X = V(), Y = V(), Z = V(), TO = V();
 
+export const air = { wind: .35 }; // how much the air moves loose hair; nothing at all when someone has asked for less movement
+
 export class Motion {
-  constructor(c) { this.c = c; const l = c.look || {}; this.own = [...`${l.hair}${l.top}${l.topColour}${l.skin}`].reduce((n, x) => (n * 31 + x.charCodeAt(0)) % 997, 7); this.idle = 0; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.pose = {}; this.does = {}; this.sway = [0, 0]; this.look = [0, 0]; this.y0 = c.frame.hip; }
+  constructor(c) { this.c = c; const l = c.look || {}; this.own = [...`${l.hair}${l.top}${l.topColour}${l.skin}`].reduce((n, x) => (n * 31 + x.charCodeAt(0)) % 997, 7); this.idle = 0; this.p = 0; this.go = 0; this.run = 0; this.turn = 0; this.talk = 0; this.act = 0; this.pose = {}; this.does = {}; this.sway = [0, 0]; this.look = [0, 0]; this.eyes = [0, 0]; this.lock = [0, 0, 0, 0]; this.pull = [0, 0, 0, 0]; this.y0 = c.frame.hip; }
   // speed in m/s, turning in rad/s. talking: true while speaking. interact: seconds since a hand was reached out, or null.
   update(dt, t, { speed = 0, turning = 0, talking = false, interact = null, lookAt = [0, 0], pose = null, seat = .45, hold: hands = null, chair = null, down = null, flat = null }) {
     const B = this.c.bones, f = this.c.frame, k = f.hip / .93; t += this.own * .37; // nobody breathes in step with anybody else
@@ -33,17 +35,18 @@ export class Motion {
     B.spine.rotation.set(lean * .4 + still * .01 * breath, -pelvis * .7, -B.hips.rotation.z * .8 - this.turn * .018 * go);
     B.chest.rotation.set(lean * .25 + breath * .012 * (1 + r), -pelvis * 1.1, -this.turn * .02 * go);
     this.#leg('L', p, g, go, k, f); this.#leg('R', (p + .5) % 1, g, go, k, f);
-    // Arms swing against the legs.
+    // Arms swing against the legs, and hang clear of the hips. The shoulders rise a little with each breath.
+    const away = f.away || 0, rest0 = f.shoulder - .026 - f.chest;
     const gest = this.talk, w = Math.sin(t * 2.3), w2 = Math.sin(t * 3.1 + 1);
     for (const [s, d, q] of [['L', 1, 0], ['R', -1, .5]]) {
       const c = Math.cos((p + q) * TAU + .35), a = B[`arm${s}`], e = B[`fore${s}`], h = B[`hand${s}`];
-      a.rotation.set(go * (g.arm * c + r * .18) + still * (.03 + .015 * breath), 0, d * (lerp(.13, .1, go) + r * .1 + .012 * breath * still));
+      a.position.y = rest0 + .0028 * breath * (1 + go * .6); a.rotation.set(go * (g.arm * c + r * .18) + still * (.03 + .015 * breath), 0, d * (away + lerp(.13, .1, go) + r * .1 + .012 * breath * still));
       e.rotation.set(lerp(-.22, g.elbow + go * .22 * (c - .2) * (1 - r * .3), go), 0, 0); h.rotation.set(-.08, 0, d * -.05);
       if (gest > .01 && still > .4) { const m = gest * still * (s === 'R' ? 1 : .55); a.rotation.x += m * (-.32 - .1 * w); a.rotation.z += m * d * .1; e.rotation.x += m * (-1.1 - .28 * (s === 'R' ? w : w2)); e.rotation.y += m * d * -.35; h.rotation.x += m * .3 * w2; h.rotation.y += m * d * .9; }
     }
     // Standing about: a hand on the hip, both hands in the pockets or one of them, for a while at a time. Each person has a favourite.
     this.idle = damp(this.idle, still > .95 && !talking && !pose && interact === null ? 1 : 0, 2.5, dt); const hold = this.idle * smooth(.15, .4, Math.sin(t * .31 + 1)); if (hold > .01) {
-      const set = (s, d, ax, ay, az, fx, fy, fz) => { const a = B[`arm${s}`].rotation, e = B[`fore${s}`].rotation; a.x = lerp(a.x, ax, hold); a.y = lerp(a.y, d * ay, hold); a.z = lerp(a.z, d * az, hold); e.x = lerp(e.x, fx, hold); e.y = lerp(e.y, d * fy, hold); e.z = lerp(e.z, d * fz, hold); }, side = lean1 > 0 ? ['L', 1] : ['R', -1], habit = this.own % 3;
+      const set = (s, d, ax, ay, az, fx, fy, fz) => { const a = B[`arm${s}`].rotation, e = B[`fore${s}`].rotation; a.x = lerp(a.x, ax, hold); a.y = lerp(a.y, d * ay, hold); a.z = lerp(a.z, d * (az + away), hold); e.x = lerp(e.x, fx, hold); e.y = lerp(e.y, d * fy, hold); e.z = lerp(e.z, d * fz, hold); }, side = lean1 > 0 ? ['L', 1] : ['R', -1], habit = this.own % 3;
       if (habit === 0) set(...side, .28, 0, .62, -1.1, 0, -1.25); else if (habit === 1) { set('L', 1, .2, 0, .24, -.5, 0, -.16); set('R', -1, .2, 0, .24, -.5, 0, -.16); } else set(...side, .2, 0, .24, -.5, 0, -.16);
     }
     if (interact !== null) { const m = smooth(0, .22, interact) * (1 - smooth(.55, .95, interact)); B.armR.rotation.x = lerp(B.armR.rotation.x, -1.25, m); B.armR.rotation.z = lerp(B.armR.rotation.z, -.06, m); B.foreR.rotation.x = lerp(B.foreR.rotation.x, -.42, m); B.handR.rotation.x = lerp(B.handR.rotation.x, -.25, m); B.chest.rotation.y += m * .16; B.spine.rotation.x += m * .07; }
@@ -51,15 +54,19 @@ export class Motion {
     this.look[0] = damp(this.look[0], clamp(lookAt[0], -1.05, 1.05), 6, dt); this.look[1] = damp(this.look[1], clamp(lookAt[1], -.4, .4), 6, dt);
     const calm = still * (1 - Math.min(1, Math.abs(this.look[0]) * 5)), y = this.look[0] + calm * .16 * Math.sin(t * .37) * smooth(.2, .8, Math.abs(Math.sin(t * .19)));
     B.neck.rotation.set(-lean * .35 + this.look[1] * .4, y * .4, 0); B.head.rotation.set(-lean * .55 + this.look[1] * .6 + gest * .045 * w2, y * .6 + this.turn * .06 * go, gest * .035 * w + this.turn * .015);
-    // Long hair trails behind the movement.
-    this.sway[0] = damp(this.sway[0], go * (.1 + r * .42) + .05 * go * Math.sin(p * TAU * 2), 5, dt); this.sway[1] = damp(this.sway[1], -this.turn * .07 + .03 * Math.sin(p * TAU) * go, 4, dt);
-    B.hair.rotation.set(this.sway[0] + .012 * breath, 0, this.sway[1]);
+    // The eyes get there first, and the head follows. Once it has, they are back in the middle.
+    this.eyes[0] = (clamp(lookAt[0], -1.2, 1.2) - this.look[0]) * 7; this.eyes[1] = (clamp(lookAt[1], -.5, .5) - this.look[1]) * 6;
+    // Hair hangs from two springs, the second from the first: it trails when you set off, swings past when you stop, and stirs in the air.
+    this.sway[0] = go * (.08 + r * .4) + .05 * go * Math.sin(p * TAU * 2) - B.head.rotation.x * .55; this.sway[1] = -this.turn * .08 + .03 * Math.sin(p * TAU) * go - B.head.rotation.z * .6; const gust = air.wind * (.5 + .5 * Math.sin(t * .43)) * (.6 + .4 * Math.sin(t * 1.9)), H = this.lock, U1 = this.pull, step = Math.min(dt, .1), n = Math.ceil(step / .017);
+    for (let q = 0; q < n; q++) { const h = step / n, aim = [this.sway[0] + gust * .05, this.sway[1] + gust * .06 * Math.sin(t * .7), U1[0] * -.05 + gust * .07 * Math.sin(t * 2.6), U1[1] * -.05 + gust * .08 * Math.sin(t * 2.1 + 1)]; for (let i = 0; i < 4; i++) { U1[i] += ((aim[i] - H[i]) * (i < 2 ? 70 : 95) - U1[i] * (i < 2 ? 8 : 7)) * h; H[i] = clamp(H[i] + U1[i] * h, i % 2 ? -.4 : -.05, i % 2 ? .4 : .7); } }
+    B.hair.rotation.set(H[0], 0, H[1]); B.tips?.rotation.set(H[2], 0, H[3]);
     if (P.sit > .01) {
       // The back bends forward on the way down and on the way up, as it has to for the weight to stay over the feet.
       const slump = kind.recline > .1 ? .06 : .03; B.spine.rotation.x += sat * (slump + P.type * .06) + rise * .42 * (1 - P.lie); B.chest.rotation.x += sat * (slump * .6 + P.type * .05) + rise * .16 * (1 - P.lie); B.head.rotation.x += sat * (kind.recline * .5 + P.type * .2) - rise * .3 * (1 - P.lie); B.neck.rotation.x += sat * kind.recline * .4;
       const rest = sat * (1 - P.type) * (1 - gest * .9), desk = chair?.desk && P.type > .01 ? Math.hypot(chair.desk.x - chair.x, chair.desk.z - chair.z) : .46, deep = Math.hypot(at.knee.z, at.knee.y - at.hip), up = (at.knee.y - at.hip) / deep, along = at.knee.z / deep, own = this.own % 3;
       for (const [s, d] of [['L', 1], ['R', -1]]) {
         const reach = deep * (own === 1 && s === 'R' ? .45 : own === 2 && s === 'L' ? .85 : .66); // each person rests their hands a little differently
+        if (chair?.bars) { const [bx, by, bz] = chair.bars; this.#reach(s, d, TO.set(d * bx, by, bz), sat, d * -1.4, .25, .9); continue; } // riding: a hand on each grip
         if (!(hands && s === 'R')) this.#reach(s, d, TO.set(d * (f.hipX + .035), at.hip + up * reach + .1, along * reach - .03), rest, d * -.35, .12);
         this.#reach(s, d, TO.set(d * (.085 + .008 * Math.sin(t * 7 + d)), (chair?.desk?.y ?? .745) + .058 + .006 * Math.sin(t * 11 + d * 2), desk - .19), sat * P.type, d * -1.35, .1 + .05 * Math.sin(t * 13 + d * 2));
       }

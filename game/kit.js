@@ -1,6 +1,7 @@
 // A small modelling kit for the city: walls with real openings, boxes, turned and swept shapes.
 // Everything is collected per material and per part of the city, then merged into a few meshes.
 import * as THREE from 'three';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const v = new THREE.Vector3(), n = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), col = new THREE.Color();
 const cache = new Map();
@@ -79,6 +80,16 @@ export class Kit {
   slab(mat, outline, z, depth, colour, bevel = .03, holes = []) {
     const s = new THREE.Shape(outline.map(p => new THREE.Vector2(p[0], p[1]))); for (const h of holes) s.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(p[0], p[1]))));
     this.geo(mat, new THREE.ExtrudeGeometry(s, { depth: depth - bevel * 2, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 8 }), colour, new THREE.Matrix4().makeTranslation(0, 0, z - depth / 2 + bevel));
+  }
+
+  // Pressed metal: the same outline with every corner drawn round, wide soft edges, and light that runs over it without a break.
+  // `lean` draws the sides in towards the top, as the sides of a car are.
+  body(mat, outline, z, depth, colour, bevel = .1, { round = .09, lean = 0 } = {}) {
+    const s = new THREE.Shape(), n = outline.length, V = i => outline[(i + n) % n], along = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = Math.min(.5, d / l); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    for (let i = 0; i < n; i++) { const p = V(i), a = along(p, V(i - 1), round), b = along(p, V(i + 1), round); if (i) s.lineTo(...a); else s.moveTo(...a); s.quadraticCurveTo(p[0], p[1], ...b); } s.closePath();
+    let g = new THREE.ExtrudeGeometry(s, { depth: depth - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * .8, bevelOffset: -bevel * .8, bevelSegments: 5, curveSegments: 4, steps: 2 }); g.translate(0, 0, bevel - depth / 2);
+    if (lean) { const P = g.attributes.position; g.computeBoundingBox(); const { min, max } = g.boundingBox; for (let i = 0; i < P.count; i++) { const u = (P.getY(i) - min.y) / (max.y - min.y); P.setZ(i, P.getZ(i) * (1 - lean * u * u)); } }
+    g = toCreasedNormals(g, .75); this.geo(mat, g, colour, new THREE.Matrix4().makeTranslation(0, 0, z));
   }
 
   // Something you cannot walk through.

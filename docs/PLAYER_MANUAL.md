@@ -8,9 +8,12 @@ This is the manual from the game. To read it there, press **How to play** on the
 - [Finding your way](#finding-your-way)
 - [Zoya and your missions](#zoya-and-your-missions)
 - [Home and daily life](#home-and-daily-life)
+- [Your character](#your-character)
 - [Friends](#friends)
 - [The Hollow](#the-hollow)
 - [Settings and comfort](#settings-and-comfort)
+- [Installing the game](#installing-the-game)
+- [Age, content and safety](#age-content-and-safety)
 - [Not available yet](#not-available-yet)
 
 ## Getting started
@@ -152,7 +155,7 @@ Your flat is in Nilgiri Residency on Nilgiri Lane. Walk up to its door and go in
 
 - Kitchen: cook, drink water, make chai, wash the dishes. What you cook can be eaten at the table or on the sofa.
 - Bathroom: use the toilet, wash your hands and face, brush your teeth, shower, start the washing. The door closes and the picture fades for anything private.
-- Wardrobe: change your body, skin, hair, clothes and accessories. Your look is saved.
+- Wardrobe: opens Your character, with everything about how you look.
 - Desk: start a mission or use the laptop. Bed: lie down. Sofa: read, rest or watch television.
 - Things you earn for the flat can be put out or put away.
 
@@ -174,6 +177,32 @@ The neighbours have homes, work and routines of their own. Say hello, and stay c
 
 Some things offer a small real mission that suits them: the bookshelf and the noticeboard, desks in the study hall and co-work, the gym, the park and a few more. You can always say no.
 
+## Your character
+
+Press Your character on the opening screen, open the wardrobe in your flat, or try something on at Thread & Fit. You can skip it and come back at any time. The city waits while it is open.
+
+### Looking at yourself
+
+Drag to turn round. Scroll, pinch or use the slider to come closer. Front, Side and Back turn you straight there. Undo takes back one change at a time.
+
+### What you can change
+
+- Body: two frames, then sliders from height and weight to calves. Clothes are fitted to you.
+- Face: six faces to start from, then the shape of the face, eyes, eyebrows, nose, lips and ears, and facial hair.
+- Skin: one smooth line of tones from very fair to very deep, cooler or warmer, with freckles and moles.
+- Hair: 25 styles, from straight and wavy to afro, coils, locs, twists, box braids and cornrows, with length, fullness and parting.
+- Hair colour: any colour, and a second one as ends, ombre, highlights, lowlights, roots or two halves.
+- Clothes: 14 tops, 10 bottoms and 6 kinds of shoes, each in any colour. A sari comes with its own skirt.
+- Accessories: 20, each with its own colour. Only one thing is worn on the head at a time.
+
+### Colours and outfits
+
+Every colour has ready choices, three sliders and a box for a code such as #2f7f80. Keep this colour saves up to 16. In Preview you can see yourself in other light, walking or running, and save up to 12 outfits. An outfit keeps clothes and accessories, and leaves your face, body and hair alone.
+
+### What is saved
+
+Your character stays with your saved game. Friends in your group see how you look. They can’t see your saved outfits or colours. Nothing here asks who you are.
+
 ## Friends
 
 1. Press Friends, write a name and choose Start a group.
@@ -190,13 +219,11 @@ They see your name, your look, where you are and that you are working. They neve
 
 ## The Hollow
 
-> Not open to players yet. The door stands in the city only in a preview, when the address ends in `?hollow`.
-
 The Hollow is an optional horror building at the far end of Studio Row. Nothing in it affects your goals, your missions or the city, and you never need to go in.
 
 ### Before you go in
 
-Walk up to the door, then press E or tap Enter. You can’t go in during a focus session, so finish or pause that first. A warning always comes first, and Not now leaves you on the street.
+It is the tall dark building with its name in red. Choose The Hollow on the Map, or in the City directory, to be shown the way or taken to its door. Then press E or tap Enter. You can’t go in during a focus session, so finish or pause that first. A warning always comes first, and Not now leaves you on the street.
 
 It is meant to be disturbing: darkness, distorted figures, mirrors that show you wrongly, tight and flooded rooms, and unsettling sound. It also has jump scares, some blood, faces full of holes and a ghostly child. Its themes are avoidance, self-image, money worries, loneliness, being trapped and being overwhelmed, and also jealousy, grief, shame and dread. Nothing inside can hurt you, and creatures never block your way.
 
@@ -207,7 +234,7 @@ Set these before you go in, or at any time from Comfort at the top of the screen
 - How frightening: Gentle, Unsettling or Full. It starts at Unsettling.
 - Creatures: All, Fewer or None. The Little Guide: Often, Now and then or Never.
 - Themes you can switch off: spider-like creatures; insects; clustered holes; deep darkness; long drops; dummies and lifelike figures; enormous figures; spaces with no visible end; distorted versions of you; tight spaces; flooding and deep water; eyes, and being stared at; sticky, wet floors; jump scares; blood.
-- Flickering lights, captions for sounds, quieter overall, and separate volumes.
+- Flickering lights, less movement, brightness, captions for sounds, quieter overall, and separate volumes.
 - Floors to skip: any of them.
 
 ### Leaving
@@ -264,13 +291,128 @@ Optional, for days when you want something harder. The city goes dark, and each 
 
 ### Less movement
 
-If your device is set to reduce motion, the game shortens fades and holds the camera still in scenes.
+If your device is set to reduce motion, the game shortens fades and holds the camera still in scenes. You can also choose Less movement under Comfort and safety. It takes effect when you next open the page.
+
+### Picture quality
+
+Settings lets you choose Light, Standard or High, or leave it to the game. Light is meant for phones. Standard adds glow, soft shade in the corners and reflections on wet roads. High adds sharper shadows and shafts of evening light. A change takes effect when you reload the page.
 
 ### If something is slow or stuck
 
-- The game lowers its own picture quality on a slow device.
+- Under Settings, Picture you can choose Light, Standard or High. The game keeps your choice. With Choose for me it picks one, and picks something lighter if your device is slow.
 - Close other tabs, then reload the page. Your place and your missions are saved.
 - If the page says the records aren’t answering, wait a minute and press Try again.
+
+## Installing the game
+
+You can install KAL KAR so that it opens from its own icon, in its own window. It is free, and you can also go on playing in the browser. Press Install the game on the opening screen or in Settings. If your browser can do it for you, there is an Install now button. If not, the same page shows the steps.
+
+### On an iPhone or iPad
+
+1. Open this page in Safari.
+2. Tap Share, the square with an arrow pointing up. In newer versions it is behind the three dots.
+3. Scroll down and tap Add to Home Screen.
+4. If you see Open as Web App, leave it on. Then tap Add.
+5. Open KAL KAR from your Home Screen.
+
+On an iPhone or iPad the installed game and Safari keep separate games. Newer versions of iOS copy your game across when you add it, so play once in Safari first. After that the two no longer share anything.
+
+### On an Android phone
+
+1. Open the browser’s menu, usually three dots.
+2. Tap Install app or Add to Home screen.
+3. Open KAL KAR from your home screen.
+
+### In Chrome or Edge on a computer
+
+1. Play for about half a minute. The browser waits that long before it offers.
+2. Then look for the install icon at the end of the address bar, or for Install in the browser’s menu.
+
+### In Safari on a Mac
+
+1. In Safari, open the File menu.
+2. Choose Add to Dock, then Add.
+
+On other devices the installed game is the same game as in the browser you installed it from.
+
+### Without the internet
+
+After you have opened the game once with a connection and let it finish loading, it can start without one, installed or not. These work:
+
+- Walking around the city, your flat and the shops
+- Neighbours, traffic, weather and sound
+- Changing how you look. It is saved when you are back online
+- The Hollow, the Player Manual, the map and the City Directory
+
+These need the internet:
+
+- Talking to Zoya
+- Goals and missions: seeing them, starting them and recording how they went
+- What you have earned for the city and your flat
+- Friends, messages and voice chat
+
+If you start without a connection, your missions and what you earned are not shown. They are safe, and come back when you are online and press Try again.
+
+### New versions
+
+The game looks for a new version each time it opens. If one arrives while you are playing, a message asks whether to update now or later. If you choose later, it changes over once every window of the game has been closed.
+
+### Removing it
+
+Remove it the way you remove other apps. On a computer, the app’s own menu has Uninstall. On an iPhone, deleting the icon also deletes the game kept with it.
+
+> Installing has been tested in Chromium only. It has not yet been tried on a real phone.
+
+## Age, content and safety
+
+Recommended for ages 16+. The 16+ recommendation is the developer’s own. It is not an official rating or certificate.
+
+KAL KAR explores procrastination, emotional avoidance and difficult aspects of everyday life through an immersive 3D world and optional psychological horror.
+
+The experience contains mature and potentially distressing material. Player discretion is advised.
+
+<details>
+<summary>What it contains</summary>
+
+- Psychological horror, disturbing imagery, grotesque creatures and sudden jump scares.
+- Body-horror-inspired creature designs and distorted human faces.
+- Depression-related themes, low mood, anxiety, grief, loneliness, isolation, shame, regret, envy and hopelessness.
+- Poverty, scarcity, financial difficulty, social comparison and difficult family or social expectations.
+- Claustrophobic environments, confinement, darkness and phobia-inspired rooms.
+- Flooding, drowning imagery, underwater environments and simulated water danger.
+- Occult and ritualistic imagery, implied sacrifice, threatening situations and non-graphic depictions of violence.
+- Intense visual effects and potentially unsettling lighting or sound.
+
+</details>
+
+Some environments deliberately create feelings of unease, psychological pressure, fear and discomfort.
+
+KAL KAR is a fictional game. It is not a diagnostic, therapeutic or mental-health treatment service. Zoya is an AI companion, not a therapist or emergency support service.
+
+You may leave the experience at any time.
+
+### The first time you play
+
+The game asks you to agree to this: “I confirm that I am 16 years of age or older and understand that KAL KAR contains mature psychological-horror themes.” It is your own word, and the game does not check it. We don’t ask for your date of birth or any document. Your answer is kept in this browser only.
+
+To read the notice again, press Comfort and safety on the opening screen or in Settings.
+
+### If you need to talk to someone
+
+- Tele-MANAS: 14416 or 1800-891-4416. India’s government mental-health support service. Free, confidential and open day and night.
+- Emergency: 112. For an emergency that needs help right now.
+
+> These numbers work in India. They are support resources, not a substitute for professional care. If you are somewhere else, call your local emergency number.
+
+### Playing with friends
+
+- Everyone in your group can hear your live voice while your microphone is on, and can read the messages you send.
+- Chat and voice pass through the game’s server and are not recorded, so nobody can look at them afterwards. No moderator is watching.
+- You can mute anyone for yourself, and leave the group at any moment. There is no way to block or remove a person yet, so share the link only with people you know.
+
+### Reporting a problem
+
+To report a problem or make a complaint, write to monsterbad188@gmail.com.
 
 ## Not available yet
 

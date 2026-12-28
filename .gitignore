@@ -4,3 +4,4 @@ dist
 .data
 public/game/game.js
 public/game/part-*.js
+public/game/sw.js

@@ -182,3 +182,19 @@ CREATE TABLE IF NOT EXISTS pattern_notes (
 ALTER TABLE missions ADD COLUMN IF NOT EXISTS target_seconds int;
 -- Whether a finished mission adds to the city. Everything finished before this existed still counts.
 ALTER TABLE missions ADD COLUMN IF NOT EXISTS counts boolean NOT NULL DEFAULT true;
+
+-- Outfits and colours someone has saved. Kept apart from `look`, which friends can see.
+ALTER TABLE worlds ADD COLUMN IF NOT EXISTS wardrobe jsonb;
+-- Groundwork only: nothing is sold, no route writes here, and everything in the game is free. If something is ever
+-- sold, a row goes in after the server has checked the payment itself. Kept apart from looks and from progress.
+CREATE TABLE IF NOT EXISTS entitlements (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  feature text NOT NULL,
+  source text NOT NULL,        -- who confirmed it, such as a payment provider
+  reference text,              -- their number for it, so that one payment counts once
+  granted_at timestamptz NOT NULL DEFAULT now(),
+  until timestamptz,
+  revoked_at timestamptz,
+  UNIQUE (source, reference)
+);

@@ -11,7 +11,7 @@ export class Gate {
   get on() { return !!this.inside?.on; }
   async open() {
     const { tell, working, busy, back, calm, input } = this.o; if (this.coming) return; if (working()) return tell('Finish or pause your session first. This building will wait.'); this.coming = true; let mod; try { mod = await import('./index.js'); } catch (e) { console.error(e); this.coming = false; return tell('The door won\u2019t open right now. Everything else in the city works.'); }
-    let store = null; try { store = localStorage; } catch { /* private mode */ } const keep = recall(store); if (!keep.known && calm) keep.settings.flicker = false; busy(true); const words = new mod.Advisory(this.o.root); words.comfort({ settings: keep.settings, memory: keep.memory, first: true, change: s => { keep.settings = s; } }, async s => {
+    let store = null; try { store = localStorage; } catch { /* private mode */ } const keep = recall(store); if (!keep.known && calm) Object.assign(keep.settings, { flicker: false, still: true }); busy(true); const words = new mod.Advisory(this.o.root); words.comfort({ settings: keep.settings, memory: keep.memory, first: true, change: s => { keep.settings = s; } }, async s => {
       words.remove(); if (!s) { busy(false); this.coming = false; return; } keep.settings = s; keep.save(); const fade = document.querySelector('#fade'); fade.classList.add('on'); this.o.sound.fx('door'); await new Promise(r => setTimeout(r, calm ? 0 : 350));
       try { this.inside = new mod.Hollow({ ...this.o, keep, left: how => { this.inside = null; busy(false); input.release(); if (how?.wake) this.#wake(how.guide); else back(DOORSTEP); } }); await this.inside.enter(); busy(false); } catch (e) { console.error(e); try { this.inside?.leave(); } catch { /* already out */ } this.inside = null; busy(false); tell('The door stuck. Everything else in the city works.'); } finally { fade.classList.remove('on'); this.coming = false; }
     });
@@ -22,5 +22,5 @@ export class Gate {
     try { const [{ Wake, ZOYA }, { HOME_START }] = await Promise.all([import('./wake.js'), import('../home.js')]); ZOYA_SAYS = ZOYA; await back(HOME_START); this.o.input.on = false; const w = new Wake({ ...this.o, guide, done: () => { this.dawn = null; this.o.input.on = true; over(); } }); w.settle(); this.dawn = w; } catch (e) { console.error(e); this.dawn = null; player.stand?.(true); document.body.classList.remove('scene'); document.querySelector('#wake-veil')?.remove(); this.o.input.on = true; over(); } finally { dark.remove(); }
   }
   tick(dt) { if (this.dawn) { try { this.dawn.tick(dt); } catch (e) { console.error(e); this.dawn.film.skip(); } } if (!this.on) return false; try { this.inside.tick(dt); } catch (e) { console.error(e); this.inside.leave(); } return true; }
-  draw() { if (this.dawn) return this.dawn.draw(this.o.renderer); if (!this.on) return false; this.inside.draw(); return true; }
+  draw(dt) { if (this.dawn) return this.dawn.draw(this.o.renderer, dt); if (!this.on) return false; this.inside.draw(dt); return true; }
 }

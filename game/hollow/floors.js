@@ -1,5 +1,5 @@
 // The eight floors, as plain data. `built` floors can be visited; the rest are named on the lift and stay shut.
-export const OPEN = false; // players see the building in the city only when this is true. `?hollow` in the address previews it.
+export const OPEN = true; // the building stands in the city for everyone, with its warning at the door. false takes it away, and `?hollow` in the address then previews it.
 export const FLOORS = [
   { n: 0, id: 'ground', name: 'Ground floor', hint: 'The way out is here', built: true },
   { n: 1, id: 'delayed', name: 'The Floor of Delayed Things', hint: 'Unfinished work, clocks, paper', built: true },

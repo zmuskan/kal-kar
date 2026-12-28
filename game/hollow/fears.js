@@ -16,7 +16,7 @@ export function plan({ allows = () => true, seed = 1 } = {}) {
   const free = SLOTS.map((q, i) => i); P.slots = ids.map(id => { const [x, z, t] = SLOTS[free.splice(r() * free.length | 0, 1)[0]]; return { id, x, z, t }; });
   for (const S of P.slots) { const room = (id, a0, b0, a1, b1, o) => { const p = spot(S, a0, b0), q = spot(S, a1, b1); return P.room(id, Math.min(p.x, q.x), Math.min(p.z, q.z), Math.max(p.x, q.x), Math.max(p.z, q.z), o); }, far = S.t ? 3 : 2; room(`door-${S.id}`, -1, -far, 1, 0, { h: 2.4 });
     if (S.id === 'heights') { room('heights', -7, 0, 7, 14, { pit: true, h: 26 }); const deck = { h: 26, sky: true, deck: true, floor: 'metal' }; room('deck0', -7, 0, 7, 2, deck); room('deck1', -1, 2, 1, 6, deck); room('deck2', -5, 6, 1, 8, deck); room('deck3', -5, 8, -4, 11, deck); room('deck4', -5, 11, 4, 13, deck); }
-    else room(S.id, -7, 0, 7, 14, { spiders: { h: 5.4, wall: 'rough', up: 'rough' }, holes: { h: 3.6, wall: 'pods', up: 'pods' }, dark: { h: 3, dim: .25 }, insects: { h: 3.2 }, dolls: { h: 3.4 }, giants: { h: 21, wall: 'rough', up: 'rough' }, unknown: { h: 3.1, wall: 'black', up: 'black', floor: 'plain', dim: .5, shade: .07 } }[S.id]); } return P;
+    else room(S.id, -7, 0, 7, 14, { spiders: { h: 5.4, wall: 'rough', up: 'rough', floor: 'wood', tint: '#b8b4b4' }, holes: { h: 3.6, wall: 'pods', up: 'pods', floor: 'rough', tint: '#d8b48c' }, dark: { h: 3, dim: .25 }, insects: { h: 3.2 }, dolls: { h: 3.4, floor: 'wood', tint: '#d8b8b0' }, giants: { h: 21, wall: 'rough', up: 'rough', floor: 'rough' }, unknown: { h: 3.1, wall: 'black', up: 'black', floor: 'plain', dim: .5, shade: .07 } }[S.id]); } return P;
 }
 export const START = { x: 31, z: 8, turn: 0 };
 export function furnish(s) {
