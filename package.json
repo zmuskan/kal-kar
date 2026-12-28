@@ -11,6 +11,7 @@
     "prestart": "npm run build",
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test",
+    "docs": "node scripts/write-docs.js",
     "check:sarvam": "node --env-file-if-exists=.env scripts/check-sarvam.js"
   },
   "dependencies": {

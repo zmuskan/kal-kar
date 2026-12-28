@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Kit, seeded } from '../kit.js';
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const WHITE = new THREE.Color('#fff');
 export class Maker extends Kit {
   // bend(x, y, z) says how far a point has drifted. It is nothing at the floor, so walls are where you bump into them.
   constructor(plan, { seed = 1, bend } = {}) { super(); this.plan = plan; this.rnd = seeded(seed); this.bend = bend || (() => [0, 0, 0]); this.lamps = []; this.lids = []; }
@@ -15,18 +16,18 @@ export class Maker extends Kit {
   shell() {
     const P = this.plan, s = .5, tone = (x, z) => .82 + .18 * Math.sin(x * 1.3 + Math.sin(z * .7) * 2) * Math.sin(z * 1.1); this.at(0, 0);
     for (let j = 0; j < P.d; j++) for (let i = 0; i < P.w; i++) {
-      const r = P.at(i + .5, j + .5); if (!r) continue; this.zone = `${i >> 4},${j >> 4}`; const stairs = P.ramps.some(q => i + .5 > q.x0 && i + .5 < q.x1 && j + .5 > q.z0 && j + .5 < q.z1), H = r.h, col = new THREE.Color().setScalar(tone(i, j)), up = r.up || 'ceil', floor = r.floor || 'tiles';
-      if (!r.pit) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const x = i + a * s, z = j + b * s; if (!stairs) this.quad(floor, [x, r.low || 0, z + s], [x + s, r.low || 0, z + s], [x + s, r.low || 0, z], [x, r.low || 0, z], col); if (!r.sky) this.quad(up, [x, H, z], [x + s, H, z], [x + s, H, z + s], [x, H, z + s], col); }
+      const r = P.at(i + .5, j + .5); if (!r) continue; this.zone = `${i >> 4},${j >> 4}`; const stairs = P.ramps.some(q => i + .5 > q.x0 && i + .5 < q.x1 && j + .5 > q.z0 && j + .5 < q.z1), H = r.h, col = new THREE.Color().setScalar(tone(i, j) * (r.shade ?? 1)).multiply(r.tint ? new THREE.Color(r.tint) : WHITE), up = r.up || 'ceil', floor = r.floor || 'tiles', goo = r.goo && floor === 'ooze' ? new THREE.Color(r.goo) : col;
+      if (!r.pit) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const x = i + a * s, z = j + b * s; if (!stairs) this.quad(floor, [x, r.low || 0, z + s], [x + s, r.low || 0, z + s], [x + s, r.low || 0, z], [x, r.low || 0, z], goo); if (!r.sky) this.quad(up, [x, H, z], [x + s, H, z], [x + s, H, z + s], [x, H, z + s], col); }
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const o = P.at(i + dx + .5, j + dz + .5); const low = r.low || 0; if (o && !o.pit && !r.pit && !stairs && low < (o.low || 0) && !P.ramps.some(q => i + dx + .5 > q.x0 && i + dx + .5 < q.x1 && j + dz + .5 > q.z0 && j + dz + .5 < q.z1)) for (let a = 0; a < 2; a++) this.#face('rough', i, j, dx, dz, a * s, s, low, o.low || 0, col); /* the side of a step down */ if (o === r || (o && !r.pit && !o.pit && o.h >= H)) continue; let y0 = o ? (o.pit ? H : o.h) : low, y1 = H; if (r.pit) { if (o) { if (!o.pit) this.#edge(r, i, j, dx, dz, o); continue; } y0 = -26; y1 = 26; } else if (stairs || r.deep) y0 = Math.min(y0, o ? y0 : -3.4); if (o?.pit) { continue; }
-        const step = r.pit ? 2 : s; for (let y = y0; y < y1 - .001; y += step) for (let a = 0; a < 2; a++) this.#face(r.pit ? 'rough' : y >= 3.2 || y < 0 ? 'rough' : r.wall || 'wall', i, j, dx, dz, a * s, s, y, Math.min(y1, y + step), col);
+        const step = r.pit || r.deck ? 2 : s; for (let y = y0; y < y1 - .001; y += step) for (let a = 0; a < 2; a++) this.#face(r.pit ? 'rough' : y >= 3.2 && !r.tall || y < 0 ? 'rough' : r.wall || 'wall', i, j, dx, dz, a * s, s, y, Math.min(y1, y + step), col);
       }
     }
   }
   #face(mat, i, j, dx, dz, a, s, y0, y1, col) { const q = (t, y) => dx > 0 ? [i + 1, y, j + 1 - t] : dx < 0 ? [i, y, j + t] : dz > 0 ? [i + t, y, j + 1] : [i + 1 - t, y, j]; // seen from inside the room
     this.quad(mat, q(a + s, y0), q(a, y0), q(a, y1), q(a + s, y1), col); }
   // Where a gallery looks into the shaft: the slab above and below.
-  #edge(r, i, j, dx, dz, o) { for (const [y0, y1] of [[-26, 0], [o.h, 26]]) for (let y = y0; y < y1; y += 2) for (let a = 0; a < 1; a += .5) this.#face('rough', i, j, dx, dz, a, .5, y, Math.min(y1, y + 2), '#8a8a8a'); }
+  #edge(r, i, j, dx, dz, o) { for (const [y0, y1] of o.deck ? [[-.22, 0]] : [[-26, 0], [o.h, 26]]) for (let y = y0; y < y1; y += 2) for (let a = 0; a < 1; a += .5) this.#face('rough', i, j, dx, dz, a, .5, y, Math.min(y1, y + 2), '#8a8a8a'); }
 
   // Light at one point, facing n (or from every side). Walls stop it.
   light(x, y, z, n, out = [0, 0, 0], flick = null, list = this.lamps) {
@@ -40,7 +41,7 @@ export class Maker extends Kit {
       const mat = key.split('|')[1], n = B.p.length / 3, g = new THREE.BufferGeometry(), bake = new Float32Array(n * 3), flick = new Float32Array(n * 3), same = new Map(); if (!materials[mat]) throw new Error(`No material called ${mat}`); const plain = mat === 'glow' || mat === 'blink' || mat === 'black';
       for (let i = 0; i < n; i++) {
         const x = B.p[i * 3], y = B.p[i * 3 + 1], z = B.p[i * 3 + 2], N = [B.n[i * 3], B.n[i * 3 + 1], B.n[i * 3 + 2]];
-        if (!plain) { const k = `${x * 16 | 0},${y * 16 | 0},${z * 16 | 0},${N[0] * 3 | 0},${N[1] * 3 | 0},${N[2] * 3 | 0}`; let s = same.get(k); if (!s) { const a = [...ambient], f = [0, 0, 0]; this.light(x, y, z, N, a, f, local(x, z)); const Y = y - (y < 0 ? P.ground(x, z) : 0), ao = N[1] > .8 && Y < .03 ? .45 + .55 * smooth(0, .7, wallNear(x, z)) : .5 + .5 * smooth(-.05, .55, Y); s = [a.map(q => q * ao), f.map(q => q * ao)]; same.set(k, s); } bake.set(s[0], i * 3); flick.set(s[1], i * 3); }
+        if (!plain) { const k = `${x * 16 | 0},${y * 16 | 0},${z * 16 | 0},${N[0] * 3 | 0},${N[1] * 3 | 0},${N[2] * 3 | 0}`; let s = same.get(k); if (!s) { const dim = P.at(x + N[0] * .1, z + N[2] * .1)?.dim ?? 1, a = ambient.map(q => q * dim), f = [0, 0, 0]; this.light(x, y, z, N, a, f, local(x, z)); const Y = y - (y < 0 ? P.ground(x, z) : 0), ao = N[1] > .8 && Y < .03 ? .45 + .55 * smooth(0, .7, wallNear(x, z)) : .5 + .5 * smooth(-.05, .55, Y); s = [a.map(q => q * ao), f.map(q => q * ao)]; same.set(k, s); } bake.set(s[0], i * 3); flick.set(s[1], i * 3); }
         if (!B.stiff) { this.drift(v.set(x, y, z)); B.p[i * 3] = v.x; B.p[i * 3 + 1] = v.y; B.p[i * 3 + 2] = v.z; }
       }
       for (const [name, a, s] of [['position', B.p, 3], ['normal', B.n, 3], ['uv', B.u, 2], ['color', B.c, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, s)); if (!plain) { g.setAttribute('bake', new THREE.BufferAttribute(bake, 3)); g.setAttribute('flick', new THREE.BufferAttribute(flick, 3)); } g.setIndex(B.i);

@@ -108,5 +108,19 @@ export class Ticker {
     }
   }
 }
+// It hangs under the ceiling on eight legs that bend the wrong way, with two hands left over for the work.
+export class Weaver {
+  constructor({ h = 5 } = {}) {
+    this.kind = 'weaver'; this.h = h; this.group = new THREE.Group(); this.probe = { value: new THREE.Vector3(.1, .1, .1) }; this.mat = probed(new THREE.MeshStandardMaterial({ color: '#17120f', roughness: .8 }), this.probe); const add = (g, p = this.body) => { const o = new THREE.Mesh(g, this.mat); o.userData.own = true; o.castShadow = true; p.add(o); return o; }, lump = (g, k) => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const e = 1 + k * noise(P.getX(i) * .5, P.getY(i) * .5, P.getZ(i) * .5); P.setXYZ(i, P.getX(i) * e, P.getY(i) * e, P.getZ(i) * e); } g.computeVertexNormals(); return g; }; this.body = new THREE.Group(); this.group.add(this.body);
+    add(lump(new THREE.SphereGeometry(.42, 22, 16).scale(.9, .8, 1.25).translate(0, 0, -.5), .16)); add(lump(new THREE.SphereGeometry(.24, 18, 12).scale(1, .8, 1.1), .1)); add(lump(new THREE.SphereGeometry(.12, 14, 10).scale(.8, 1.5, .8).translate(0, -.12, .3), .1)); const seg = (a, b) => add(new THREE.CylinderGeometry(b, a, 1, 7).translate(0, .5, 0), this.group);
+    this.legs = Array.from({ length: 8 }, (_, i) => ({ a: ((i < 4 ? i : i - 4) + .5) / 4 * 2.5 - 1.25 + (i < 4 ? 0 : Math.PI), r: 1.25 + (i % 3) * .22, parts: [seg(.045, .032), seg(.032, .02), seg(.02, .008)], at: null, from: null, u: 1 })); this.hands = [-1, 1].map(d => ({ d, parts: [seg(.026, .018), seg(.018, .008)] }));
+  }
+  #bone(o, a, b) { const D = V(0, 0, 0).subVectors(b, a); o.position.copy(a); o.scale.set(1, D.length() || .01, 1); o.quaternion.setFromUnitVectors(V(0, 1, 0), D.normalize()); }
+  update(dt, c, calm) {
+    this.group.visible = c.shown > .02; this.group.position.set(c.p.x, 0, c.p.z); if (!this.group.visible) return; this.t = (this.t || 0) + dt; const t = calm ? this.t * .3 : this.t, y = this.h - 1.05 + Math.sin(t * .9) * .05, s = Math.sin(c.turn), k = Math.cos(c.turn); this.body.position.y = y; this.body.rotation.y = c.turn; const W = (x, z) => [x * k + z * s, -x * s + z * k];
+    this.legs.forEach((l, i) => { const [ox, oz] = W(Math.cos(l.a) * l.r, Math.sin(l.a) * l.r), wx = c.p.x + ox, wz = c.p.z + oz; if (!l.at || l.u >= 1 && Math.hypot(l.at.x - wx, l.at.z - wz) > .5) { l.from = l.at || { x: wx, z: wz }; l.at = { x: wx + (wx - l.from.x) * .35, z: wz + (wz - l.from.z) * .35 }; l.u = i % 2 ? 0 : -.35; } l.u = Math.min(1, l.u + dt * 8); const u = Math.max(0, l.u), fx = lerp(l.from.x, l.at.x, u) - c.p.x, fz = lerp(l.from.z, l.at.z, u) - c.p.z, F = V(fx, this.h - .02 - Math.sin(u * Math.PI) * .3, fz), [sx, sz] = W(Math.cos(l.a) * .2, Math.sin(l.a) * .2), S = V(sx, y, sz), A = V(lerp(sx, fx, .38), y - .55, lerp(sz, fz, .38)), B = V(lerp(sx, fx, .82), y + .3, lerp(sz, fz, .82)); this.#bone(l.parts[0], S, A); this.#bone(l.parts[1], A, B); this.#bone(l.parts[2], B, F); });
+    for (const q of this.hands) { const [ax, az] = W(q.d * .1, .3), [bx, bz] = W(q.d * (.26 + .05 * Math.sin(t * 2 + q.d)), .55), [ex, ez] = W(q.d * .06, .72 + .06 * Math.sin(t * 3 + q.d)); this.#bone(q.parts[0], V(ax, y - .1, az), V(bx, y - .5, bz)); this.#bone(q.parts[1], V(bx, y - .5, bz), V(ex, y - .82 + .07 * Math.sin(t * 2.6 + q.d * 2), ez)); }
+  }
+}
 // A person-shaped absence, for crowds in the glass.
 export function silhouette() { const B = bones({ ...FRAMES.errand, hunch: 0 }), g = flesh('errand', FRAMES.errand, B, .3, 0), o = new THREE.BufferGeometry(); o.setAttribute('position', g.attributes.position); o.setAttribute('normal', g.attributes.normal); o.setIndex(g.index); return o; }

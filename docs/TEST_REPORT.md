@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 215 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 260 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -186,7 +186,7 @@ Run in Chromium, with its phone mode for the touch rows. No real phone, Safari o
 
 ## World simulation, 28 December
 
-`scripts/check-browser.js` in headless Chromium at desktop (1100 x 700) and phone (390 x 844) size: all 18 checks passed at both.
+`scripts/check-browser.js` in headless Chromium at desktop (1100 x 700) and phone (390 x 844) size: all 22 checks passed at both on the combined version.
 
 | Area | Result |
 | --- | --- |
@@ -209,3 +209,34 @@ Run in Chromium, with its phone mode for the touch rows. No real phone, Safari o
 | Off for everyone at first. Quick taps bring no line back, recorded work does, and stopping keeps every mission and unlock | Passed, automated |
 | Switch on in Settings, city goes dark, still dark after a reload, light returns at once when switched off | Passed in Chromium at desktop and phone size |
 | Finishing five real missions of ten minutes | **Not done by hand.** The test uses a one-second limit |
+
+## City Directory and Player Manual, 28 December
+
+| Area | Result |
+| --- | --- |
+| Directory against the city: every door, stall, home and shop front, once each; addresses, hours and opening | Passed, automated |
+| Every one of the 26 places from its own button: directions shown, arrival in front of it, the right thing to use there | Passed in Chromium at desktop (1100 x 700) and phone (390 x 844) size |
+| Every building: in, each thing inside within reach, and out again | Passed at both sizes |
+| Every activity at home, 14 in all, finishes and gives the controls back | Passed at both sizes |
+| Manual: every chapter opens and fits, the keys and buttons it names exist, and the pages in docs match the game | Passed |
+| Opening the manual from the opening screen leaves the controls off until you enter | Passed at both sizes |
+
+**Not tested:** a real phone, Safari and Firefox.
+
+## Combined version, 28 December
+
+The city, challenge, directory, manual and all eight floors of The Hollow together, run in Chromium without a graphics card and without a Sarvam key.
+
+| Area | Result |
+| --- | --- |
+| `npm test` | 260 of 260 |
+| `scripts/check-browser.js`, desktop and phone size | 22 of 22 at each |
+| The Hollow: advisory, refusing, stairs up to Floor 8, elevator to every stop, leaving by button and by X, going back in | Passed |
+| Every object on each floor and in the phobia rooms used twice, nothing left behind in memory | Passed |
+| The Imperial Court, from the great door to waking up at home | Passed at desktop and phone size |
+| City shortcuts stay shut inside The Hollow. H used to open the city manual there | Found in review, fixed, and tested |
+| The Hollow's door is missing for an ordinary player | Passed at desktop and phone size |
+| Challenge: start, dark city, still dark after a reload, light back when turned off | Passed at desktop and phone size |
+| A player of the previous version comes back: missions, goals, city growth, challenge and position | Passed, with local files. Not repeated with a copy of the live database |
+
+**Not tested:** real phones, Safari, Firefox, a graphics card, and how anything sounds.

@@ -8,12 +8,16 @@ export const FLOORS = [
   { n: 4, id: 'crowd', name: 'The Floor of Crowded Loneliness', hint: 'A party you can\u2019t join', built: true },
   { n: 5, id: 'confined', name: 'The Floor of Confinement', hint: 'Narrow passages, low ceilings', built: true },
   { n: 6, id: 'drowning', name: 'The Drowning Floor', hint: 'Dark water', built: true },
-  { n: 7, id: 'fear', name: 'The Floor of Fear', hint: 'Phobias, each one optional' },
-  { n: 8, id: 'creatures', name: 'The Creatures\u2019 Floor', hint: 'Everything at once' },
+  { n: 7, id: 'emotions', name: 'The Floor of Human Emotions', hint: 'Jealousy, grief, shame, anger, dread', built: true },
+  { n: 8, id: 'creatures', name: 'The Creatures\u2019 Floor', hint: 'Everything that was left behind', built: true },
 ];
+// A place with no button on the lift: you reach it through a door on Floor 7, and it is loaded by itself like any floor.
+export const ANNEX = { n: 9, of: 7, id: 'doors', name: 'The Corridor of Doors', hint: 'Phobias, each one optional' };
+export const floorAt = n => n === ANNEX.n ? ANNEX : FLOORS[n];
+export const button = n => n === ANNEX.n ? ANNEX.of : n; // the floor it counts as
 // A floor can be chosen once you have been on it, or once every floor below it is reached or skipped.
 export function openFloors(memory, settings) {
   const out = [0]; for (const f of FLOORS.slice(1)) { if (!f.built) continue; const below = FLOORS.slice(1, f.n).every(b => memory.reached.includes(b.n) || settings.skip.includes(b.n)); if (!settings.skip.includes(f.n) && (below || memory.reached.includes(f.n))) out.push(f.n); } return out;
 }
 // The next floor the stairs lead to in one direction, going past skipped ones. Null where the stairs end.
-export function nextFloor(n, way, settings) { for (let k = n + way; k >= 0 && k < FLOORS.length; k += way) if (FLOORS[k].built && !settings.skip.includes(k)) return k; return null; }
+export function nextFloor(n, way, settings) { if (n === ANNEX.n) { if (way < 0) return ANNEX.of; n = ANNEX.of; } for (let k = n + way; k >= 0 && k < FLOORS.length; k += way) if (FLOORS[k].built && !settings.skip.includes(k)) return k; return null; }

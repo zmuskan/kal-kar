@@ -5,6 +5,8 @@ import { slide } from '../physics.js';
 export class Plan {
   constructor(w, d) { this.w = w; this.d = d; this.cell = new Int16Array(w * d).fill(-1); this.rooms = []; this.ramps = []; }
   // h: ceiling height. look: which wall, floor and ceiling to use. pit: no floor or ceiling, and nobody can step in. low: the floor is this far below (a negative number). wet: 'pool' or 'deep', if water stands in it.
+  // tall: the wall covering goes all the way up. tint: a colour over the whole room. goo: the colour of what is on the floor.
+  // deck: a floor with nothing under it. dim: how much of the floor's general light gets in.
   room(id, x0, z0, x1, z1, o = {}) { const r = { id, x0, z0, x1, z1, h: 3, look: 'plain', ...o }; const n = this.rooms.push(r) - 1; for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) this.cell[z * this.w + x] = n; return r; }
   at(x, z) { const i = Math.floor(x), j = Math.floor(z); return i < 0 || j < 0 || i >= this.w || j >= this.d ? null : this.rooms[this.cell[j * this.w + i]] || null; }
   open(x, z) { const r = this.at(x, z); return !!r && !r.pit; }
@@ -16,10 +18,10 @@ export class Plan {
   walls() {
     const wall = (x, z) => { if (this.open(x + .5, z + .5)) return false; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (this.open(x + i + .5, z + j + .5)) return true; return false; }, done = new Set(), out = [];
     for (let z = -1; z <= this.d; z++) for (let x = -1; x <= this.w; x++) {
-      const key = (a, b) => (b + 1) * (this.w + 2) + a + 1; if (done.has(key(x, z)) || !wall(x, z)) continue;
-      let x1 = x + 1; while (x1 <= this.w && wall(x1, z) && !done.has(key(x1, z))) x1++;
-      let z1 = z + 1; grow: while (z1 <= this.d) { for (let i = x; i < x1; i++) if (!wall(i, z1) || done.has(key(i, z1))) break grow; z1++; }
-      for (let j = z; j < z1; j++) for (let i = x; i < x1; i++) done.add(key(i, j)); out.push({ x0: x, x1, z0: z, z1, y0: -20, y1: 20, kind: 'wall' });
+      const key = (a, b) => (b + 1) * (this.w + 2) + a + 1, air = (a, b) => !!this.at(a + .5, b + .5)?.pit, same = air(x, z); if (done.has(key(x, z)) || !wall(x, z)) continue;
+      let x1 = x + 1; while (x1 <= this.w && wall(x1, z) && air(x1, z) === same && !done.has(key(x1, z))) x1++;
+      let z1 = z + 1; grow: while (z1 <= this.d) { for (let i = x; i < x1; i++) if (!wall(i, z1) || air(i, z1) !== same || done.has(key(i, z1))) break grow; z1++; }
+      for (let j = z; j < z1; j++) for (let i = x; i < x1; i++) done.add(key(i, j)); out.push({ x0: x, x1, z0: z, z1, y0: -20, y1: 20, kind: 'wall', ...(same && { air: true }) });
     }
     return out;
   }

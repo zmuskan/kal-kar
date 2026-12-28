@@ -4,31 +4,32 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { Stage } from '../game/hollow/stage.js';
 import { Plan } from '../game/hollow/plan.js';
-import { FLOORS, OPEN, openFloors, nextFloor } from '../game/hollow/floors.js';
+import { FLOORS, ANNEX, OPEN, openFloors, nextFloor } from '../game/hollow/floors.js';
 import { THEMES, DEFAULTS, clean, recall, howMany } from '../game/hollow/settings.js';
 import { Creature, KINDS, SELVES, self } from '../game/hollow/creatures.js';
 import { MEMORIES } from '../game/hollow/stories.js';
 import { lift } from '../game/hollow/lift.js';
+import { Flock } from '../game/hollow/swarm.js';
 import { Party } from '../game/hollow/party.js';
 import { slide } from '../game/physics.js';
 
-const ALL = [0, 1, 2, 3, 4, 5, 6], HOUSES = await Promise.all(ALL.map(n => import(`../game/hollow/floor${n}.js`))), blank = () => recall(null).memory;
+const LIFT = [0, 1, 2, 3, 4, 5, 6, 7, 8], ALL = [...LIFT, ANNEX.n], HOUSES = {}; for (const n of ALL) HOUSES[n] = await import(`../game/hollow/${n === ANNEX.n ? 'fears' : `floor${n}`}.js`); const blank = () => recall(null).memory;
 const lay = (n, set = {}, memory = blank()) => { const settings = clean(set), allows = t => !settings.off.includes(t), s = new Stage(n, HOUSES[n].plan({ allows }), { settings, memory }); HOUSES[n].furnish(s); lift(s, { doors: 1 }); return s; };
 // Which things can be stood next to, starting from where you come in.
 const reach = (s, from) => { const nav = s.plan.nav(s.solids), d = nav.flood(from.x, from.z), got = (x, z) => nav.free(x, z) && d[Math.floor(z) * s.plan.w + Math.floor(x)] >= 0; return { nav, got, use: u => { u.move?.(u); for (let a = -2; a <= 2; a += .5) for (let b = -2; b <= 2; b += .5) if (Math.hypot(a, b) < u.r && got(u.x + a, u.z + b)) return true; return false; } }; };
 const hand = s => ({ stage: s, p: { x: 0, y: 0, z: 0 }, memory: s.memory, settings: s.settings, stood: [], fx() {}, choose(a, b, c, go) { go(); }, say(t) { this.stood.push(t); }, note(...a) { this.stood.push(a.join(' ')); }, dust() {}, done(id) { s.memory.done.push(id); }, collect(id) { s.memory.memories.push(id); }, leave() { this.left = true; }, panel() { this.lift = true; }, bring() {}, words: { caption() {} }, steady: 0 });
 
 test('players cannot see the building until it is switched on, and floors that are not built stay shut', () => {
-  assert.equal(OPEN, false); assert.equal(FLOORS.length, 9); assert.deepEqual(FLOORS.filter(f => f.built).map(f => f.n), ALL);
+  assert.equal(OPEN, false); assert.equal(FLOORS.length, 9); assert.deepEqual(FLOORS.filter(f => f.built).map(f => f.n), LIFT);
   const m = blank(), s = clean({}); assert.deepEqual(openFloors(m, s), [0, 1]); m.reached = [1]; assert.deepEqual(openFloors(m, s), [0, 1, 2]); assert.deepEqual(openFloors({ ...m, reached: [1, 2] }, s), [0, 1, 2, 3]);
-  assert.deepEqual(openFloors(blank(), clean({ skip: [1] })), [0, 2]); assert.equal(nextFloor(0, 1, s), 1); assert.equal(nextFloor(0, 1, clean({ skip: [1] })), 2); assert.equal(nextFloor(ALL.at(-1), 1, s), null); assert.equal(nextFloor(2, -1, clean({ skip: [1] })), 0);
+  assert.deepEqual(openFloors(blank(), clean({ skip: [1] })), [0, 2]); assert.equal(nextFloor(0, 1, s), 1); assert.equal(nextFloor(0, 1, clean({ skip: [1] })), 2); assert.equal(nextFloor(LIFT.at(-1), 1, s), null); assert.equal(nextFloor(2, -1, clean({ skip: [1] })), 0);
 });
 test('everything on every built floor can be walked to, at any comfort setting', () => {
   const SETS = [{}, { level: 0 }, { level: 2 }, { off: Object.keys(THEMES) }, ...Object.keys(THEMES).map(t => ({ off: [t] }))];
   for (const n of ALL) for (const set of SETS) {
     const s = lay(n, set), at = `floor ${n} with ${JSON.stringify(set)}`, h = hand(s); let R = reach(s, HOUSES[n].START);
     // Open whatever says it can be opened, as a player would, until nothing new comes within reach.
-    for (let round = 0; round < 6; round++) { let any = false; for (const u of s.uses) for (let k = 0; k < 4; k++) if (/^(shelf|clutter|through|almirah|curtain|yours|narrow|deep|pump|talk-latha)/.test(u.id) && (!u.when || u.when()) && R.use(u)) { u.act(h); any = true; R = reach(s, HOUSES[n].START); if (!u.when || !u.when()) break; } if (!any) break; }
+    for (let round = 0; round < 6; round++) { let any = false; for (const u of s.uses) for (let k = 0; k < 4; k++) if (/^(shelf|clutter|through|almirah|rival|other|suitcase|knot|open8|curtain|yours|narrow|deep|pump|talk-latha|fear-|spiders-veil)/.test(u.id) && (!u.when || u.when()) && R.use(u)) { u.act(h); any = true; R = reach(s, HOUSES[n].START); if (!u.when || !u.when()) break; } if (!any) break; }
     for (const u of s.uses) if (u.id !== 'mine') assert.ok(R.use(u), `${u.id} is out of reach on ${at}`);
     assert.ok(R.got(31, 3.5) || R.nav.near(31, 3.5, 1), `the lift is out of reach on ${at}`);
   }
@@ -57,7 +58,7 @@ test('settings and memory survive a reload, and anything broken falls back to th
 });
 test('what was opened stays open when you come back', () => { const m = blank(); m.done = ['cleared', 'shelf']; const s = lay(1, {}, m), R = reach(s, HOUSES[1].START); assert.ok(R.use(s.uses.find(u => u.id === 'memory-timer'))); assert.ok(!s.layers.some(l => /^block/.test(l.id) && l.shown)); });
 test('every keepsake has its words', () => { for (const n of ALL) for (const u of lay(n).uses) if (u.memory) assert.equal(MEMORIES[u.memory]?.length, 2, u.memory); });
-test('nothing is taken from your life unless you carry it in', () => { const s = lay(1); assert.ok(!s.uses.find(u => u.id === 'mine')?.when?.()); for (const f of readdirSync(new URL('../game/hollow/', import.meta.url))) assert.doesNotMatch(readFileSync(new URL(`../game/hollow/${f}`, import.meta.url), 'utf8'), /fetch\(|XMLHttp|\/api\//, `${f} talks to a server`); });
+test('nothing is taken from your life unless you carry it in', () => { const s = lay(1); assert.ok(!s.uses.find(u => u.id === 'mine')?.when?.()); const files = readdirSync(new URL('../game/hollow/', import.meta.url), { recursive: true }).filter(f => f.endsWith('.js')); assert.ok(files.some(f => /court/.test(f))); for (const f of files) assert.doesNotMatch(readFileSync(new URL(`../game/hollow/${f}`, import.meta.url), 'utf8'), /fetch\(|XMLHttp|\/api\//, `${f} talks to a server`); });
 
 const room = () => { const P = new Plan(40, 40); P.room('a', 2, 2, 38, 38); return P.nav(P.walls()); }, nav = room(), world = o => ({ p: { x: 20, y: 0, z: 20 }, speed: 0, noise: 0, yaw: 0, sees: () => true, looked: () => false, nav, gentle: false, ...o }), run = (c, w, secs, each) => { for (let i = 0; i < secs * 20; i++) { c.update(.05, w); each?.(c); } };
 test('no creature ever gets to you, whatever it is and however long you stand there', () => {
@@ -120,4 +121,27 @@ test('Floor 6: the drowned stairs are asked for, have two ways out, and there is
   const s = lay(6), h = hand(s), at = () => reach(s, HOUSES[6].START); assert.ok(!at().got(42.5, 63.5)); s.uses.find(u => u.id === 'deep0').act(h); const from = HOUSES[6].START, R = at(); assert.ok(R.got(42.5, 63.5)); for (const x of [37.5, 47.5]) assert.ok(R.nav.path({ x: 42.5, z: 63.5 }, { x, z: 52.5 }) && R.got(x, 54.5)); assert.ok(s.water.under({ x: 42, y: -1.7, z: 66 }) && !s.water.under({ x: 31, y: -.3, z: 24 }) && from);
   const off = lay(6, { off: ['water'] }); assert.equal(off.water, undefined); assert.ok(!off.plan.rooms.some(r => r.wet === 'deep') && !off.uses.some(u => /^deep/.test(u.id)) && !off.beasts.some(b => ['shade', 'drowned'].includes(b.kind)) && !off.loops.some(l => l.name === 'flow')); assert.ok(off.uses.find(u => u.id === 'memory-floor').when());
 });
-test('the advisory names what every built floor is about', () => { const s = readFileSync(new URL('../game/hollow/ui.js', import.meta.url), 'utf8'), words = [null, 'avoidance', 'self-image', 'money worries', 'loneliness', 'being trapped', 'being overwhelmed']; for (const n of ALL) if (n) assert.ok(words[n] && s.includes(words[n]), `floor ${n} is missing from the advisory`); });
+test('the advisory names what every built floor is about', () => { const s = readFileSync(new URL('../game/hollow/ui.js', import.meta.url), 'utf8'), words = [null, 'avoidance', 'self-image', 'money worries', 'loneliness', 'being trapped', 'being overwhelmed', 'jealousy, grief, shame and dread', 'things left undone']; for (const n of LIFT) if (n) assert.ok(words[n] && s.includes(words[n]), `floor ${n} is missing from the advisory`); });
+const PHOBIAS = Object.keys(HOUSES[ANNEX.n].FEARS), fears = (off, seed) => { const settings = clean({ off }), s = new Stage(ANNEX.n, HOUSES[ANNEX.n].plan({ allows: t => !settings.off.includes(t), seed }), { settings, memory: blank() }); HOUSES[ANNEX.n].furnish(s); return s; };
+test('The Corridor of Doors: a phobia that is switched off is not built, named, heard or seen, alone or with the rest', () => {
+  for (const off of [...PHOBIAS.map(t => [t]), PHOBIAS]) { const s = fears(off, 3); assert.equal(s.plan.slots.length, PHOBIAS.length - off.length); for (const t of off) { assert.ok(!s.plan.rooms.some(r => r.id === t || r.id === `door-${t}`), `${t}: a room`); assert.ok(!s.uses.some(u => u.id.includes(t) || String(typeof u.label === 'function' ? u.label() : u.label).toLowerCase().includes(HOUSES[ANNEX.n].FEARS[t].toLowerCase())), `${t}: a prompt`); assert.ok(!s.beasts.some(b => b.tags?.includes(t)), `${t}: a creature`); assert.ok(!s.swarms.some(q => q.id === t), `${t}: a swarm`); assert.ok(!s.doors[t]); } }
+  assert.ok(PHOBIAS.every(t => THEMES[t]), 'each has its own switch');
+});
+test('The Corridor of Doors: every room asks first, says what is in it, and makes no sound until it is opened', () => {
+  const s = fears([], 4), h = hand(s), heard = []; h.ears = { loop: n => heard.push(n) }; assert.equal(s.plan.slots.length, 8);
+  for (const S of s.plan.slots) { const id = S.id, ask = s.uses.find(u => u.id === `fear-${id}`), mid = [S.x + Math.sin(S.t) * 1.5, S.z + Math.cos(S.t) * 1.5], got = () => reach(s, HOUSES[ANNEX.n].START).got(...mid); assert.ok(!got(), `${id} starts shut`); let told = ''; h.choose = (a, b) => { told = a + b; }; const n = heard.length; ask.act(h); assert.ok(told.length > 60 && !got() && heard.length === n, `${id}: saying no changes nothing`); h.choose = (a, b, c, go) => go(); ask.act(h); assert.ok(got(), `${id} opens`); assert.equal(heard.length, n + 1); assert.ok(reach(s, { x: mid[0], z: mid[1] }).got(31, 8), `${id} has a way back`); }
+});
+test('The Corridor of Doors: the doors change places between visits', () => { const at = n => fears([], n).plan.slots.map(S => `${S.id}@${S.x},${S.z}`).join(); assert.equal(at(5), at(5)); assert.ok(new Set([1, 2, 3, 4, 5, 6].map(at)).size >= 5); });
+test('The Corridor of Doors: nobody can fall from the walkway, wherever they push', () => {
+  for (const seed of [1, 2, 3]) { const s = fears([], seed), S = s.plan.slots.find(q => q.id === 'heights'); s.show(s.doors.heights, false); for (let k = 0; k < 24; k++) { const p = { x: S.x + Math.sin(S.t), y: 0, z: S.z + Math.cos(S.t) }; for (let i = 0; i < 900; i++) { const a = k * .26 + Math.floor(i / 60) * 2.4; const q = slide(p, Math.cos(a) * .15, Math.sin(a) * .15, .28, s.solids, 0); p.x = q.x; p.z = q.z; const r = s.plan.at(p.x, p.z); assert.ok(r && !r.pit, `over the edge at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); } } }
+});
+test('The Corridor of Doors: moths leave the lamp when it is turned down, and nothing small ever lands on you', () => {
+  const box = { x0: 0, x1: 14, z0: 0, z1: 14, h: 3.2 }, me = { x: 7, y: 0, z: 6 }; assert.ok(new Flock({ kind: 'moth', n: 40, box, lamp: { x: 7, y: 1.9, z: 8 }, seed: 1 }));
+  for (const kind of ['moth', 'beetle', 'spider']) { const f = new Flock({ kind, n: 40, box, lamp: { x: 7, y: 1.9, z: 8 }, seed: 1 }); for (let i = 0; i < 1200; i++) { f.update(.05, me, false); } const P = f.list; assert.ok(P?.length === 40, 'swarm keeps its number'); for (const q of P) { assert.ok([q.x, q.y, q.z].every(Number.isFinite)); assert.ok(q.x >= box.x0 - .1 && q.x <= box.x1 + .1 && q.z >= box.z0 - .1 && q.z <= box.z1 + .1, `${kind} left the room`); if (kind !== 'moth' && (q.y || 0) < .3) assert.ok(Math.hypot(q.x - me.x, q.z - me.z) > .3, `${kind} on your shoes`); } }
+});
+
+test('no shortcut of the city works while you are inside The Hollow', () => {
+  const main = readFileSync(new URL('../game/main.js', import.meta.url), 'utf8'), inside = readFileSync(new URL('../game/hollow/index.js', import.meta.url), 'utf8');
+  const held = inside.match(/\['KeyJ'[^\]]*\]/)[0], city = new Set([...main.matchAll(/e\.code === '(Key[A-Z])'/g)].map(m => m[1])); assert.ok(city.size >= 7);
+  for (const key of city) assert.ok(held.includes(`'${key}'`), `${key} would open a city panel over The Hollow`);
+});

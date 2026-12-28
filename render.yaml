@@ -16,8 +16,8 @@ services:
         fromDatabase:
           name: kal-kar-db
           property: connectionString
-      - key: VOICE           # Aunty speaks only when someone taps "Hear Aunty"
-        value: "on"
+      - key: VOICE           # off until Zoya's voice has been tried with real Sarvam. It spends credit
+        value: "off"
       - key: LEVEL3          # the first prototype's rudest level stays off here
         value: "off"
       - key: DAILY_RUPEES
