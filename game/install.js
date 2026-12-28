@@ -68,6 +68,7 @@ export class App {
     try {
       const reg = this.reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); let checked = Date.now();
       const found = w => { if (!w) return; const see = () => { if (w.state === 'installed' && onDevice()) this.offer(w); }; w.addEventListener('statechange', see); see(); };
+      navigator.serviceWorker.ready.then(r => { const all = () => { if (!navigator.connection?.saveData) r.active?.postMessage('everything'); }; r.active?.postMessage({ keep: performance.getEntriesByType('resource').map(e => new URL(e.name)).filter(u => u.origin === location.origin && u.pathname.includes('/assets/')).map(u => u.pathname) }); if (inApp()) all(); addEventListener('appinstalled', all); });
       found(reg.waiting); found(reg.installing); reg.addEventListener('updatefound', () => found(reg.installing));
       document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - checked > 18e5) { checked = Date.now(); reg.update().catch(() => {}); } });
     } catch { /* no service worker here: the game plays as an ordinary page */ }

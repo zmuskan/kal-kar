@@ -1,8 +1,8 @@
 // Draws a crowd: a few real guests, posed once, then stamped out by the dozen. Each stamp carries two moments of a
 // movement and drifts between them, so a room of two hundred costs about as much as one person.
 import * as THREE from 'three';
-import { Character } from '../character.js';
-import { SKINS } from '../looks.js';
+import { Person as Character, getReady } from '../people/person.js';
+import { skinOf } from '../looks.js';
 
 const GUESTS = [
   { body: 'a', skin: 'wheat', hair: 'long', hairColour: 'black', top: 'kurta', topColour: 'plum', bottom: 'chinos', bottomColour: 'charcoal', shoes: 'loafers', extras: ['dupatta'] }, { body: 'b', skin: 'bronze', hair: 'swept', hairColour: 'black', top: 'jacket', topColour: 'navy', bottom: 'chinos', bottomColour: 'charcoal', shoes: 'loafers' }, { body: 'a', skin: 'cocoa', hair: 'bun', hairColour: 'espresso', top: 'tee', topColour: 'rust', bottom: 'skirt', bottomColour: 'charcoal', shoes: 'boots' },
@@ -12,7 +12,7 @@ const MOVES = { talk: [[0, { talking: true }], [1.1, { talking: true }]], stand:
 // Which corners of a guest can be welded together: those close to each other, on the same bone and nearly the same colour.
 // A person seen across a room needs a tenth of the corners of a person you are talking to.
 function weld(c, cell) {
-  const skin = new THREE.Color(SKINS[c.look.skin][0]), keys = new Map(), at = [], col = [], parts = []; for (const m of c.meshes) { if (m.material.isMeshBasicMaterial) continue; const g = m.geometry, P = g.attributes.position, C = g.attributes.color, face = !!m.material.map, S = g.attributes.skinIndex, W = g.attributes.skinWeight, map = new Uint32Array(P.count); for (let i = 0; i < P.count; i++) { let b = 0; for (let q = 1; q < 4; q++) if (W.getComponent(i, q) > W.getComponent(i, b)) b = q; const r = face ? skin.r : C.getX(i), e = face ? skin.g : C.getY(i), l = face ? skin.b : C.getZ(i), k = [parts.length, S.getComponent(i, b), P.getX(i) / cell | 0, P.getY(i) / cell | 0, P.getZ(i) / cell | 0, r * 6 | 0, e * 6 | 0, l * 6 | 0].join(); let n = keys.get(k); if (n === undefined) { n = keys.size; keys.set(k, n); at.push(0); col.push(0, 0, 0); } map[i] = n; at[n]++; col[n * 3] += r; col[n * 3 + 1] += e; col[n * 3 + 2] += l; } parts.push([m, map]); }
+  const skin = new THREE.Color(skinOf(c.look.skin)[0]), keys = new Map(), at = [], col = [], parts = []; for (const m of c.meshes) { if (m.material.isMeshBasicMaterial) continue; const g = m.geometry, P = g.attributes.position, C = g.attributes.color, face = !C, dark = m.material.map && C ? .72 : 1, S = g.attributes.skinIndex, W = g.attributes.skinWeight, map = new Uint32Array(P.count); for (let i = 0; i < P.count; i++) { let b = 0; for (let q = 1; q < 4; q++) if (W.getComponent(i, q) > W.getComponent(i, b)) b = q; const r = face ? skin.r : C.getX(i) * dark, e = face ? skin.g : C.getY(i) * dark, l = face ? skin.b : C.getZ(i) * dark, k = [parts.length, S.getComponent(i, b), P.getX(i) / cell | 0, P.getY(i) / cell | 0, P.getZ(i) / cell | 0, r * 6 | 0, e * 6 | 0, l * 6 | 0].join(); let n = keys.get(k); if (n === undefined) { n = keys.size; keys.set(k, n); at.push(0); col.push(0, 0, 0); } map[i] = n; at[n]++; col[n * 3] += r; col[n * 3 + 1] += e; col[n * 3 + 2] += l; } parts.push([m, map]); }
   const idx = [], seen = new Set(); for (const [m, map] of parts) { const I = m.geometry.index.array; for (let i = 0; i < I.length; i += 3) { const a = map[I[i]], b = map[I[i + 1]], d = map[I[i + 2]]; if (a === b || b === d || a === d) continue; const k = [a, b, d].sort((x, y) => x - y).join(); if (seen.has(k)) continue; seen.add(k); idx.push(a, b, d); } } return { parts, at, idx, col: col.map((v, i) => v / at[i / 3 | 0]) };
 }
 // Where the welded corners are in the pose the skeleton is in now.
@@ -21,12 +21,14 @@ export class People {
   constructor(party, { high = true, calm = false, layer = 0, tone = 1 } = {}) {
     this.party = party; this.group = new THREE.Group(); this.time = { value: 0 }; this.calm = calm; this.sets = []; const need = new Map(); for (const q of party.list) { const k = `${q.look}|${q.kind}`; need.has(k) ? need.get(k).push(q) : need.set(k, [q]); }
     const mat = this.mat = new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color().setScalar(tone) }); mat.onBeforeCompile = s => { s.uniforms.uTime = this.time; s.vertexShader = 'attribute vec3 then; attribute vec2 beat; uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = mix(position, then, .5 + .5 * sin(uTime * beat.y + beat.x));'); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(.36, .28, .2); // the room\'s own light, which is painted on everything else\n#include <opaque_fragment>'); };
+    this.ready = getReady(GUESTS).then(() => { if (!this.gone) { this.#build(need, mat, { high, calm, layer }); this.update(0); } }); // the room fills as soon as its guests are on the device
+  }
+  #build(need, mat, { high, calm, layer }) {
     for (const [look, l] of GUESTS.entries()) { const kinds = [...need.keys()].filter(k => k.startsWith(`${look}|`)); if (!kinds.length) continue; const c = new Character(l, { detail: .2 }), w = weld(c, high ? .024 : .036);
       for (const k of kinds) { const kind = k.split('|')[1], list = need.get(k), [a, b] = MOVES[kind].map(([t, o, p]) => { if (p !== undefined) c.motion.p = p; for (let i = 0; i < 40; i++) { if (p !== undefined) c.motion.p = p; c.motion.update(.05, t - c.motion.own * .37, o); } return still(c, w); }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.setAttribute('then', new THREE.BufferAttribute(b, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(w.col, 3)); g.setIndex(w.idx); g.computeVertexNormals(); g.setAttribute('beat', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(q => [q.a, { talk: 1.3 + q.size, stand: .7, dance: 5.4, walk: 5.2 }[kind] * (calm ? .4 : 1)])), 2)); const m = new THREE.InstancedMesh(g, mat, list.length); m.frustumCulled = false; m.userData.own = true; m.layers.set(layer); this.group.add(m); this.sets.push([m, list]); }
       for (const m of c.meshes) { m.geometry.dispose(); if (!m.material.isMeshBasicMaterial) m.material.dispose(); } c.skeleton.dispose(); c.face.dispose(); }
-    this.update(0);
   }
   // Nobody is drawn right against the camera, where one shoulder would hide the room.
   update(dt, eye) { this.time.value += dt; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(); for (const [m, list] of this.sets) { list.forEach((q, i) => m.setMatrixAt(i, M.compose(P.set(q.x, 0, q.z), Q.setFromAxisAngle(Y, q.turn), S.setScalar(eye && Math.hypot(q.x - eye.x, q.z - eye.z) < 1.15 ? 0 : q.size)))); m.instanceMatrix.needsUpdate = true; } }
-  dispose() { for (const [m] of this.sets) { m.geometry.dispose(); m.dispose(); } this.mat.dispose(); this.group.removeFromParent(); }
+  dispose() { this.gone = true; for (const [m] of this.sets) { m.geometry.dispose(); m.dispose(); } this.mat.dispose(); this.group.removeFromParent(); }
 }

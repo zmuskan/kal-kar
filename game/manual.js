@@ -134,7 +134,7 @@ export const CHAPTERS = [
     { list: ['Under Settings, Picture you can choose Light, Standard or High. The game keeps your choice. With Choose for me it picks one, and picks something lighter if your device is slow.', 'Close other tabs, then reload the page. Your place and your missions are saved.', 'If the page says the records aren\u2019t answering, wait a minute and press Try again.'] },
   ] },
   { id: 'install', title: 'Installing the game', parts: [
-    'You can install KAL KAR so that it opens from its own icon, in its own window. It is free, and you can also go on playing in the browser. Press Install the game on the opening screen or in Settings. If your browser can do it for you, there is an Install now button. If not, the same page shows the steps.',
+    'You can install KAL KAR so that it opens from its own icon, in its own window. It is free, and you can also go on playing in the browser. Press Install the game on the opening screen or in Settings. If your browser can do it for you, there is an Install now button. If not, the same page shows the steps. An installed game takes about 45 MB. In a browser tab, only what you have seen is kept.',
     { h: 'On an iPhone or iPad' }, { steps: STEPS.ios }, APART,
     { h: 'On an Android phone' }, { steps: STEPS.android }, { h: 'In Chrome or Edge on a computer' }, { steps: STEPS.chromium }, { h: 'In Safari on a Mac' }, { steps: STEPS.mac }, SAME,
     { h: 'Without the internet' }, 'After you have opened the game once with a connection and let it finish loading, it can start without one, installed or not. These work:', { list: WORKS },

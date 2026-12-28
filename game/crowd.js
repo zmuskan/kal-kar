@@ -1,6 +1,6 @@
 // The people of the city, living their day. lives.js says who they are and where they would be; this file gets them there,
 // sits them down, lets them talk to each other, and draws the ones you can see. People elsewhere are only kept track of.
-import { Character } from './character.js';
+import { Person as Character } from './people/person.js';
 import { seeded } from './kit.js';
 import { ROOMS, roomAt, enter } from './rooms.js';
 import { beside } from './fares.js';
@@ -129,7 +129,7 @@ export class Crowd {
 
   // ——— Time passing ———
   // Bodies are made one at a time, nearest first, so that nothing stutters.
-  #make(you, area) { let best = null, d = 42; for (const q of this.list) if (!q.body && q.area === area) { const e = Math.hypot(q.p.x - you.x, q.p.z - you.z); if (e < d) { d = e; best = q; } } if (!best) return; const c = best.body = new Character(best.look, { detail: .3, build: best.build }); c.group.visible = false; c.ready.then(() => { this.scene.add(c.group); best.ok = true; }); for (const m of c.meshes) if (m.material.side === 1 || !m.castShadow) best.line = [...(best.line || []), m]; }
+  #make(you, area) { let best = null, d = 42; for (const q of this.list) if (!q.body && q.area === area) { const e = Math.hypot(q.p.x - you.x, q.p.z - you.z); if (e < d) { d = e; best = q; } } if (!best) return; const c = best.body = new Character(best.look, { detail: .3, build: best.build }); c.group.visible = false; c.ready.then(() => { this.scene.add(c.group); best.ok = true; }); for (const m of c.meshes) if (!m.castShadow) best.line = [...(best.line || []), m]; }
   update(dt, t, you, camera, hour = this.hour) {
     this.hour = hour; this.t += dt; this.wet = (this.rain || 0) > .3; const area = you.x < 300 ? 'out' : roomAt(you.x, you.z) || 'flat'; this.paths = 1; this.hailed = Math.max(0, (this.hailed || 0) - dt);
     if ((this.soon = (this.soon ?? .5) - dt) <= 0) { this.soon = area === 'out' ? .12 : .03; this.#make(you, area); }
@@ -215,7 +215,7 @@ export class Crowd {
   }
   #draw(q, dt, you, camera, here) {
     const g = q.body.group, d = Math.hypot(q.p.x - you.x, q.p.z - you.z); g.visible = here && q.area !== 'home' && d < 60 && (!camera || Math.hypot(q.p.x - camera.x, q.p.z - camera.z) > 1.25); if (!g.visible) return;
-    if (q.riding) { const c = q.riding, s = Math.sin(c.turn), k = Math.cos(c.turn); g.position.set(c.x - .2 * k - .48 * s, .5, c.z + .2 * s - .48 * k); } else g.position.set(q.p.x, q.p.y, q.p.z); g.rotation.y = q.turn; for (const m of q.line || []) m.visible = d < 9; const hold = this.#hands(q); if (d < 24) carry(q.body, hold); const shade = d < (this.high ? 18 : 7); if (shade !== q.shade) { q.shade = shade; for (const m of q.body.meshes) if (!q.line?.includes(m)) m.castShadow = shade; }
+    if (q.riding) { const c = q.riding, s = Math.sin(c.turn), k = Math.cos(c.turn); g.position.set(c.x - .2 * k - .48 * s, .5, c.z + .2 * s - .48 * k); } else g.position.set(q.p.x, q.p.y, q.p.z); g.rotation.y = q.turn; for (const m of q.line || []) m.visible = d < 16; const hold = this.#hands(q); if (d < 24) carry(q.body, hold); const shade = d < (this.high ? 18 : 7); if (shade !== q.shade) { q.shade = shade; for (const m of q.body.meshes) if (!q.line?.includes(m)) m.castShadow = shade; }
     q.skip = ((q.skip || 0) + 1) % (d > 30 ? 4 : d > 16 ? 2 : 1); q.late = (q.late || 0) + dt; if (q.skip) return;
     const o = q.chat ? (q.chat.a === q ? q.chat.b : q.chat.a).p : you, at = turnTo(q.turn, Math.atan2(o.x - q.p.x, o.z - q.p.z)), care = q.chat || q.hush > 0 || (d < 3.5 && Math.sin(q.t * .5) > .3), s = q.perch, seat = s && s.a.kind !== 'stand', pose = q.riding ? 'sit' : q.cheer > 0 ? 'cheer' : seat ? (s.down > 0 ? (q.type && s.settled ? 'type' : 'sit') : null) : this.calm ? null : q.pose || null;
     q.body.update(Math.min(.1, q.late), q.t, { speed: q.speed, turning: q.spin, talking: (q.hush > 0 && !q.zoya) || q.speaking > q.t || (hold === 'phone' && Math.sin(q.t * .9) > .2), pose, hold, chair: q.riding ? RIDE : seat ? s.a : null, down: seat ? s.down : null, lookAt: [care && Math.abs(at) < 1.6 ? at : 0, 0] }); q.late = 0;

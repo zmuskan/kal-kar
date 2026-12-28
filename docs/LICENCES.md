@@ -4,9 +4,10 @@
 
 | What | Where | How |
 | --- | --- | --- |
-| Buildings, streets, props, trees, vehicles, animals | `game/` | Drawn by code |
-| Characters, faces, hair, clothes and movement | `game/` | Drawn and animated by code |
-| Surface patterns, signs and posters | `game/materials.js`, `game/desi.js` | Drawn by code when the game loads |
+| Buildings, streets, props, trees, animals, The Hollow and its creatures | `game/` | Drawn by code |
+| How people move | `game/motion.js` | Worked out by code |
+| Vehicles, Indian clothes, some everyday clothes, braids, locs, long curls, accessories | `public/game/assets/` | Made by script in Blender |
+| Other surface patterns, signs and posters | `game/materials.js`, `game/desi.js` | Drawn by code when the game loads |
 | Every sound except voices and the recording below | `game/sound.js` | Made in the browser from noise and simple waves |
 | Icon | `public/game/icon.svg`, `public/game/icons/` | Drawn for this project |
 
@@ -40,6 +41,17 @@ Voice chat between friends is live. It is not recorded or stored.
 | --- | --- | --- |
 | Mukta | 2014, Girish Dalvi, Ek Type | [SIL Open Font License 1.1](../public/fonts/OFL-Mukta.txt) |
 | Yatra One, first prototype only | 2014, The Yatra Project Authors | [SIL Open Font License 1.1](../public/fonts/OFL-YatraOne.txt) |
+
+## Models
+
+| What | From | By | Licence |
+| --- | --- | --- | --- |
+| Vehicles, Indian clothes, some everyday clothes, braids, locs, accessories | Made for this game by the scripts in `scripts/blender/` | Kal Kar, with Claude | As this repository |
+| Human body, faces, skins, hair, shoes, most everyday clothes | [MakeHuman](http://www.makehumancommunity.org) and its [community packs](http://static.makehumancommunity.org/assets/assetpacks.html) | Data Collection AB, Joel Palmius, Jonas Hauquier, Margaret Toigo, Elvaerwyn, culturalibre | CC0 1.0 |
+| Furniture | [Poly Haven](https://polyhaven.com/license) | Kirill Sannikov, James Ray Cock, Ulan Cabanilla and others | CC0 1.0 |
+| Photo-scanned plaster, brick, stone, asphalt, paving, grass and wood | [Poly Haven](https://polyhaven.com/license) | Amal Kumar, Rob Tuytel, Jenelle van Heerden, Sergej Majboroda, Charlotte Baglioni, Dimitrios Savva, Rico Cilliers | CC0 1.0 |
+
+CC0 asks for no credit. They are named with thanks. Every model and picture sheet is listed with its source in [assets/licenses.json](../assets/licenses.json), and [MODELS.md](MODELS.md) says how to make them again.
 
 ## Libraries
 

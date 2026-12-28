@@ -1,6 +1,6 @@
 // Friends in the same city: their characters, what they say, what they are working on, and their voices.
 import { GROUPS, reach } from './advice.js';
-import { Character } from './character.js';
+import { Person as Character } from './people/person.js';
 import { turnTo } from './physics.js';
 import { el } from './panels.js';
 import { whyNoMic } from './hearing.js';

@@ -1,0 +1,2689 @@
+{
+ "char_base_v001": {
+  "path": "characters/char_base_v001.glb",
+  "type": "person",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.082,
+    1.37,
+    -0.046
+   ],
+   [
+    0.082,
+    1.586,
+    0.153
+   ]
+  ],
+  "lods": [
+   26756,
+   8026,
+   2675
+  ],
+  "vertices": 21884,
+  "materials": [
+   "skin_head",
+   "skin_body",
+   "helper"
+  ],
+  "animations": 0,
+  "morphTargets": 112,
+  "rig": "kalkar-51",
+  "bytes": 5901116,
+  "zipped": 2331753,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_afro01": {
+  "path": "hair/mh_afro01.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.094,
+    1.408,
+    -0.077
+   ],
+   [
+    0.094,
+    1.612,
+    0.137
+   ]
+  ],
+  "lods": [
+   2192,
+   1315,
+   940
+  ],
+  "vertices": 2196,
+  "materials": [
+   "afro01"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 174252,
+  "zipped": 74624,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_braid01": {
+  "path": "hair/mh_braid01.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.093,
+    1.011,
+    -0.103
+   ],
+   [
+    0.091,
+    1.596,
+    0.148
+   ]
+  ],
+  "lods": [
+   5518,
+   3310,
+   1931
+  ],
+  "vertices": 4663,
+  "materials": [
+   "braid01"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 360160,
+  "zipped": 191500,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_culturalibre_hair_01": {
+  "path": "hair/mh_culturalibre_hair_01.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.137,
+    1.155,
+    -0.093
+   ],
+   [
+    0.136,
+    1.598,
+    0.138
+   ]
+  ],
+  "lods": [
+   4228,
+   2536,
+   1479
+  ],
+  "vertices": 3155,
+  "materials": [
+   "culturalibre_hair_01"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 254660,
+  "zipped": 143438,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_culturalibre_hair_02": {
+  "path": "hair/mh_culturalibre_hair_02.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.074,
+    1.395,
+    -0.049
+   ],
+   [
+    0.074,
+    1.596,
+    0.137
+   ]
+  ],
+  "lods": [
+   3460,
+   2076,
+   1210
+  ],
+  "vertices": 2351,
+  "materials": [
+   "culturalibre_hair_02"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 197440,
+  "zipped": 111354,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_elvs_double_mh_braid": {
+  "path": "hair/mh_elvs_double_mh_braid.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.091,
+    1.064,
+    -0.119
+   ],
+   [
+    0.092,
+    1.605,
+    0.144
+   ]
+  ],
+  "lods": [
+   9866,
+   5898,
+   3440
+  ],
+  "vertices": 8248,
+  "materials": [
+   "elvs_double_mh_braid"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 626020,
+  "zipped": 340697,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_elvs_french_braid_variation": {
+  "path": "hair/mh_elvs_french_braid_variation.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.095,
+    1.056,
+    -0.113
+   ],
+   [
+    0.089,
+    1.609,
+    0.16
+   ]
+  ],
+  "lods": [
+   8152,
+   4873,
+   2841
+  ],
+  "vertices": 6694,
+  "materials": [
+   "elvs_french_braid_variation"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 512800,
+  "zipped": 281080,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_elvs_reverse_french_braid_bun": {
+  "path": "hair/mh_elvs_reverse_french_braid_bun.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.096,
+    1.38,
+    -0.074
+   ],
+   [
+    0.088,
+    1.624,
+    0.167
+   ]
+  ],
+  "lods": [
+   7622,
+   4557,
+   2991
+  ],
+  "vertices": 5946,
+  "materials": [
+   "elvs_reverse_french_braid_bun"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 463760,
+  "zipped": 218273,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_long01": {
+  "path": "hair/mh_long01.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.126,
+    0.885,
+    -0.095
+   ],
+   [
+    0.126,
+    1.595,
+    0.13
+   ]
+  ],
+  "lods": [
+   4108,
+   2464,
+   1437
+  ],
+  "vertices": 3312,
+  "materials": [
+   "long01"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 262584,
+  "zipped": 139901,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_ponytail01": {
+  "path": "hair/mh_ponytail01.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.075,
+    1.239,
+    -0.117
+   ],
+   [
+    0.073,
+    1.593,
+    0.123
+   ]
+  ],
+  "lods": [
+   5352,
+   3211,
+   1873
+  ],
+  "vertices": 3902,
+  "materials": [
+   "ponytail01"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 312584,
+  "zipped": 167419,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_short01": {
+  "path": "hair/mh_short01.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.074,
+    1.4,
+    -0.055
+   ],
+   [
+    0.074,
+    1.601,
+    0.125
+   ]
+  ],
+  "lods": [
+   3678,
+   2206,
+   1287
+  ],
+  "vertices": 3050,
+  "materials": [
+   "short01"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 241852,
+  "zipped": 132398,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_short02": {
+  "path": "hair/mh_short02.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.087,
+    1.404,
+    -0.048
+   ],
+   [
+    0.081,
+    1.601,
+    0.146
+   ]
+  ],
+  "lods": [
+   3344,
+   2006,
+   1170
+  ],
+  "vertices": 1794,
+  "materials": [
+   "short02"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 162576,
+  "zipped": 94703,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_short04": {
+  "path": "hair/mh_short04.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.073,
+    1.389,
+    -0.05
+   ],
+   [
+    0.074,
+    1.589,
+    0.121
+   ]
+  ],
+  "lods": [
+   1050,
+   630,
+   388
+  ],
+  "vertices": 983,
+  "materials": [
+   "short04"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 87188,
+  "zipped": 44104,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_toigo_curled_under_bob": {
+  "path": "hair/mh_toigo_curled_under_bob.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.087,
+    1.355,
+    -0.064
+   ],
+   [
+    0.087,
+    1.598,
+    0.119
+   ]
+  ],
+  "lods": [
+   2852,
+   1711,
+   998
+  ],
+  "vertices": 1507,
+  "materials": [
+   "toigo_curled_under_bob"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 139700,
+  "zipped": 75261,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_toigo_curled_under_bob_with_bangs": {
+  "path": "hair/mh_toigo_curled_under_bob_with_bangs.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.087,
+    1.356,
+    -0.065
+   ],
+   [
+    0.087,
+    1.605,
+    0.152
+   ]
+  ],
+  "lods": [
+   4976,
+   2985,
+   1740
+  ],
+  "vertices": 2769,
+  "materials": [
+   "toigo_curled_under_bob_with_bangs"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 240340,
+  "zipped": 120987,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_shoes01": {
+  "path": "clothing/mh_shoes01.glb",
+  "type": "shoes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.222,
+    0.001,
+    -0.028
+   ],
+   [
+    0.222,
+    0.213,
+    0.203
+   ]
+  ],
+  "lods": [
+   3320,
+   1328,
+   498
+  ],
+  "vertices": 1846,
+  "materials": [
+   "shoes01"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 175552,
+  "zipped": 77962,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_shoes04": {
+  "path": "clothing/mh_shoes04.glb",
+  "type": "shoes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.222,
+    0.001,
+    -0.028
+   ],
+   [
+    0.222,
+    0.213,
+    0.203
+   ]
+  ],
+  "lods": [
+   3320,
+   1328,
+   498
+  ],
+  "vertices": 1846,
+  "materials": [
+   "shoes04"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 175552,
+  "zipped": 77962,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_shoes05": {
+  "path": "clothing/mh_shoes05.glb",
+  "type": "shoes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.228,
+    -0.011,
+    -0.028
+   ],
+   [
+    0.228,
+    0.213,
+    0.208
+   ]
+  ],
+  "lods": [
+   3064,
+   1224,
+   458
+  ],
+  "vertices": 1738,
+  "materials": [
+   "shoes05"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 166672,
+  "zipped": 74322,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow001": {
+  "path": "face/mh_eyebrow001.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.056,
+    1.486,
+    0.105
+   ],
+   [
+    0.056,
+    1.497,
+    0.136
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow001"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26696,
+  "zipped": 10105,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow002": {
+  "path": "face/mh_eyebrow002.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.055,
+    1.487,
+    0.106
+   ],
+   [
+    0.055,
+    1.5,
+    0.136
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow002"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26696,
+  "zipped": 10078,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow003": {
+  "path": "face/mh_eyebrow003.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.055,
+    1.487,
+    0.105
+   ],
+   [
+    0.055,
+    1.5,
+    0.136
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow003"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26700,
+  "zipped": 10104,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow004": {
+  "path": "face/mh_eyebrow004.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.053,
+    1.485,
+    0.109
+   ],
+   [
+    0.053,
+    1.498,
+    0.136
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow004"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26700,
+  "zipped": 10092,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow005": {
+  "path": "face/mh_eyebrow005.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.052,
+    1.488,
+    0.11
+   ],
+   [
+    0.052,
+    1.501,
+    0.135
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow005"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26700,
+  "zipped": 10032,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow008": {
+  "path": "face/mh_eyebrow008.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.053,
+    1.487,
+    0.109
+   ],
+   [
+    0.053,
+    1.501,
+    0.136
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow008"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26704,
+  "zipped": 10133,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow009": {
+  "path": "face/mh_eyebrow009.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.054,
+    1.485,
+    0.106
+   ],
+   [
+    0.054,
+    1.503,
+    0.137
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow009"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26692,
+  "zipped": 10232,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow010": {
+  "path": "face/mh_eyebrow010.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.053,
+    1.487,
+    0.11
+   ],
+   [
+    0.053,
+    1.5,
+    0.137
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow010"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26692,
+  "zipped": 10106,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyebrow012": {
+  "path": "face/mh_eyebrow012.glb",
+  "type": "eyebrows",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.054,
+    1.484,
+    0.106
+   ],
+   [
+    0.054,
+    1.502,
+    0.137
+   ]
+  ],
+  "lods": [
+   192,
+   192,
+   192
+  ],
+  "vertices": 124,
+  "materials": [
+   "eyebrow012"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 26700,
+  "zipped": 10243,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyelashes01": {
+  "path": "face/mh_eyelashes01.glb",
+  "type": "eyelashes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.047,
+    1.474,
+    0.118
+   ],
+   [
+    0.047,
+    1.489,
+    0.13
+   ]
+  ],
+  "lods": [
+   368,
+   220,
+   110
+  ],
+  "vertices": 250,
+  "materials": [
+   "eyelashes01"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 35000,
+  "zipped": 12019,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_teeth_base": {
+  "path": "face/mh_teeth_base.glb",
+  "type": "teeth",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.029,
+    1.392,
+    0.063
+   ],
+   [
+    0.029,
+    1.438,
+    0.132
+   ]
+  ],
+  "lods": [
+   7120,
+   2136,
+   782
+  ],
+  "vertices": 4494,
+  "materials": [
+   "teeth_base"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 345716,
+  "zipped": 141467,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "mh_eyes": {
+  "path": "face/mh_eyes.glb",
+  "type": "eyes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.043,
+    1.468,
+    0.104
+   ],
+   [
+    0.043,
+    1.497,
+    0.124
+   ]
+  ],
+  "lods": [
+   1060,
+   370,
+   158
+  ],
+  "vertices": 552,
+  "materials": [
+   "eyes"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 58420,
+  "zipped": 26836,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_tee_01_v001": {
+  "path": "clothing/cloth_tee_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.289,
+    0.787,
+    -0.103
+   ],
+   [
+    0.278,
+    1.358,
+    0.17
+   ]
+  ],
+  "lods": [
+   5456,
+   1908,
+   667
+  ],
+  "vertices": 2985,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 257352,
+  "zipped": 165107,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_shirt_01_v001": {
+  "path": "clothing/cloth_shirt_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.453,
+    0.764,
+    -0.106
+   ],
+   [
+    0.449,
+    1.398,
+    0.197
+   ]
+  ],
+  "lods": [
+   8012,
+   2402,
+   840
+  ],
+  "vertices": 4338,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 374880,
+  "zipped": 229403,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_jeans_01_v001": {
+  "path": "clothing/cloth_jeans_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.225,
+    0.068,
+    -0.097
+   ],
+   [
+    0.234,
+    0.932,
+    0.144
+   ]
+  ],
+  "lods": [
+   8660,
+   2597,
+   909
+  ],
+  "vertices": 4526,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 379436,
+  "zipped": 236513,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_jacket_01_v001": {
+  "path": "clothing/cloth_jacket_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.471,
+    0.737,
+    -0.122
+   ],
+   [
+    0.471,
+    1.358,
+    0.209
+   ]
+  ],
+  "lods": [
+   4284,
+   2141,
+   748
+  ],
+  "vertices": 2561,
+  "materials": [
+   "main",
+   "inner"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 232208,
+  "zipped": 132195,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_blazer_01_v001": {
+  "path": "clothing/cloth_blazer_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.461,
+    0.678,
+    -0.126
+   ],
+   [
+    0.461,
+    1.383,
+    0.208
+   ]
+  ],
+  "lods": [
+   15098,
+   3773,
+   1319
+  ],
+  "vertices": 8261,
+  "materials": [
+   "main",
+   "inner"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 645696,
+  "zipped": 406339,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_chinos_01_v001": {
+  "path": "clothing/cloth_chinos_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.22,
+    0.056,
+    -0.11
+   ],
+   [
+    0.22,
+    0.988,
+    0.152
+   ]
+  ],
+  "lods": [
+   2188,
+   1311,
+   459
+  ],
+  "vertices": 1263,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 124152,
+  "zipped": 72208,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_shorts_01_v001": {
+  "path": "clothing/cloth_shorts_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.19,
+    0.66,
+    -0.097
+   ],
+   [
+    0.197,
+    0.885,
+    0.14
+   ]
+  ],
+  "lods": [
+   2964,
+   1482,
+   515
+  ],
+  "vertices": 1665,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 148568,
+  "zipped": 86940,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_leggings_01_v001": {
+  "path": "clothing/cloth_leggings_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.211,
+    0.08,
+    -0.095
+   ],
+   [
+    0.21,
+    0.893,
+    0.138
+   ]
+  ],
+  "lods": [
+   1712,
+   1026,
+   359
+  ],
+  "vertices": 950,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 110576,
+  "zipped": 63260,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_dress_01_v001": {
+  "path": "clothing/cloth_dress_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.214,
+    0.295,
+    -0.11
+   ],
+   [
+    0.214,
+    1.362,
+    0.168
+   ]
+  ],
+  "lods": [
+   5184,
+   2073,
+   724
+  ],
+  "vertices": 2811,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 241580,
+  "zipped": 147890,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_tank_01_v001": {
+  "path": "clothing/cloth_tank_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.177,
+    0.828,
+    -0.097
+   ],
+   [
+    0.178,
+    1.329,
+    0.168
+   ]
+  ],
+  "lods": [
+   3640,
+   1273,
+   445
+  ],
+  "vertices": 2324,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 191340,
+  "zipped": 114116,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_oversized_01_v001": {
+  "path": "clothing/cloth_oversized_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.347,
+    0.684,
+    -0.13
+   ],
+   [
+    0.333,
+    1.358,
+    0.18
+   ]
+  ],
+  "lods": [
+   5456,
+   1635,
+   571
+  ],
+  "vertices": 2985,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 256532,
+  "zipped": 164072,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_hoodie_01_v001": {
+  "path": "clothing/cloth_hoodie_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.458,
+    0.711,
+    -0.129
+   ],
+   [
+    0.457,
+    1.377,
+    0.202
+   ]
+  ],
+  "lods": [
+   11216,
+   3361,
+   1270
+  ],
+  "vertices": 6779,
+  "materials": [
+   "main",
+   "main.001",
+   "main.002"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 532672,
+  "zipped": 315257,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_joggers_01_v001": {
+  "path": "clothing/cloth_joggers_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.235,
+    0.113,
+    -0.1
+   ],
+   [
+    0.236,
+    0.883,
+    0.147
+   ]
+  ],
+  "lods": [
+   7368,
+   2210,
+   773
+  ],
+  "vertices": 4380,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 346088,
+  "zipped": 202980,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_wide_01_v001": {
+  "path": "clothing/cloth_wide_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.25,
+    0.031,
+    -0.101
+   ],
+   [
+    0.248,
+    0.882,
+    0.159
+   ]
+  ],
+  "lods": [
+   8344,
+   2503,
+   875
+  ],
+  "vertices": 5049,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 393560,
+  "zipped": 227187,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_cargo_01_v001": {
+  "path": "clothing/cloth_cargo_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.233,
+    0.057,
+    -0.099
+   ],
+   [
+    0.233,
+    0.883,
+    0.151
+   ]
+  ],
+  "lods": [
+   8728,
+   2616,
+   1019
+  ],
+  "vertices": 5320,
+  "materials": [
+   "main",
+   "main.001",
+   "main.002"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 418164,
+  "zipped": 236373,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_skirt_01_v001": {
+  "path": "clothing/cloth_skirt_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.225,
+    0.505,
+    -0.109
+   ],
+   [
+    0.211,
+    0.875,
+    0.173
+   ]
+  ],
+  "lods": [
+   5184,
+   1814,
+   634
+  ],
+  "vertices": 2717,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 225640,
+  "zipped": 131805,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_midi_01_v001": {
+  "path": "clothing/cloth_midi_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.249,
+    0.235,
+    -0.11
+   ],
+   [
+    0.253,
+    0.875,
+    0.153
+   ]
+  ],
+  "lods": [
+   5184,
+   2072,
+   725
+  ],
+  "vertices": 2717,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 228060,
+  "zipped": 135122,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_coat_01_v001": {
+  "path": "clothing/cloth_coat_01_v001.glb",
+  "type": "clothes",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.467,
+    0.459,
+    -0.161
+   ],
+   [
+    0.467,
+    1.388,
+    0.228
+   ]
+  ],
+  "lods": [
+   13994,
+   3497,
+   1222
+  ],
+  "vertices": 7635,
+  "materials": [
+   "main",
+   "inner"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 599268,
+  "zipped": 379427,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "hair_wavy_01_v001": {
+  "path": "hair/hair_wavy_01_v001.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "makehuman",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.149,
+    0.885,
+    -0.113
+   ],
+   [
+    0.143,
+    1.595,
+    0.13
+   ]
+  ],
+  "lods": [
+   4108,
+   2464,
+   1436
+  ],
+  "vertices": 3312,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 262624,
+  "zipped": 141357,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_glasses_01_v001": {
+  "path": "accessories/acc_glasses_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.068,
+    1.456,
+    0.025
+   ],
+   [
+    0.068,
+    1.5,
+    0.144
+   ]
+  ],
+  "lods": [
+   2164,
+   972,
+   432
+  ],
+  "vertices": 1468,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 125348,
+  "zipped": 39915,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_sunglasses_01_v001": {
+  "path": "accessories/acc_sunglasses_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.068,
+    1.453,
+    0.025
+   ],
+   [
+    0.068,
+    1.503,
+    0.145
+   ]
+  ],
+  "lods": [
+   2524,
+   1134,
+   504
+  ],
+  "vertices": 1694,
+  "materials": [
+   "main",
+   "c_15161a"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 144368,
+  "zipped": 46169,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_earrings_01_v001": {
+  "path": "accessories/acc_earrings_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.075,
+    1.413,
+    0.035
+   ],
+   [
+    0.075,
+    1.44,
+    0.062
+   ]
+  ],
+  "lods": [
+   896,
+   402,
+   178
+  ],
+  "vertices": 640,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 63112,
+  "zipped": 17842,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_jhumkas_01_v001": {
+  "path": "accessories/acc_jhumkas_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.087,
+    1.408,
+    0.037
+   ],
+   [
+    0.087,
+    1.441,
+    0.06
+   ]
+  ],
+  "lods": [
+   2320,
+   1042,
+   462
+  ],
+  "vertices": 1772,
+  "materials": [
+   "main",
+   "c_efe6d2"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 147016,
+  "zipped": 37332,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_nosepin_01_v001": {
+  "path": "accessories/acc_nosepin_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    0.014,
+    1.447,
+    0.137
+   ],
+   [
+    0.017,
+    1.451,
+    0.141
+   ]
+  ],
+  "lods": [
+   76,
+   50,
+   50
+  ],
+  "vertices": 64,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 20708,
+  "zipped": 6402,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_bindi_01_v001": {
+  "path": "accessories/acc_bindi_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.004,
+    1.503,
+    0.137
+   ],
+   [
+    0.004,
+    1.51,
+    0.138
+   ]
+  ],
+  "lods": [
+   124,
+   54,
+   28
+  ],
+  "vertices": 92,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 22564,
+  "zipped": 7172,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_beanie_01_v001": {
+  "path": "accessories/acc_beanie_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.094,
+    1.469,
+    -0.069
+   ],
+   [
+    0.094,
+    1.626,
+    0.147
+   ]
+  ],
+  "lods": [
+   15156,
+   6820,
+   3030
+  ],
+  "vertices": 10073,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 770296,
+  "zipped": 270125,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_cap_01_v001": {
+  "path": "accessories/acc_cap_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.089,
+    1.496,
+    -0.064
+   ],
+   [
+    0.089,
+    1.617,
+    0.212
+   ]
+  ],
+  "lods": [
+   7596,
+   3418,
+   1518
+  ],
+  "vertices": 4476,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 359596,
+  "zipped": 134389,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_hairband_01_v001": {
+  "path": "accessories/acc_hairband_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.09,
+    1.486,
+    0.046
+   ],
+   [
+    0.09,
+    1.606,
+    0.067
+   ]
+  ],
+  "lods": [
+   876,
+   394,
+   174
+  ],
+  "vertices": 620,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 61716,
+  "zipped": 21371,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_gajra_01_v001": {
+  "path": "accessories/acc_gajra_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.058,
+    1.481,
+    -0.081
+   ],
+   [
+    0.057,
+    1.574,
+    -0.04
+   ]
+  ],
+  "lods": [
+   3960,
+   1780,
+   792
+  ],
+  "vertices": 3480,
+  "materials": [
+   "c_9db07c",
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 265748,
+  "zipped": 86990,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_necklace_01_v001": {
+  "path": "accessories/acc_necklace_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.077,
+    1.266,
+    -0.037
+   ],
+   [
+    0.077,
+    1.376,
+    0.109
+   ]
+  ],
+  "lods": [
+   976,
+   438,
+   216
+  ],
+  "vertices": 680,
+  "materials": [
+   "main",
+   "c_8f1d2c"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 68300,
+  "zipped": 26710,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_headphones_01_v001": {
+  "path": "accessories/acc_headphones_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.096,
+    1.289,
+    -0.063
+   ],
+   [
+    0.095,
+    1.368,
+    0.107
+   ]
+  ],
+  "lods": [
+   1676,
+   752,
+   334
+  ],
+  "vertices": 1212,
+  "materials": [
+   "main",
+   "c_2a2320"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 107048,
+  "zipped": 43919,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_scarf_01_v001": {
+  "path": "accessories/acc_scarf_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.118,
+    1.287,
+    -0.075
+   ],
+   [
+    0.118,
+    1.457,
+    0.123
+   ]
+  ],
+  "lods": [
+   13446,
+   4032,
+   2784
+  ],
+  "vertices": 8897,
+  "materials": [
+   "main"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 671252,
+  "zipped": 169506,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_watch_01_v001": {
+  "path": "accessories/acc_watch_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    0.379,
+    0.961,
+    0.113
+   ],
+   [
+    0.43,
+    1.011,
+    0.164
+   ]
+  ],
+  "lods": [
+   1020,
+   458,
+   210
+  ],
+  "vertices": 814,
+  "materials": [
+   "c_2a2320",
+   "main",
+   "c_efe8d8",
+   "c_1d1b1c"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 80400,
+  "zipped": 32521,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_bangles_01_v001": {
+  "path": "accessories/acc_bangles_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.433,
+    0.949,
+    0.106
+   ],
+   [
+    0.433,
+    1.018,
+    0.178
+   ]
+  ],
+  "lods": [
+   6144,
+   2764,
+   1228
+  ],
+  "vertices": 4776,
+  "materials": [
+   "main",
+   "c_8f1d2c"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 365152,
+  "zipped": 137242,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_backpack_01_v001": {
+  "path": "accessories/acc_backpack_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.165,
+    0.893,
+    -0.26
+   ],
+   [
+    0.165,
+    1.354,
+    0.181
+   ]
+  ],
+  "lods": [
+   5328,
+   2394,
+   1064
+  ],
+  "vertices": 3316,
+  "materials": [
+   "main",
+   "c_c8b48c",
+   "c_2f3130"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 271340,
+  "zipped": 109915,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "acc_tote_01_v001": {
+  "path": "accessories/acc_tote_01_v001.glb",
+  "type": "accessory",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.274,
+    0.607,
+    -0.161
+   ],
+   [
+    -0.206,
+    0.932,
+    0.158
+   ]
+  ],
+  "lods": [
+   2536,
+   1140,
+   506
+  ],
+  "vertices": 1576,
+  "materials": [
+   "main",
+   "c_8a6a44"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 137376,
+  "zipped": 60583,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_kurta_01_v001": {
+  "path": "clothing/cloth_kurta_01_v001.glb",
+  "type": "clothing",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.454,
+    0.385,
+    -0.104
+   ],
+   [
+    0.454,
+    1.433,
+    0.185
+   ]
+  ],
+  "lods": [
+   5358,
+   2678,
+   1338
+  ],
+  "vertices": 3024,
+  "materials": [
+   "cloth_kurta_01_v001",
+   "cloth_kurta_01_v001_trim1"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 269100,
+  "zipped": 151952,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_salwar_01_v001": {
+  "path": "clothing/cloth_salwar_01_v001.glb",
+  "type": "clothing",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.24,
+    0.074,
+    -0.096
+   ],
+   [
+    0.236,
+    0.953,
+    0.151
+   ]
+  ],
+  "lods": [
+   2778,
+   1388,
+   694
+  ],
+  "vertices": 1622,
+  "materials": [
+   "cloth_salwar_01_v001"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 148940,
+  "zipped": 85393,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_dupatta_01_v001": {
+  "path": "clothing/cloth_dupatta_01_v001.glb",
+  "type": "clothing",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.134,
+    0.594,
+    -0.154
+   ],
+   [
+    0.135,
+    1.367,
+    0.195
+   ]
+  ],
+  "lods": [
+   3448,
+   1724,
+   962
+  ],
+  "vertices": 2045,
+  "materials": [
+   "cloth_dupatta_01_v001",
+   "cloth_dupatta_01_v001_trim1"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 177308,
+  "zipped": 106439,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_sari_01_v001": {
+  "path": "clothing/cloth_sari_01_v001.glb",
+  "type": "clothing",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.269,
+    0.033,
+    -0.15
+   ],
+   [
+    0.269,
+    1.352,
+    0.18
+   ]
+  ],
+  "lods": [
+   8272,
+   4134,
+   2168
+  ],
+  "vertices": 4781,
+  "materials": [
+   "cloth_sari_01_v001",
+   "cloth_sari_01_v001_trim1",
+   "cloth_sari_01_v001_trim2"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 402368,
+  "zipped": 237482,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_sherwani_01_v001": {
+  "path": "clothing/cloth_sherwani_01_v001.glb",
+  "type": "clothing",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.455,
+    0.361,
+    -0.124
+   ],
+   [
+    0.455,
+    1.446,
+    0.191
+   ]
+  ],
+  "lods": [
+   5972,
+   2986,
+   1492
+  ],
+  "vertices": 3390,
+  "materials": [
+   "cloth_sherwani_01_v001",
+   "cloth_sherwani_01_v001_trim1",
+   "cloth_sherwani_01_v001_trim2"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 299668,
+  "zipped": 168675,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_turban_01_v001": {
+  "path": "clothing/cloth_turban_01_v001.glb",
+  "type": "clothing",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.098,
+    1.456,
+    -0.074
+   ],
+   [
+    0.106,
+    1.607,
+    0.16
+   ]
+  ],
+  "lods": [
+   6820,
+   3410,
+   1704
+  ],
+  "vertices": 3852,
+  "materials": [
+   "cloth_turban_01_v001"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 318916,
+  "zipped": 174461,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "cloth_hijab_01_v001": {
+  "path": "clothing/cloth_hijab_01_v001.glb",
+  "type": "clothing",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.25,
+    1.12,
+    -0.148
+   ],
+   [
+    0.25,
+    1.594,
+    0.189
+   ]
+  ],
+  "lods": [
+   4848,
+   2424,
+   1212
+  ],
+  "vertices": 2592,
+  "materials": [
+   "cloth_hijab_01_v001"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 222600,
+  "zipped": 125976,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "hair_boxbraids_01_v001": {
+  "path": "hair/hair_boxbraids_01_v001.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.272,
+    1.033,
+    -0.153
+   ],
+   [
+    0.261,
+    1.592,
+    0.166
+   ]
+  ],
+  "lods": [
+   8128,
+   4876,
+   2844
+  ],
+  "vertices": 5442,
+  "materials": [
+   "hair_boxbraids_01_v001"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 437516,
+  "zipped": 198728,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "hair_locs_01_v001": {
+  "path": "hair/hair_locs_01_v001.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.215,
+    1.173,
+    -0.135
+   ],
+   [
+    0.225,
+    1.598,
+    0.135
+   ]
+  ],
+  "lods": [
+   7732,
+   4638,
+   2706
+  ],
+  "vertices": 4986,
+  "materials": [
+   "hair_locs_01_v001"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 405492,
+  "zipped": 185637,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ },
+ "hair_curls_01_v001": {
+  "path": "hair/hair_curls_01_v001.glb",
+  "type": "hair",
+  "version": 1,
+  "source": "kalkar",
+  "scale": "metres",
+  "bounds": [
+   [
+    -0.198,
+    1.297,
+    -0.157
+   ],
+   [
+    0.191,
+    1.658,
+    0.198
+   ]
+  ],
+  "lods": [
+   8512,
+   5107,
+   2979
+  ],
+  "vertices": 8502,
+  "materials": [
+   "hair_curls_01_v001"
+  ],
+  "animations": 0,
+  "morphTargets": 0,
+  "rig": "kalkar-51",
+  "bytes": 625596,
+  "zipped": 293995,
+  "mobileSupported": true,
+  "qualityTier": "all"
+ }
+}

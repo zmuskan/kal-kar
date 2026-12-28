@@ -1,0 +1,179 @@
+{
+ "sofa": {
+  "id": "sofa_02",
+  "title": "Sofa 02",
+  "author": "Kirill Sannikov",
+  "from": "fitout-assets",
+  "file": "sofa.two-seat",
+  "tris": 2700,
+  "lite": 1200,
+  "turn": 3.141592653589793
+ },
+ "coffee_table": {
+  "id": "modern_coffee_table_01",
+  "title": "Modern Coffee Table 01",
+  "author": "Amin",
+  "from": "fitout-assets",
+  "file": "table.coffee-rect",
+  "tris": 1800,
+  "lite": 600
+ },
+ "dining_chair": {
+  "id": "dining_chair_02",
+  "title": "Dining Chair 02",
+  "author": "James Ray Cock",
+  "from": "fitout-assets",
+  "file": "chair.dining",
+  "tris": 3000,
+  "lite": 900,
+  "turn": 3.141592653589793
+ },
+ "school_chair": {
+  "id": "SchoolChair_01",
+  "title": "School Chair 01",
+  "author": "Ethan Place",
+  "from": "fitout-assets",
+  "file": "chair.shell-stacking",
+  "tris": 2600,
+  "lite": 900,
+  "turn": 3.141592653589793
+ },
+ "plastic_chair": {
+  "id": "plastic_monobloc_chair_01",
+  "title": "Plastic Monobloc Chair 01",
+  "author": "Kuutti Siitonen",
+  "from": "polyhaven",
+  "tris": 2400,
+  "lite": 800
+ },
+ "cabinet": {
+  "id": "modern_wooden_cabinet",
+  "title": "Modern Wooden Cabinet",
+  "author": "Patrik Pangerl",
+  "from": "fitout-assets",
+  "file": "cabinet.wood-modern",
+  "tris": 3500,
+  "lite": 1200
+ },
+ "table": {
+  "id": "wooden_table_02",
+  "title": "Wooden Table 02",
+  "author": "Serhii Khromov",
+  "from": "polyhaven",
+  "tris": 196,
+  "lite": 196
+ },
+ "cafe_table": {
+  "id": "round_wooden_table_02",
+  "title": "Round Wooden Table 02",
+  "author": "Ulan Cabanilla",
+  "from": "fitout-assets",
+  "file": "table.cafe-round",
+  "tris": 2000,
+  "lite": 700
+ },
+ "office_desk": {
+  "id": "metal_office_desk",
+  "title": "Metal Office Desk",
+  "author": "Ulan Cabanilla",
+  "from": "polyhaven",
+  "tris": 4000,
+  "lite": 1300
+ },
+ "nightstand": {
+  "id": "painted_wooden_nightstand",
+  "title": "Painted Wooden Nightstand",
+  "author": "Kirill Sannikov",
+  "from": "polyhaven",
+  "tris": 470,
+  "lite": 300,
+  "size": 512
+ },
+ "pillows": {
+  "id": "throw_pillows_01",
+  "title": "Throw Pillows 01",
+  "author": "Serhii Khromov",
+  "from": "fitout-assets",
+  "file": "decor.pillows",
+  "tris": 2500,
+  "lite": 800,
+  "turn": 3.141592653589793,
+  "size": 512
+ },
+ "plant_low": {
+  "id": "potted_plant_02",
+  "title": "Potted Plant 02",
+  "author": "Rico Cilliers",
+  "from": "fitout-assets",
+  "file": "plant.floor-02",
+  "tris": 4500,
+  "lite": 1800
+ },
+ "plant_tall": {
+  "id": "potted_plant_01",
+  "title": "Potted Plant 01",
+  "author": "Rico Cilliers",
+  "from": "fitout-assets",
+  "file": "plant.floor-tall",
+  "tris": 5000,
+  "lite": 2000
+ },
+ "plant_small": {
+  "id": "potted_plant_04",
+  "title": "Potted Plant 04",
+  "author": "James Ray Cock",
+  "from": "fitout-assets",
+  "file": "plant.table",
+  "tris": 2000,
+  "lite": 800,
+  "size": 512
+ },
+ "vase": {
+  "id": "ceramic_vase_01",
+  "title": "Ceramic Vase 01",
+  "author": "James Ray Cock",
+  "from": "fitout-assets",
+  "file": "decor.vase-ceramic",
+  "tris": 1000,
+  "lite": 400,
+  "size": 512
+ },
+ "bowl": {
+  "id": "wooden_bowl_01",
+  "title": "Wooden Bowl 01",
+  "author": "Oliver Harries",
+  "from": "polyhaven",
+  "tris": 900,
+  "lite": 300,
+  "size": 512
+ },
+ "pot": {
+  "id": "brass_pot_01",
+  "title": "Brass Pot 01",
+  "author": "Rico Cilliers",
+  "from": "polyhaven",
+  "tris": 1800,
+  "lite": 500,
+  "metal": true,
+  "size": 512
+ },
+ "pan_pot": {
+  "id": "brass_pot_02",
+  "title": "Brass Pot 02",
+  "author": "Rico Cilliers",
+  "from": "polyhaven",
+  "tris": 1500,
+  "lite": 500,
+  "metal": true,
+  "size": 512
+ },
+ "gas": {
+  "id": "propane_tank",
+  "title": "Propane Tank",
+  "author": "Slinc",
+  "from": "polyhaven",
+  "tris": 2200,
+  "lite": 1300,
+  "size": 512
+ }
+}

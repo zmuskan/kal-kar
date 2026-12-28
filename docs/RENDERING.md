@@ -1,6 +1,6 @@
 # How the picture is made
 
-KAL KAR draws everything with Three.js and code. No texture, model or light map is downloaded. This page says how a frame is built, what each quality level does, and what is not there.
+KAL KAR is drawn with Three.js. People, vehicles and furniture are models made in or prepared with Blender ([CHARACTERS.md](CHARACTERS.md), [MODELS.md](MODELS.md)), and plaster, brick, stone, asphalt, paving, grass and wood are photo-scans. Everything else is drawn by code, and no light map is downloaded. This page says how a frame is built, what each quality level does, and what is not there.
 
 ## A frame, in order
 
@@ -41,7 +41,7 @@ If frames take too long the game first draws fewer pixels. With "Choose for me" 
 ## Not there
 
 - **Baked lighting.** Walls are single large surfaces, so there is nowhere to keep light per point, and a light map would have to be downloaded. A hemisphere light, a sky reflection, corner shading and painted pools of light stand in for it.
-- **KTX2 textures.** Nothing is downloaded, so there is nothing to compress.
+- **KTX2 textures.** Pictures are WebP: small to download, but full size in the memory of the graphics chip. Light keeps those of people at half size.
 - **Motion blur.** It needs a velocity for every moving thing, and it makes some people ill.
 - **Occlusion culling.** Indoors only the room you are in is drawn. Outdoors the city is cut in to 40 m squares and only those in view are drawn, but a building does not hide what is behind it from being drawn.
 - **Measured frame rates.** These changes were checked in a browser without a graphics card, which shows that they draw correctly and not how fast.

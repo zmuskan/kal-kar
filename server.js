@@ -289,7 +289,7 @@ const readBody = async (req, max) => {
   }
   return Buffer.concat(parts);
 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary' };
 
 // Online, the host's own front door says who is calling. Cloudflare sets the first of these itself, so a visitor can't fake it.
 const ipOf = req => String((process.env.TRUST_PROXY && (req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'])) || req.socket.remoteAddress).split(',')[0].trim();
@@ -366,8 +366,8 @@ async function handle(req, res) {
   res.setHeader('ETag', tag); res.setHeader('Vary', 'Accept-Encoding');
   res.setHeader('Cache-Control', /^\/(fonts|aunty|game\/sounds)/.test(name) ? 'max-age=604800' : 'no-cache');
   if (req.headers['if-none-match'] === tag) { res.writeHead(304); return res.end(); }
-  // Text travels compressed. Each version of a file is compressed once.
-  if (/^text|json|svg/.test(type) && data.length > 1400 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+  // Text and models travel compressed. Each version of a file is compressed once.
+  if (/^text|json|svg|gltf/.test(type) && data.length > 1400 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
     if (zipped.get(file)?.tag !== tag) zipped.set(file, { tag, data: await gzip(data) });
     data = zipped.get(file).data; res.setHeader('Content-Encoding', 'gzip');
   }

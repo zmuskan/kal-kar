@@ -1,0 +1,996 @@
+{
+ "unit": "metre",
+ "forward": "+z",
+ "assets": [
+  {
+   "id": "vehicle_auto_01",
+   "path": "vehicles/vehicle_auto_01_v001.glb",
+   "type": "vehicle",
+   "version": 1,
+   "license": "project",
+   "author": "Kal Kar",
+   "source": "scripts/blender/vehicles.py",
+   "blend": "assets/blender/vehicles/vehicle_auto_01_v001.blend",
+   "bytes": 606740,
+   "triangles": {
+    "near": 21226,
+    "far": 3120
+   },
+   "size": [
+    1.516,
+    1.985,
+    2.549
+   ],
+   "materials": [
+    "front",
+    "glass",
+    "paint",
+    "rear",
+    "sheet"
+   ],
+   "nodes": [
+    "body",
+    "steer",
+    "wheel_f",
+    "wheel_rl"
+   ],
+   "lods": [
+    "near",
+    "far"
+   ],
+   "rig": null,
+   "animations": [],
+   "morphTargets": [],
+   "dependencies": [
+    "vehicles/vehicle_sheet_colour_v001.webp",
+    "vehicles/vehicle_sheet_orm_v001.webp",
+    "vehicles/vehicle_sheet_normal_v001.webp"
+   ]
+  },
+  {
+   "id": "vehicle_hatchback_01",
+   "path": "vehicles/vehicle_hatchback_01_v001.glb",
+   "type": "vehicle",
+   "version": 1,
+   "license": "project",
+   "author": "Kal Kar",
+   "source": "scripts/blender/vehicles.py",
+   "blend": "assets/blender/vehicles/vehicle_hatchback_01_v001.blend",
+   "bytes": 637400,
+   "triangles": {
+    "near": 22298,
+    "far": 3012
+   },
+   "size": [
+    1.776,
+    1.579,
+    3.886
+   ],
+   "materials": [
+    "front",
+    "glass",
+    "paint",
+    "rear",
+    "sheet"
+   ],
+   "nodes": [
+    "body",
+    "wheel_fl"
+   ],
+   "lods": [
+    "near",
+    "far"
+   ],
+   "rig": null,
+   "animations": [],
+   "morphTargets": [],
+   "dependencies": [
+    "vehicles/vehicle_sheet_colour_v001.webp",
+    "vehicles/vehicle_sheet_orm_v001.webp",
+    "vehicles/vehicle_sheet_normal_v001.webp"
+   ]
+  },
+  {
+   "id": "vehicle_motorcycle_01",
+   "path": "vehicles/vehicle_motorcycle_01_v001.glb",
+   "type": "vehicle",
+   "version": 1,
+   "license": "project",
+   "author": "Kal Kar",
+   "source": "scripts/blender/vehicles.py",
+   "blend": "assets/blender/vehicles/vehicle_motorcycle_01_v001.blend",
+   "bytes": 810032,
+   "triangles": {
+    "near": 26026,
+    "far": 3314
+   },
+   "size": [
+    0.839,
+    1.342,
+    2.094
+   ],
+   "materials": [
+    "front",
+    "paint",
+    "rear",
+    "sheet"
+   ],
+   "nodes": [
+    "body",
+    "stand",
+    "steer",
+    "wheel_f",
+    "wheel_r"
+   ],
+   "lods": [
+    "near",
+    "far"
+   ],
+   "rig": null,
+   "animations": [],
+   "morphTargets": [],
+   "dependencies": [
+    "vehicles/vehicle_sheet_colour_v001.webp",
+    "vehicles/vehicle_sheet_orm_v001.webp",
+    "vehicles/vehicle_sheet_normal_v001.webp"
+   ]
+  },
+  {
+   "id": "vehicle_scooter_01",
+   "path": "vehicles/vehicle_scooter_01_v001.glb",
+   "type": "vehicle",
+   "version": 1,
+   "license": "project",
+   "author": "Kal Kar",
+   "source": "scripts/blender/vehicles.py",
+   "blend": "assets/blender/vehicles/vehicle_scooter_01_v001.blend",
+   "bytes": 509004,
+   "triangles": {
+    "near": 17754,
+    "far": 2190
+   },
+   "size": [
+    0.746,
+    1.277,
+    1.837
+   ],
+   "materials": [
+    "front",
+    "paint",
+    "rear",
+    "sheet"
+   ],
+   "nodes": [
+    "body",
+    "stand",
+    "steer",
+    "wheel_f",
+    "wheel_r"
+   ],
+   "lods": [
+    "near",
+    "far"
+   ],
+   "rig": null,
+   "animations": [],
+   "morphTargets": [],
+   "dependencies": [
+    "vehicles/vehicle_sheet_colour_v001.webp",
+    "vehicles/vehicle_sheet_orm_v001.webp",
+    "vehicles/vehicle_sheet_normal_v001.webp"
+   ]
+  },
+  {
+   "id": "vehicle_sedan_01",
+   "path": "vehicles/vehicle_sedan_01_v001.glb",
+   "type": "vehicle",
+   "version": 1,
+   "license": "project",
+   "author": "Kal Kar",
+   "source": "scripts/blender/vehicles.py",
+   "blend": "assets/blender/vehicles/vehicle_sedan_01_v001.blend",
+   "bytes": 624824,
+   "triangles": {
+    "near": 21962,
+    "far": 3070
+   },
+   "size": [
+    1.776,
+    1.544,
+    4.016
+   ],
+   "materials": [
+    "front",
+    "glass",
+    "paint",
+    "rear",
+    "sheet"
+   ],
+   "nodes": [
+    "body",
+    "wheel_fl"
+   ],
+   "lods": [
+    "near",
+    "far"
+   ],
+   "rig": null,
+   "animations": [],
+   "morphTargets": [],
+   "dependencies": [
+    "vehicles/vehicle_sheet_colour_v001.webp",
+    "vehicles/vehicle_sheet_orm_v001.webp",
+    "vehicles/vehicle_sheet_normal_v001.webp"
+   ]
+  },
+  {
+   "id": "vehicle_van_01",
+   "path": "vehicles/vehicle_van_01_v001.glb",
+   "type": "vehicle",
+   "version": 1,
+   "license": "project",
+   "author": "Kal Kar",
+   "source": "scripts/blender/vehicles.py",
+   "blend": "assets/blender/vehicles/vehicle_van_01_v001.blend",
+   "bytes": 559216,
+   "triangles": {
+    "near": 18775,
+    "far": 2949
+   },
+   "size": [
+    1.742,
+    2.392,
+    3.846
+   ],
+   "materials": [
+    "front",
+    "glass",
+    "paint",
+    "rear",
+    "sheet"
+   ],
+   "nodes": [
+    "body",
+    "wheel_fl"
+   ],
+   "lods": [
+    "near",
+    "far"
+   ],
+   "rig": null,
+   "animations": [],
+   "morphTargets": [],
+   "dependencies": [
+    "vehicles/vehicle_sheet_colour_v001.webp",
+    "vehicles/vehicle_sheet_orm_v001.webp",
+    "vehicles/vehicle_sheet_normal_v001.webp"
+   ]
+  },
+  {
+   "id": "interior_sofa",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Kirill Sannikov",
+   "source": "https://polyhaven.com/a/sofa_02",
+   "full": {
+    "path": "interiors/sofa_v001.glb",
+    "bytes": 54636,
+    "triangles": 2728,
+    "size": [
+     1.807,
+     0.71,
+     0.818
+    ],
+    "dependencies": [
+     "interiors/sofa_normal_v001.webp",
+     "interiors/sofa_colour_v001.webp",
+     "interiors/sofa_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/sofa-lite_v001.glb",
+    "bytes": 25900,
+    "triangles": 1200,
+    "size": [
+     1.807,
+     0.71,
+     0.812
+    ],
+    "dependencies": [
+     "interiors/sofa-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_coffee_table",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Amin",
+   "source": "https://polyhaven.com/a/modern_coffee_table_01",
+   "full": {
+    "path": "interiors/coffee_table_v001.glb",
+    "bytes": 47456,
+    "triangles": 1800,
+    "size": [
+     0.6,
+     0.39,
+     1.202
+    ],
+    "dependencies": [
+     "interiors/coffee_table_normal_v001.webp",
+     "interiors/coffee_table_colour_v001.webp",
+     "interiors/coffee_table_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/coffee_table-lite_v001.glb",
+    "bytes": 22412,
+    "triangles": 634,
+    "size": [
+     0.599,
+     0.389,
+     1.198
+    ],
+    "dependencies": [
+     "interiors/coffee_table-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_dining_chair",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/dining_chair_02",
+   "full": {
+    "path": "interiors/dining_chair_v001.glb",
+    "bytes": 62624,
+    "triangles": 2999,
+    "size": [
+     0.434,
+     0.973,
+     0.576
+    ],
+    "dependencies": [
+     "interiors/dining_chair_normal_v001.webp",
+     "interiors/dining_chair_colour_v001.webp",
+     "interiors/dining_chair_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/dining_chair-lite_v001.glb",
+    "bytes": 24100,
+    "triangles": 900,
+    "size": [
+     0.433,
+     0.972,
+     0.576
+    ],
+    "dependencies": [
+     "interiors/dining_chair-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_school_chair",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Ethan Place",
+   "source": "https://polyhaven.com/a/SchoolChair_01",
+   "full": {
+    "path": "interiors/school_chair_v001.glb",
+    "bytes": 53452,
+    "triangles": 2600,
+    "size": [
+     0.566,
+     1.006,
+     0.675
+    ],
+    "dependencies": [
+     "interiors/school_chair_normal_v001.webp",
+     "interiors/school_chair_colour_v001.webp",
+     "interiors/school_chair_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/school_chair-lite_v001.glb",
+    "bytes": 21808,
+    "triangles": 900,
+    "size": [
+     0.566,
+     1.004,
+     0.673
+    ],
+    "dependencies": [
+     "interiors/school_chair-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_plastic_chair",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Kuutti Siitonen",
+   "source": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+   "full": {
+    "path": "interiors/plastic_chair_v001.glb",
+    "bytes": 66964,
+    "triangles": 2400,
+    "size": [
+     0.642,
+     0.88,
+     0.628
+    ],
+    "dependencies": [
+     "interiors/plastic_chair_normal_v001.webp",
+     "interiors/plastic_chair_colour_v001.webp",
+     "interiors/plastic_chair_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/plastic_chair-lite_v001.glb",
+    "bytes": 28692,
+    "triangles": 800,
+    "size": [
+     0.642,
+     0.88,
+     0.628
+    ],
+    "dependencies": [
+     "interiors/plastic_chair-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_cabinet",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Patrik Pangerl",
+   "source": "https://polyhaven.com/a/modern_wooden_cabinet",
+   "full": {
+    "path": "interiors/cabinet_v001.glb",
+    "bytes": 149300,
+    "triangles": 3465,
+    "size": [
+     2.439,
+     0.68,
+     0.52
+    ],
+    "dependencies": [
+     "interiors/cabinet_normal_v001.webp",
+     "interiors/cabinet_colour_v001.webp",
+     "interiors/cabinet_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/cabinet-lite_v001.glb",
+    "bytes": 59324,
+    "triangles": 1199,
+    "size": [
+     2.439,
+     0.67,
+     0.52
+    ],
+    "dependencies": [
+     "interiors/cabinet-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_table",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Serhii Khromov",
+   "source": "https://polyhaven.com/a/wooden_table_02",
+   "full": {
+    "path": "interiors/table_v001.glb",
+    "bytes": 6976,
+    "triangles": 196,
+    "size": [
+     1.134,
+     0.8,
+     0.706
+    ],
+    "dependencies": [
+     "interiors/table_normal_v001.webp",
+     "interiors/table_colour_v001.webp",
+     "interiors/table_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/table-lite_v001.glb",
+    "bytes": 6716,
+    "triangles": 196,
+    "size": [
+     1.134,
+     0.8,
+     0.706
+    ],
+    "dependencies": [
+     "interiors/table-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_cafe_table",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Ulan Cabanilla",
+   "source": "https://polyhaven.com/a/round_wooden_table_02",
+   "full": {
+    "path": "interiors/cafe_table_v001.glb",
+    "bytes": 55244,
+    "triangles": 2000,
+    "size": [
+     0.796,
+     0.746,
+     0.796
+    ],
+    "dependencies": [
+     "interiors/cafe_table_normal_v001.webp",
+     "interiors/cafe_table_colour_v001.webp",
+     "interiors/cafe_table_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/cafe_table-lite_v001.glb",
+    "bytes": 25988,
+    "triangles": 699,
+    "size": [
+     0.793,
+     0.745,
+     0.793
+    ],
+    "dependencies": [
+     "interiors/cafe_table-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_office_desk",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Ulan Cabanilla",
+   "source": "https://polyhaven.com/a/metal_office_desk",
+   "full": {
+    "path": "interiors/office_desk_v001.glb",
+    "bytes": 107588,
+    "triangles": 3999,
+    "size": [
+     2,
+     0.788,
+     0.947
+    ],
+    "dependencies": [
+     "interiors/office_desk_normal_v001.webp",
+     "interiors/office_desk_colour_v001.webp",
+     "interiors/office_desk_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/office_desk-lite_v001.glb",
+    "bytes": 45928,
+    "triangles": 1300,
+    "size": [
+     2,
+     0.787,
+     0.947
+    ],
+    "dependencies": [
+     "interiors/office_desk-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_nightstand",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Kirill Sannikov",
+   "source": "https://polyhaven.com/a/painted_wooden_nightstand",
+   "full": {
+    "path": "interiors/nightstand_v001.glb",
+    "bytes": 14756,
+    "triangles": 470,
+    "size": [
+     0.505,
+     0.616,
+     0.509
+    ],
+    "dependencies": [
+     "interiors/nightstand_normal_v001.webp",
+     "interiors/nightstand_colour_v001.webp",
+     "interiors/nightstand_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/nightstand-lite_v001.glb",
+    "bytes": 11140,
+    "triangles": 299,
+    "size": [
+     0.505,
+     0.616,
+     0.507
+    ],
+    "dependencies": [
+     "interiors/nightstand-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_pillows",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Serhii Khromov",
+   "source": "https://polyhaven.com/a/throw_pillows_01",
+   "full": {
+    "path": "interiors/pillows_v001.glb",
+    "bytes": 44668,
+    "triangles": 2500,
+    "size": [
+     0.94,
+     0.45,
+     0.452
+    ],
+    "dependencies": [
+     "interiors/pillows_normal_v001.webp",
+     "interiors/pillows_colour_v001.webp",
+     "interiors/pillows_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/pillows-lite_v001.glb",
+    "bytes": 16156,
+    "triangles": 800,
+    "size": [
+     0.928,
+     0.45,
+     0.448
+    ],
+    "dependencies": [
+     "interiors/pillows-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_plant_low",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/potted_plant_02",
+   "full": {
+    "path": "interiors/plant_low_v001.glb",
+    "bytes": 132436,
+    "triangles": 4496,
+    "size": [
+     0.701,
+     0.84,
+     0.654
+    ],
+    "dependencies": [
+     "interiors/plant_low_normal_v001.webp",
+     "interiors/plant_low_colour_v001.webp",
+     "interiors/plant_low_orm_v001.webp",
+     "interiors/plant_low_normal3_v001.webp",
+     "interiors/plant_low_colour4_v001.webp",
+     "interiors/plant_low_orm5_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/plant_low-lite_v001.glb",
+    "bytes": 63472,
+    "triangles": 1799,
+    "size": [
+     0.701,
+     0.84,
+     0.654
+    ],
+    "dependencies": [
+     "interiors/plant_low-lite_colour_v001.webp",
+     "interiors/plant_low-lite_colour1_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_plant_tall",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/potted_plant_01",
+   "full": {
+    "path": "interiors/plant_tall_v001.glb",
+    "bytes": 149844,
+    "triangles": 4997,
+    "size": [
+     0.587,
+     1.336,
+     0.634
+    ],
+    "dependencies": [
+     "interiors/plant_tall_normal_v001.webp",
+     "interiors/plant_tall_colour_v001.webp",
+     "interiors/plant_tall_orm_v001.webp",
+     "interiors/plant_tall_normal3_v001.webp",
+     "interiors/plant_tall_colour4_v001.webp",
+     "interiors/plant_tall_orm5_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/plant_tall-lite_v001.glb",
+    "bytes": 72072,
+    "triangles": 1995,
+    "size": [
+     0.587,
+     1.335,
+     0.634
+    ],
+    "dependencies": [
+     "interiors/plant_tall-lite_colour_v001.webp",
+     "interiors/plant_tall-lite_colour1_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_plant_small",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/potted_plant_04",
+   "full": {
+    "path": "interiors/plant_small_v001.glb",
+    "bytes": 44600,
+    "triangles": 1997,
+    "size": [
+     0.167,
+     0.267,
+     0.183
+    ],
+    "dependencies": [
+     "interiors/plant_small_normal_v001.webp",
+     "interiors/plant_small_colour_v001.webp",
+     "interiors/plant_small_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/plant_small-lite_v001.glb",
+    "bytes": 20964,
+    "triangles": 797,
+    "size": [
+     0.163,
+     0.259,
+     0.181
+    ],
+    "dependencies": [
+     "interiors/plant_small-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_vase",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/ceramic_vase_01",
+   "full": {
+    "path": "interiors/vase_v001.glb",
+    "bytes": 20324,
+    "triangles": 1000,
+    "size": [
+     0.202,
+     0.4,
+     0.203
+    ],
+    "dependencies": [
+     "interiors/vase_normal_v001.webp",
+     "interiors/vase_colour_v001.webp",
+     "interiors/vase_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/vase-lite_v001.glb",
+    "bytes": 9464,
+    "triangles": 400,
+    "size": [
+     0.199,
+     0.399,
+     0.201
+    ],
+    "dependencies": [
+     "interiors/vase-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_bowl",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Oliver Harries",
+   "source": "https://polyhaven.com/a/wooden_bowl_01",
+   "full": {
+    "path": "interiors/bowl_v001.glb",
+    "bytes": 18432,
+    "triangles": 900,
+    "size": [
+     0.311,
+     0.093,
+     0.308
+    ],
+    "dependencies": [
+     "interiors/bowl_normal_v001.webp",
+     "interiors/bowl_colour_v001.webp",
+     "interiors/bowl_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/bowl-lite_v001.glb",
+    "bytes": 7152,
+    "triangles": 300,
+    "size": [
+     0.311,
+     0.093,
+     0.308
+    ],
+    "dependencies": [
+     "interiors/bowl-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_pot",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/brass_pot_01",
+   "full": {
+    "path": "interiors/pot_v001.glb",
+    "bytes": 35736,
+    "triangles": 1800,
+    "size": [
+     0.3,
+     0.291,
+     0.301
+    ],
+    "dependencies": [
+     "interiors/pot_normal_v001.webp",
+     "interiors/pot_colour_v001.webp",
+     "interiors/pot_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/pot-lite_v001.glb",
+    "bytes": 12400,
+    "triangles": 500,
+    "size": [
+     0.298,
+     0.284,
+     0.298
+    ],
+    "dependencies": [
+     "interiors/pot-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_pan_pot",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/brass_pot_02",
+   "full": {
+    "path": "interiors/pan_pot_v001.glb",
+    "bytes": 32488,
+    "triangles": 1500,
+    "size": [
+     0.367,
+     0.108,
+     0.302
+    ],
+    "dependencies": [
+     "interiors/pan_pot_normal_v001.webp",
+     "interiors/pan_pot_colour_v001.webp",
+     "interiors/pan_pot_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/pan_pot-lite_v001.glb",
+    "bytes": 13332,
+    "triangles": 500,
+    "size": [
+     0.366,
+     0.107,
+     0.3
+    ],
+    "dependencies": [
+     "interiors/pan_pot-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_gas",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "Slinc",
+   "source": "https://polyhaven.com/a/propane_tank",
+   "full": {
+    "path": "interiors/gas_v001.glb",
+    "bytes": 55852,
+    "triangles": 2200,
+    "size": [
+     0.337,
+     0.554,
+     0.337
+    ],
+    "dependencies": [
+     "interiors/gas_normal_v001.webp",
+     "interiors/gas_colour_v001.webp",
+     "interiors/gas_orm_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/gas-lite_v001.glb",
+    "bytes": 36164,
+    "triangles": 1297,
+    "size": [
+     0.337,
+     0.553,
+     0.337
+    ],
+    "dependencies": [
+     "interiors/gas-lite_colour_v001.webp"
+    ]
+   }
+  },
+  {
+   "id": "interior_books",
+   "type": "interior",
+   "version": 1,
+   "license": "CC0-1.0",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/decorative_book_set_01",
+   "full": {
+    "path": "interiors/books_v001.glb",
+    "bytes": 36748,
+    "triangles": 696,
+    "size": [
+     0.434,
+     0.284,
+     0.19
+    ],
+    "dependencies": [
+     "interiors/books_colour_v001.webp"
+    ]
+   },
+   "lite": {
+    "path": "interiors/books-lite_v001.glb",
+    "bytes": 36756,
+    "triangles": 696,
+    "size": [
+     0.434,
+     0.284,
+     0.19
+    ],
+    "dependencies": [
+     "interiors/books-lite_colour_v001.webp"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,735 @@
+{
+ "note": "Where every model and its pictures came from. An outside asset may only be added with its title, author, source address and licence, and only if that licence is CC0 or CC-BY.",
+ "assets": [
+  {
+   "files": [
+    "public/game/assets/vehicles/*.glb",
+    "assets/blender/vehicles/*.blend"
+   ],
+   "title": "City vehicles: auto, motorcycle, scooter, hatchback, sedan, delivery van",
+   "author": "Kal Kar, modelled for this game with Claude by script in Blender 5.3",
+   "source": "scripts/blender/vehicles.py",
+   "licence": "Same as this repository",
+   "attribution": "None needed",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Original work. No maker's name, badge or design is copied, and the number plates use KK, which is no Indian state."
+  },
+  {
+   "files": [
+    "public/game/assets/vehicles/vehicle_sheet_*.webp"
+   ],
+   "title": "Vehicle trim sheet: colour, roughness and metal, relief",
+   "author": "Kal Kar, painted by script",
+   "source": "scripts/blender/sheet.py",
+   "licence": "Same as this repository",
+   "attribution": "Lettering is drawn with DejaVu Sans Bold, whose licence allows it in pictures",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Original work"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/sofa_*",
+    "public/game/assets/interiors/sofa-lite_*"
+   ],
+   "title": "Sofa 02",
+   "author": "Kirill Sannikov",
+   "source": "https://polyhaven.com/a/sofa_02",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/coffee_table_*",
+    "public/game/assets/interiors/coffee_table-lite_*"
+   ],
+   "title": "Modern Coffee Table 01",
+   "author": "Amin",
+   "source": "https://polyhaven.com/a/modern_coffee_table_01",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/dining_chair_*",
+    "public/game/assets/interiors/dining_chair-lite_*"
+   ],
+   "title": "Dining Chair 02",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/dining_chair_02",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/school_chair_*",
+    "public/game/assets/interiors/school_chair-lite_*"
+   ],
+   "title": "School Chair 01",
+   "author": "Ethan Place",
+   "source": "https://polyhaven.com/a/SchoolChair_01",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/plastic_chair_*",
+    "public/game/assets/interiors/plastic_chair-lite_*"
+   ],
+   "title": "Plastic Monobloc Chair 01",
+   "author": "Kuutti Siitonen",
+   "source": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/cabinet_*",
+    "public/game/assets/interiors/cabinet-lite_*"
+   ],
+   "title": "Modern Wooden Cabinet",
+   "author": "Patrik Pangerl",
+   "source": "https://polyhaven.com/a/modern_wooden_cabinet",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/table_*",
+    "public/game/assets/interiors/table-lite_*"
+   ],
+   "title": "Wooden Table 02",
+   "author": "Serhii Khromov",
+   "source": "https://polyhaven.com/a/wooden_table_02",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/cafe_table_*",
+    "public/game/assets/interiors/cafe_table-lite_*"
+   ],
+   "title": "Round Wooden Table 02",
+   "author": "Ulan Cabanilla",
+   "source": "https://polyhaven.com/a/round_wooden_table_02",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/office_desk_*",
+    "public/game/assets/interiors/office_desk-lite_*"
+   ],
+   "title": "Metal Office Desk",
+   "author": "Ulan Cabanilla",
+   "source": "https://polyhaven.com/a/metal_office_desk",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/nightstand_*",
+    "public/game/assets/interiors/nightstand-lite_*"
+   ],
+   "title": "Painted Wooden Nightstand",
+   "author": "Kirill Sannikov",
+   "source": "https://polyhaven.com/a/painted_wooden_nightstand",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/pillows_*",
+    "public/game/assets/interiors/pillows-lite_*"
+   ],
+   "title": "Throw Pillows 01",
+   "author": "Serhii Khromov",
+   "source": "https://polyhaven.com/a/throw_pillows_01",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/plant_low_*",
+    "public/game/assets/interiors/plant_low-lite_*"
+   ],
+   "title": "Potted Plant 02",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/potted_plant_02",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/plant_tall_*",
+    "public/game/assets/interiors/plant_tall-lite_*"
+   ],
+   "title": "Potted Plant 01",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/potted_plant_01",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/plant_small_*",
+    "public/game/assets/interiors/plant_small-lite_*"
+   ],
+   "title": "Potted Plant 04",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/potted_plant_04",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/vase_*",
+    "public/game/assets/interiors/vase-lite_*"
+   ],
+   "title": "Ceramic Vase 01",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/ceramic_vase_01",
+   "obtained": "npm package fitout-assets 1.2.0, which carries Poly Haven models made smaller",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/bowl_*",
+    "public/game/assets/interiors/bowl-lite_*"
+   ],
+   "title": "Wooden Bowl 01",
+   "author": "Oliver Harries",
+   "source": "https://polyhaven.com/a/wooden_bowl_01",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/pot_*",
+    "public/game/assets/interiors/pot-lite_*"
+   ],
+   "title": "Brass Pot 01",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/brass_pot_01",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/pan_pot_*",
+    "public/game/assets/interiors/pan_pot-lite_*"
+   ],
+   "title": "Brass Pot 02",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/brass_pot_02",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/gas_*",
+    "public/game/assets/interiors/gas-lite_*"
+   ],
+   "title": "Propane Tank",
+   "author": "Slinc",
+   "source": "https://polyhaven.com/a/propane_tank",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then given fewer triangles and smaller WebP pictures, and stood on the floor facing forward (scripts/models/furniture.mjs)"
+  },
+  {
+   "files": [
+    "public/game/assets/interiors/books_*",
+    "public/game/assets/interiors/books-lite_*"
+   ],
+   "title": "Decorative Book Set 01",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/decorative_book_set_01",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Downloaded, then redrawn: each book became a plain box with a picture of its own spine, taken from the set (scripts/blender/books.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/characters/char_base_v001.glb",
+    "public/game/assets/clothing/mh_shoes01.glb",
+    "public/game/assets/clothing/mh_shoes04.glb",
+    "public/game/assets/clothing/mh_shoes05.glb",
+    "public/game/assets/face/mh_eyebrow001.glb",
+    "public/game/assets/face/mh_eyebrow002.glb",
+    "public/game/assets/face/mh_eyebrow003.glb",
+    "public/game/assets/face/mh_eyebrow004.glb",
+    "public/game/assets/face/mh_eyebrow005.glb",
+    "public/game/assets/face/mh_eyebrow008.glb",
+    "public/game/assets/face/mh_eyebrow009.glb",
+    "public/game/assets/face/mh_eyebrow010.glb",
+    "public/game/assets/face/mh_eyebrow012.glb",
+    "public/game/assets/face/mh_eyelashes01.glb",
+    "public/game/assets/face/mh_eyes.glb",
+    "public/game/assets/face/mh_teeth_base.glb",
+    "public/game/assets/hair/mh_afro01.glb",
+    "public/game/assets/hair/mh_braid01.glb",
+    "public/game/assets/hair/mh_long01.glb",
+    "public/game/assets/hair/mh_ponytail01.glb",
+    "public/game/assets/hair/mh_short01.glb",
+    "public/game/assets/hair/mh_short02.glb",
+    "public/game/assets/hair/mh_short04.glb",
+    "public/game/assets/textures/skin_*",
+    "public/game/assets/textures/scalp.webp",
+    "public/game/assets/textures/beard.webp",
+    "public/game/assets/textures/eyes.webp",
+    "public/game/assets/textures/teeth.webp",
+    "public/game/assets/textures/brow_*",
+    "public/game/assets/textures/lash_*",
+    "public/game/assets/textures/hair_afro01.webp",
+    "public/game/assets/textures/hair_braid01.webp",
+    "public/game/assets/textures/hair_long01.webp",
+    "public/game/assets/textures/hair_ponytail01.webp",
+    "public/game/assets/textures/hair_short0*",
+    "public/game/assets/textures/outfit_shoes*"
+   ],
+   "title": "MakeHuman base body, shapes, skins, eyes, brows, lashes, teeth, hair and shoes",
+   "author": "Data Collection AB, Joel Palmius, Jonas Hauquier",
+   "source": "http://www.makehumancommunity.org",
+   "obtained": "npm package ara3d-data 1.4.0 and https://github.com/makehumancommunity/mpfb2 (data files only)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "In Blender: our own skeleton with jointed fingers, joined shapes for the character creator, expressions, seams evened out. Skins made neutral so that any colour can be laid over them. Lighter versions added (scripts/blender/body.py, shapes.py, makehuman.py, scripts/assets)"
+  },
+  {
+   "files": [
+    "public/game/assets/hair/mh_culturalibre_hair_01.glb",
+    "public/game/assets/hair/mh_culturalibre_hair_02.glb",
+    "public/game/assets/hair/mh_elvs_double_mh_braid.glb",
+    "public/game/assets/hair/mh_elvs_french_braid_variation.glb",
+    "public/game/assets/hair/mh_elvs_reverse_french_braid_bun.glb",
+    "public/game/assets/hair/mh_toigo_curled_under_bob.glb",
+    "public/game/assets/hair/mh_toigo_curled_under_bob_with_bangs.glb",
+    "public/game/assets/textures/hair_toigo_*",
+    "public/game/assets/textures/hair_elvs_*",
+    "public/game/assets/textures/hair_culturalibre_*"
+   ],
+   "title": "MakeHuman community hairstyles",
+   "author": "Margaret Toigo, Elvaerwyn, culturalibre",
+   "source": "http://static.makehumancommunity.org/assets/assetpacks.html",
+   "obtained": "npm package ara3d-data 1.4.0 and https://github.com/makehumancommunity/mpfb2 (data files only)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Fitted to our skeleton in Blender, made neutral in colour, lighter versions added"
+  },
+  {
+   "files": [
+    "public/game/assets/clothing/cloth_blazer_01_v001.glb",
+    "public/game/assets/clothing/cloth_chinos_01_v001.glb",
+    "public/game/assets/clothing/cloth_coat_01_v001.glb",
+    "public/game/assets/clothing/cloth_dress_01_v001.glb",
+    "public/game/assets/clothing/cloth_jacket_01_v001.glb",
+    "public/game/assets/clothing/cloth_jeans_01_v001.glb",
+    "public/game/assets/clothing/cloth_leggings_01_v001.glb",
+    "public/game/assets/clothing/cloth_shirt_01_v001.glb",
+    "public/game/assets/clothing/cloth_shorts_01_v001.glb",
+    "public/game/assets/clothing/cloth_tee_01_v001.glb",
+    "public/game/assets/hair/hair_wavy_01_v001.glb",
+    "public/game/assets/textures/outfit_male_*",
+    "public/game/assets/textures/outfit_female_*",
+    "public/game/assets/textures/outfit_toigo_*"
+   ],
+   "title": "MakeHuman clothes, taken apart into single garments, and one wavy hairstyle",
+   "author": "Data Collection AB, Joel Palmius, Jonas Hauquier, Margaret Toigo",
+   "source": "http://static.makehumancommunity.org/assets/assetpacks.html",
+   "obtained": "npm package ara3d-data 1.4.0 and https://github.com/makehumancommunity/mpfb2 (data files only)",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Whole outfits cut into single garments in Blender, collars, linings and hems remade, fitted to our skeleton, made neutral in colour (scripts/blender/western.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/clothing/cloth_cargo_01_v001.glb",
+    "public/game/assets/clothing/cloth_hoodie_01_v001.glb",
+    "public/game/assets/clothing/cloth_joggers_01_v001.glb",
+    "public/game/assets/clothing/cloth_midi_01_v001.glb",
+    "public/game/assets/clothing/cloth_oversized_01_v001.glb",
+    "public/game/assets/clothing/cloth_skirt_01_v001.glb",
+    "public/game/assets/clothing/cloth_tank_01_v001.glb",
+    "public/game/assets/clothing/cloth_wide_01_v001.glb",
+    "public/game/assets/textures/weave_*",
+    "public/game/assets/textures/fur.webp"
+   ],
+   "title": "Everyday clothes drawn over the body, weaves and short fur",
+   "author": "Kal Kar, made for this game with Claude by script in Blender 5.3",
+   "source": "scripts/blender/western.py, scripts/assets/textures.py",
+   "licence": "Same as this repository",
+   "attribution": "None",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Original work, shaped over the CC0 MakeHuman body"
+  },
+  {
+   "files": [
+    "public/game/assets/clothing/cloth_dupatta_01_v001.glb",
+    "public/game/assets/clothing/cloth_hijab_01_v001.glb",
+    "public/game/assets/clothing/cloth_kurta_01_v001.glb",
+    "public/game/assets/clothing/cloth_salwar_01_v001.glb",
+    "public/game/assets/clothing/cloth_sari_01_v001.glb",
+    "public/game/assets/clothing/cloth_sherwani_01_v001.glb",
+    "public/game/assets/clothing/cloth_turban_01_v001.glb",
+    "public/game/assets/textures/cloth_kurta_*",
+    "public/game/assets/textures/cloth_salwar_*",
+    "public/game/assets/textures/cloth_dupatta_*",
+    "public/game/assets/textures/cloth_sari_*",
+    "public/game/assets/textures/cloth_sherwani_*",
+    "public/game/assets/textures/cloth_turban_*",
+    "public/game/assets/textures/cloth_hijab_*"
+   ],
+   "title": "Indian clothes: kurta, salwar, dupatta, sari, sherwani, turban, hijab",
+   "author": "Kal Kar, made for this game with Claude by script in Blender 5.3",
+   "source": "scripts/blender/indian.py, scripts/blender/drape.py",
+   "licence": "Same as this repository",
+   "attribution": "None",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Original work, draped over the CC0 MakeHuman body"
+  },
+  {
+   "files": [
+    "public/game/assets/hair/hair_boxbraids_01_v001.glb",
+    "public/game/assets/hair/hair_locs_01_v001.glb",
+    "public/game/assets/hair/hair_curls_01_v001.glb",
+    "public/game/assets/textures/hair_boxbraids_*",
+    "public/game/assets/textures/hair_locs_*",
+    "public/game/assets/textures/hair_curls_*"
+   ],
+   "title": "Box braids, locs and long curls",
+   "author": "Kal Kar, made for this game with Claude by script in Blender 5.3",
+   "source": "scripts/blender/hair.py",
+   "licence": "Same as this repository",
+   "attribution": "None",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Original work"
+  },
+  {
+   "files": [
+    "public/game/assets/accessories/*"
+   ],
+   "title": "Glasses, jewellery, hats, bags and other accessories",
+   "author": "Kal Kar, made for this game with Claude by script in Blender 5.3",
+   "source": "scripts/blender/accessories.py",
+   "licence": "Same as this repository",
+   "attribution": "None",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Original work"
+  },
+  {
+   "files": [
+    "public/game/assets/surfaces/plaster.webp",
+    "public/game/assets/surfaces/plaster_*"
+   ],
+   "title": "Painted Plaster Wall (photo-scanned surface)",
+   "author": "Amal Kumar",
+   "source": "https://polyhaven.com/a/painted_plaster_wall",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Made smaller, colour evened out so that the game can tint it (scripts/assets/surfaces.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/surfaces/brick.webp",
+    "public/game/assets/surfaces/brick_*"
+   ],
+   "title": "Red Brick 03 (photo-scanned surface)",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/red_brick_03",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Made smaller, colour evened out so that the game can tint it (scripts/assets/surfaces.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/surfaces/stone.webp",
+    "public/game/assets/surfaces/stone_*"
+   ],
+   "title": "Sandstone Blocks 05 (photo-scanned surface)",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/sandstone_blocks_05",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Made smaller, colour evened out so that the game can tint it (scripts/assets/surfaces.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/surfaces/asphalt.webp",
+    "public/game/assets/surfaces/asphalt_*"
+   ],
+   "title": "Asphalt 04 (photo-scanned surface)",
+   "author": "Jenelle van Heerden, Sergej Majboroda",
+   "source": "https://polyhaven.com/a/asphalt_04",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Made smaller, colour evened out so that the game can tint it (scripts/assets/surfaces.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/surfaces/paving.webp",
+    "public/game/assets/surfaces/paving_*"
+   ],
+   "title": "Concrete Pavers (photo-scanned surface)",
+   "author": "Amal Kumar",
+   "source": "https://polyhaven.com/a/concrete_pavers",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Made smaller, colour evened out so that the game can tint it (scripts/assets/surfaces.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/surfaces/grass.webp",
+    "public/game/assets/surfaces/grass_*"
+   ],
+   "title": "Leafy Grass (photo-scanned surface)",
+   "author": "Charlotte Baglioni",
+   "source": "https://polyhaven.com/a/leafy_grass",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Made smaller, colour evened out so that the game can tint it (scripts/assets/surfaces.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/surfaces/wood.webp",
+    "public/game/assets/surfaces/wood_*"
+   ],
+   "title": "Wood Planks (photo-scanned surface)",
+   "author": "Amal Kumar",
+   "source": "https://polyhaven.com/a/wood_planks",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Made smaller, colour evened out so that the game can tint it (scripts/assets/surfaces.py)"
+  },
+  {
+   "files": [
+    "public/game/assets/surfaces/veneer.webp",
+    "public/game/assets/surfaces/veneer_*"
+   ],
+   "title": "Wood Table 001 (photo-scanned surface)",
+   "author": "Dimitrios Savva, Rico Cilliers",
+   "source": "https://polyhaven.com/a/wood_table_001",
+   "obtained": "Poly Haven, 1k download",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://polyhaven.com/license",
+   "attribution": "None required. Named here with thanks",
+   "commercialUse": true,
+   "modification": true,
+   "redistribution": true,
+   "shareAlike": false,
+   "changes": "Made smaller, colour evened out so that the game can tint it (scripts/assets/surfaces.py)"
+  }
+ ]
+}

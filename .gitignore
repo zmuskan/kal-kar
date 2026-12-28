@@ -5,3 +5,6 @@ dist
 public/game/game.js
 public/game/part-*.js
 public/game/sw.js
+__pycache__/
+*.blend1
+assets/exports/

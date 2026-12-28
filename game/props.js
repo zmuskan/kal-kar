@@ -80,7 +80,9 @@ export function acUnit(k, x, y, z) { k.box('trim', x, y, z + .16, .78, .52, .3, 
 
 export function waterTank(k, x, y, z) { k.turned('trim', x, y, z, [[.001, .3], [.62, .3], [.66, .34], [.64, .6], [.67, .64], [.65, .9], [.67, .94], [.65, 1.2], [.6, 1.32], [.24, 1.48], [.24, 1.56], [.001, 1.57]], '#3f4346', 18); for (const [a, b] of [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]]) k.box('metal', x + a, y, z + b, .09, .32, .09, '#5b554d'); }
 
-export function car(k, x, z, turn = 0, colour = '#5f6a6c') {
+// A parked car, with its nose towards its own +x. The shape is a model from Blender; the space it takes up is here.
+export function car(k, x, z, turn = 0, colour = '#5f6a6c', kind = Math.round(Math.abs(x) * 5 + z) % 2 ? 'sedan' : 'hatchback') { k.within(x, 0, z, turn, () => { k.within(0, 0, 0, Math.PI / 2, () => k.park(kind, colour, q => q.within(0, 0, 0, -Math.PI / 2, () => plainCar(q, 0, 0, 0, colour, false)))); k.solid(0, 0, 4.3, 1.9, 1.5); }); }
+export function plainCar(k, x, z, turn = 0, colour = '#5f6a6c', solid = true) {
   const side = [[-2.08, .34], [-2.14, .56], [-2.1, .82], [-1.95, .93], [-1.2, 1.0], [.95, 1.0], [1.75, .86], [2.08, .74], [2.14, .52], [2.1, .3], [1.72, .24], [-1.75, .24]], top = [[-1.72, .97], [-1.42, 1.3], [-1.0, 1.44], [.0, 1.46], [.42, 1.38], [1.08, .98]];
   k.within(x, 0, z, turn, () => {
     const arch = c => { const h = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI; h.push([c - Math.cos(a) * .37, .3 + Math.sin(a) * .37]); } return h; }, cut = [...side.slice(0, 10), [1.72, .24], ...arch(1.32).reverse().map(p => [p[0], p[1]]), ...arch(-1.3).reverse().map(p => [p[0], p[1]]), [-1.75, .24]];
@@ -89,7 +91,7 @@ export function car(k, x, z, turn = 0, colour = '#5f6a6c') {
     for (const s of [-1, 1]) { for (const [a, b] of [[[-1.66, .98], [-1.38, 1.31]], [[-.42, .98], [-.36, 1.44]], [[1.02, .98], [.4, 1.4]]]) k.tube('paintwork', [[a[0], a[1], s * .735], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, s * .725], [b[0], b[1], s * .655]], .034, colour, 5, 4); for (const d of [-.95, .15]) k.box('metal', d, .86, s * .864, .2, .026, .02, STEEL); k.box('rubber', -.4, .62, s * .861, .012, .5, .006, '#26282a'); k.box('rubber', .72, .55, s * .861, .012, .6, .006, '#26282a'); k.slab('paintwork', [[.72, 1.0], [.94, 1.0], [.92, 1.12], [.76, 1.12]], s * .92, .16, colour, .03);
       for (const c of [1.32, -1.3]) k.within(c, .315, s * .75, s > 0 ? 0 : Math.PI, () => { k.geo('rubber', new THREE.TorusGeometry(.235, .082, 8, 22), '#1f2022'); k.geo('metal', new THREE.CylinderGeometry(.17, .17, .12, 18).rotateX(Math.PI / 2), '#8b8e90'); for (let i = 0; i < 5; i++) k.geo('rubber', new THREE.CircleGeometry(.034, 8), '#2a2c2e', new THREE.Matrix4().makeTranslation(Math.cos(i * 1.257) * .11, Math.sin(i * 1.257) * .11, .062)); }); }
     for (const s of [-.6, .6]) { k.within(2.115, .66, s, Math.PI / 2, () => k.box('glow', 0, 0, 0, .36, .1, .05, '#e9dfc8')); k.within(-2.12, .72, s, -Math.PI / 2, () => k.box('glow', 0, 0, 0, .34, .12, .04, '#8b2f22')); } k.within(2.13, .4, 0, Math.PI / 2, () => k.box('rubber', 0, 0, 0, 1.1, .12, .04, '#232527'));
-    k.quad('ground', [-1.9, .012, .72], [1.9, .012, .72], [1.9, .012, -.72], [-1.9, .012, -.72], '#1c1c1e'); k.solid(0, 0, 4.3, 1.9, 1.5);
+    k.quad('ground', [-1.9, .012, .72], [1.9, .012, .72], [1.9, .012, -.72], [-1.9, .012, -.72], '#1c1c1e'); if (solid) k.solid(0, 0, 4.3, 1.9, 1.5);
   });
 }
 

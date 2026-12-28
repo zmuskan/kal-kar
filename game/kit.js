@@ -15,7 +15,14 @@ function cut(g, B, cell) {
   return [...by.values()].map(list => { const q = new THREE.BufferGeometry(), box = new THREE.Box3(), v = new THREE.Vector3(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(list); for (const i of list) box.expandByPoint(v.fromArray(B.p, i * 3)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
 }
 export class Kit {
-  constructor() { this.parts = new Map(); this.zone = 'all'; this.m = new THREE.Matrix4(); this.solids = []; this.floors = []; this.signals = []; this.seats = []; this.shutters = []; }
+  constructor() { this.parts = new Map(); this.zone = 'all'; this.m = new THREE.Matrix4(); this.solids = []; this.floors = []; this.signals = []; this.seats = []; this.shutters = []; this.vehicles = []; this.pieces = []; }
+
+  // A parked vehicle: a model that is put here once it has loaded. `draw` is the plain one that stands in if it never does.
+  park(kind, colour, draw) { this.vehicles.push({ kind, colour, draw, zone: this.zone, m: this.m.clone() }); }
+
+  // A piece of furniture: a model that is put here once it has loaded. What it does (seats, collisions) stays with the kit.
+  // `as` moves, turns and stretches it. `draw` is the plain one that stands in if the model can't be had.
+  put(kind, { x = 0, y = 0, z = 0, turn = 0, size = 1, part = 0 } = {}, draw) { const [a, b, c] = Array.isArray(size) ? size : [size, size, size], m = new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z).scale(v.set(a, b, c)); this.pieces.push({ kind, part, draw, zone: this.zone, at: this.m.clone(), m: m.premultiply(this.m) }); }
 
   // Work in a local space at (x, z), turned by `turn`. +z faces the street.
   at(x, z, turn = 0, y = 0) { this.m.makeRotationY(turn).setPosition(x, y, z); return this; }

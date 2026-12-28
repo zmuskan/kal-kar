@@ -35,7 +35,7 @@ function run(site, server) { // `site` is what this version was built from, `ser
   const fetch = async u => { const p = key(u.url || u); asked.push(p); if (!server) throw new TypeError('offline'); return p in server ? new Response(server[p]) : new Response('no', { status: 404 }); };
   vm.runInNewContext(worker(Object.entries(site).map(([f, body]) => [f, sha(body)])).text, { self, caches, fetch, URL, Response, crypto: webcrypto, Uint8Array });
   const send = async name => { let p; on[name]({ waitUntil: x => { p = x; } }); await p; }, get = async (url, o = {}) => { let p; on.fetch({ request: { url: new URL(url, ORIGIN).href, method: 'GET', mode: 'cors', ...o }, respondWith: x => { p = x; } }); return p ? (await p).text() : null; };
-  return { send, get, asked, self, message: data => on.message({ data }) };
+  return { send, get, asked, self, message: data => { let p; on.message({ data, waitUntil: x => { p = x; } }); return p; } };
 }
 const v1 = { './': 'page 1', 'game.js': 'code 1', 'part-a-1.js': 'a1', 'three.js': 'same' }, v2 = { './': 'page 2', 'game.js': 'code 2', 'part-a-2.js': 'a2', 'three.js': 'same' }, v3 = { ...v2, 'game.js': 'code 3' }, serve = v => Object.fromEntries(Object.entries(v).map(([f, b]) => [key(`${ORIGIN}/game/${f === './' ? '' : f}`), b]));
 
@@ -65,4 +65,10 @@ test('a page answered by something else than the game counts as no connection, b
     globalThis.localStorage.setItem('kk-later', '{"look":{"hair":"bob"}}'); const back = await import('../game/api.js?back'), sent = []; globalThis.fetch = async (url, o = {}) => { if (o.method === 'PATCH') sent.push(JSON.parse(o.body)); return new Response(o.method ? '{"ok":true}' : '{"goals":[],"look":{"hair":"crop"}}', { headers: { 'content-type': 'application/json' } }); };
     assert.equal((await back.connect({ kept: true })).look.hair, 'bob'); await new Promise(r => setTimeout(r, 20)); assert.deepEqual(sent, [{ look: { hair: 'bob' } }]); assert.equal(globalThis.localStorage.getItem('kk-later'), null);
   } finally { globalThis.fetch = real; delete globalThis.localStorage; }
+});
+test('models are kept when they are used, an installed game keeps them all, and a wrong one is never kept', async () => {
+  stores.clear(); const a = { ...v1, 'assets/people.glb': 'people', 'assets/sofa.glb': 'sofa', 'assets/car.glb': 'car' }, one = run(a, { ...serve(a), '/game/assets/car.glb': 'another version' }), kept = () => [...stores.values()].flatMap(s => [...s.all.keys()]).filter(k => k.includes('assets')).sort();
+  await one.send('install'); await one.send('activate'); assert.deepEqual(kept(), [], 'opening the page does not fetch every model'); assert.equal(await one.get('/game/assets/people.glb'), 'people'); assert.deepEqual(kept(), ['/game/assets/people.glb']);
+  assert.equal(await one.get('/game/assets/car.glb'), 'another version'); await one.message({ keep: ['/game/assets/car.glb', '/api/world'] }); assert.equal(kept().length, 1); await one.message('everything'); assert.deepEqual(kept(), ['/game/assets/people.glb', '/game/assets/sofa.glb']);
+  assert.equal(await run(a, null).get('/game/assets/sofa.glb'), 'sofa', 'without a connection'); const b = { ...a, 'assets/people.glb': 'people 2' }, two = run(b, serve(b)); await two.send('install'); assert.ok(!two.asked.includes('/game/assets/sofa.glb')); assert.equal(await two.get('/game/assets/people.glb'), 'people 2', 'a changed model is the new one');
 });

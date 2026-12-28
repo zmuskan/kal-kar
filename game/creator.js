@@ -1,6 +1,6 @@
 // Where a person is made: body, face, skin, hair, clothes. A small studio of its own, so nothing here depends on where in the city you are.
 import * as THREE from 'three';
-import { Character } from './character.js';
+import { Person as Character } from './people/person.js';
 import { el } from './panels.js';
 import { cleanLook, cleanWardrobe, WORN, SHAPE, FEATURES, HAIR, HAIR_COLOURS, TOPS, BOTTOMS, SHOES, EXTRAS, CLOTH, SKINS, EYES, EYE_SHAPES, BEARDS, MOLES, TINTS, PARTS, METALS, FACE_COUNT, baseOf, faceOf, skinAt, skinOf, hairOf, clothOf, newLook } from './looks.js';
 

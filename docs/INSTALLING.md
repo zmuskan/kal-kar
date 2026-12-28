@@ -11,7 +11,7 @@ KAL KAR can be installed as a Progressive Web App. It is the same game, served f
 
 ## What is kept on the device
 
-Only the game's own files: the page, scripts, styles, fonts, pictures and recordings, about 2.3 MB. `/api`, group connections and every other address are left to the network. An address with an invitation code opens the kept page, and the code is not stored in the cache.
+Only the game's own files. The page, scripts, styles, fonts, pictures and recordings are kept on the first visit. The 3D models and their pictures are about 41 MB more: in a browser tab each is kept when the game first uses it, and an installed game fetches the rest in the background so that everything works offline, unless the phone is set to save data. `/api`, group connections and every other address are left to the network. An address with an invitation code opens the kept page, and the code is not stored in the cache.
 
 The game itself also uses the browser's local storage, as it did before: your look, position and settings. A change of look made offline waits there until it can be sent.
 

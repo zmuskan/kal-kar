@@ -29,7 +29,7 @@ const fitTrunk = f => { const m = f.m, low = 1 + (m.hips - 1) * .5, side = [[f.n
 const fitLimb = keys => v => { const k = line(keys, v.y); v.x *= k; v.z *= k; };
 const fitArm = f => fitLimb([[.03, 1 + (f.m.arm - 1) * .4], [-.05, f.m.arm], [-f.arm * .6, f.m.arm], [-f.arm, (f.m.arm + f.m.fore) / 2], [-f.arm - f.fore * .3, f.m.fore], [-f.arm - f.fore, 1 + (f.m.fore - 1) * .45]]);
 const fitLeg = f => { const K = f.knee - f.hip, N = f.ankle - f.hip; return fitLimb([[.02, f.m.thigh], [K * .6, f.m.thigh], [K, (f.m.thigh + f.m.calf) / 2], [K - .1, f.m.calf], [N, 1 + (f.m.calf - 1) * .25]]); };
-export const someBuild = (r = Math.random) => ({ tall: .94 + r() * .12, wide: .94 + r() * .16 });
+export { someBuild } from './people/shape.js';
 export const ARM_REST = .5; // arms are modelled held away from the body, so sleeves and sides do not merge
 
 function skeleton(f) {

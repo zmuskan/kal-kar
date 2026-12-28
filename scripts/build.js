@@ -10,7 +10,7 @@ const hash = data => createHash('sha256').update(data).digest('hex').slice(0, 32
 
 // What an installed game keeps: the page and everything it can load. Parts left over from an earlier build are not in `parts`, so they are left out.
 export function listFiles(parts) {
-  const all = readdirSync(OUT, { recursive: true }).map(f => String(f).replaceAll('\\', '/')).filter(f => /\.(js|css|svg|webp|mp3|woff2|webmanifest)$/.test(f) && f !== 'sw.js' && !(/^(part-.*|game)\.js$/.test(f) && !parts.includes(f)));
+  const all = readdirSync(OUT, { recursive: true }).map(f => String(f).replaceAll('\\', '/')).filter(f => /\.(js|css|svg|webp|mp3|woff2|webmanifest|glb)$/.test(f) && f !== 'sw.js' && !(/^(part-.*|game)\.js$/.test(f) && !parts.includes(f)));
   const fonts = [...read('style.css').toString().matchAll(/url\((\.\.\/fonts\/[^)]+)\)/g)].map(m => m[1]);
   return [['./', hash(read('index.html'))], ...[...all, ...new Set(fonts)].sort().map(f => [f, hash(read(f))])];
 }

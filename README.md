@@ -554,7 +554,7 @@ There are no analytics or advertising trackers. **Settings** can show, clear or 
 - **The Hollow's creature and guide faces:** adapted by code from reference images that muskan made by prompting AI image tools, including GPT.
 - **AI replies, speech recognition and voices:** Sarvam AI.
 
-Other buildings, characters and surfaces in the city are drawn by the code in this repository, and most sounds are made in the browser. Versions and copyright lines are in [docs/LICENCES.md](docs/LICENCES.md).
+People are built on MakeHuman bodies, and the furniture and several surfaces are photo-scans from Poly Haven, all CC0. Vehicles, Indian clothes and accessories were made for this game in Blender. Buildings, signs, trees and The Hollow are drawn by the code in this repository, and most sounds are made in the browser. Versions and copyright lines are in [docs/LICENCES.md](docs/LICENCES.md).
 
 No licence has been chosen for this project's own code, so it is public to read but not licensed for reuse. Zoya is a fictional AI character.
 

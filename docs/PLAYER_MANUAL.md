@@ -305,7 +305,7 @@ Settings lets you choose Light, Standard or High, or leave it to the game. Light
 
 ## Installing the game
 
-You can install KAL KAR so that it opens from its own icon, in its own window. It is free, and you can also go on playing in the browser. Press Install the game on the opening screen or in Settings. If your browser can do it for you, there is an Install now button. If not, the same page shows the steps.
+You can install KAL KAR so that it opens from its own icon, in its own window. It is free, and you can also go on playing in the browser. Press Install the game on the opening screen or in Settings. If your browser can do it for you, there is an Install now button. If not, the same page shows the steps. An installed game takes about 45 MB. In a browser tab, only what you have seen is kept.
 
 ### On an iPhone or iPad
 

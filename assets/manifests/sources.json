@@ -1,0 +1,1163 @@
+{
+ "assets": {
+  "char_base_v001": {
+   "folder": "characters",
+   "type": "person",
+   "source": "makehuman",
+   "shapes": "^(?!Body_Child)",
+   "lods": [
+    0.3,
+    0.1
+   ]
+  },
+  "mh_afro01": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_bob01": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_bob02": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_braid01": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_culturalibre_hair_01": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_culturalibre_hair_02": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_culturalibre_hair_05": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_elvs_double_mh_braid": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_elvs_french_braid_variation": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_elvs_reverse_french_braid_bun": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_long01": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_ponytail01": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_rehmanpolanski_hair_bun_brown": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_short01": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_short02": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_short03": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_short04": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_toigo_blunt_bob": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_toigo_blunt_bob_with_bangs": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_toigo_curled_under_bob": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_toigo_curled_under_bob_with_bangs": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_toigo_inverted_bob": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_toigo_inverted_bob_with_bangs": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "mh_aethelraed_flapper_dress": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_female_casualsuit01": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_female_casualsuit02": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_female_elegantsuit01": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_female_sportsuit01": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_male_casualsuit01": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_male_casualsuit02": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_male_casualsuit03": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_male_casualsuit04": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_male_casualsuit05": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_male_casualsuit06": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_male_elegantsuit01": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_male_worksuit01": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_mindfront_kimono": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_bodice_dress_with_lace_ruffle_skirt": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_cut_out_dress": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_dress_with_tiered_skirt": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_female_double-breasted_suit": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_female_suit": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_halter_dress_midi": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_halter_dress_with_fluted_skirt": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_male_double-breasted_suit": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_strapless_ruffle_top_dress": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_suit_with_dinner_jacket": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_toigo_suit_with_jacket_and_bowtie": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_wdg_mycenaean_tunic": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_female_sportsuit01_racer": {
+   "folder": "clothing",
+   "type": "outfits",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_shoes01": {
+   "folder": "clothing",
+   "type": "shoes",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_shoes02": {
+   "folder": "clothing",
+   "type": "shoes",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_shoes03": {
+   "folder": "clothing",
+   "type": "shoes",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_shoes04": {
+   "folder": "clothing",
+   "type": "shoes",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_shoes05": {
+   "folder": "clothing",
+   "type": "shoes",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_shoes06": {
+   "folder": "clothing",
+   "type": "shoes",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.15
+   ]
+  },
+  "mh_eyebrow001": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow002": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow003": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow004": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow005": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow006": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow007": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow008": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow009": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow010": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow011": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyebrow012": {
+   "folder": "face",
+   "type": "eyebrows",
+   "source": "makehuman",
+   "lods": [
+    1,
+    1
+   ]
+  },
+  "mh_eyelashes01": {
+   "folder": "face",
+   "type": "eyelashes",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.3
+   ]
+  },
+  "mh_eyelashes02": {
+   "folder": "face",
+   "type": "eyelashes",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.3
+   ]
+  },
+  "mh_eyelashes03": {
+   "folder": "face",
+   "type": "eyelashes",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.3
+   ]
+  },
+  "mh_eyelashes04": {
+   "folder": "face",
+   "type": "eyelashes",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.3
+   ]
+  },
+  "mh_teeth_base": {
+   "folder": "face",
+   "type": "teeth",
+   "source": "makehuman",
+   "lods": [
+    0.3,
+    0.1
+   ]
+  },
+  "mh_teeth_shape01": {
+   "folder": "face",
+   "type": "teeth",
+   "source": "makehuman",
+   "lods": [
+    0.3,
+    0.1
+   ]
+  },
+  "mh_teeth_shape02": {
+   "folder": "face",
+   "type": "teeth",
+   "source": "makehuman",
+   "lods": [
+    0.3,
+    0.1
+   ]
+  },
+  "mh_teeth_shape03": {
+   "folder": "face",
+   "type": "teeth",
+   "source": "makehuman",
+   "lods": [
+    0.3,
+    0.1
+   ]
+  },
+  "mh_teeth_shape04": {
+   "folder": "face",
+   "type": "teeth",
+   "source": "makehuman",
+   "lods": [
+    0.3,
+    0.1
+   ]
+  },
+  "mh_teeth_shape05": {
+   "folder": "face",
+   "type": "teeth",
+   "source": "makehuman",
+   "lods": [
+    0.3,
+    0.1
+   ]
+  },
+  "mh_eyes": {
+   "folder": "face",
+   "type": "eyes",
+   "source": "makehuman",
+   "lods": [
+    0.35,
+    0.15
+   ]
+  },
+  "cloth_tee_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.35,
+    0.12249999999999998
+   ]
+  },
+  "cloth_shirt_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.3,
+    0.105
+   ]
+  },
+  "cloth_jeans_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.3,
+    0.105
+   ]
+  },
+  "cloth_jacket_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.5,
+    0.175
+   ]
+  },
+  "cloth_blazer_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.25,
+    0.0875
+   ]
+  },
+  "cloth_chinos_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.21
+   ]
+  },
+  "cloth_shorts_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.5,
+    0.175
+   ]
+  },
+  "cloth_leggings_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.21
+   ]
+  },
+  "cloth_dress_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.4,
+    0.13999999999999999
+   ]
+  },
+  "cloth_tank_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "kalkar",
+   "lods": [
+    0.35,
+    0.12249999999999998
+   ]
+  },
+  "cloth_oversized_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "kalkar",
+   "lods": [
+    0.3,
+    0.105
+   ]
+  },
+  "cloth_hoodie_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "kalkar",
+   "lods": [
+    0.3,
+    0.105
+   ]
+  },
+  "cloth_joggers_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "kalkar",
+   "lods": [
+    0.3,
+    0.105
+   ]
+  },
+  "cloth_wide_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "kalkar",
+   "lods": [
+    0.3,
+    0.105
+   ]
+  },
+  "cloth_cargo_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "kalkar",
+   "lods": [
+    0.3,
+    0.105
+   ]
+  },
+  "cloth_skirt_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "kalkar",
+   "lods": [
+    0.35,
+    0.12249999999999998
+   ]
+  },
+  "cloth_midi_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "kalkar",
+   "lods": [
+    0.4,
+    0.13999999999999999
+   ]
+  },
+  "cloth_coat_01_v001": {
+   "folder": "clothing",
+   "type": "clothes",
+   "source": "makehuman",
+   "lods": [
+    0.25,
+    0.0875
+   ]
+  },
+  "hair_wavy_01_v001": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "makehuman",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "acc_glasses_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_sunglasses_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_earrings_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_jhumkas_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_nosepin_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_bindi_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_beanie_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_cap_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_hairband_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_gajra_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_necklace_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_headphones_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_scarf_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.3,
+    0.1
+   ],
+   "error": 0.05
+  },
+  "acc_watch_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_bangles_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_backpack_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "acc_tote_01_v001": {
+   "folder": "accessories",
+   "type": "accessory",
+   "source": "kalkar",
+   "lods": [
+    0.45,
+    0.2
+   ],
+   "error": 0.05
+  },
+  "cloth_kurta_01_v001": {
+   "folder": "clothing",
+   "type": "clothing",
+   "source": "kalkar",
+   "lods": [
+    0.5,
+    0.25
+   ],
+   "border": true
+  },
+  "cloth_salwar_01_v001": {
+   "folder": "clothing",
+   "type": "clothing",
+   "source": "kalkar",
+   "lods": [
+    0.5,
+    0.25
+   ],
+   "border": true
+  },
+  "cloth_dupatta_01_v001": {
+   "folder": "clothing",
+   "type": "clothing",
+   "source": "kalkar",
+   "lods": [
+    0.5,
+    0.25
+   ],
+   "border": true
+  },
+  "cloth_sari_01_v001": {
+   "folder": "clothing",
+   "type": "clothing",
+   "source": "kalkar",
+   "lods": [
+    0.5,
+    0.25
+   ],
+   "border": true
+  },
+  "cloth_sherwani_01_v001": {
+   "folder": "clothing",
+   "type": "clothing",
+   "source": "kalkar",
+   "lods": [
+    0.5,
+    0.25
+   ],
+   "border": true
+  },
+  "cloth_turban_01_v001": {
+   "folder": "clothing",
+   "type": "clothing",
+   "source": "kalkar",
+   "lods": [
+    0.5,
+    0.25
+   ],
+   "border": true
+  },
+  "cloth_hijab_01_v001": {
+   "folder": "clothing",
+   "type": "clothing",
+   "source": "kalkar",
+   "lods": [
+    0.5,
+    0.25
+   ],
+   "border": true
+  },
+  "hair_boxbraids_01_v001": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "kalkar",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "hair_locs_01_v001": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "kalkar",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  },
+  "hair_curls_01_v001": {
+   "folder": "hair",
+   "type": "hair",
+   "source": "kalkar",
+   "lods": [
+    0.6,
+    0.35
+   ]
+  }
+ }
+}
