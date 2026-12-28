@@ -17,6 +17,9 @@ export const OPEN = ['accepted', 'active', 'paused'];
 // so that the city shows real days and not quick taps. Nothing is ever taken away.
 export const EARN_SECONDS = 60, EARN_A_DAY = 4;
 export const counts = (seconds, today, least = EARN_SECONDS, most = EARN_A_DAY) => seconds >= least && today < most;
+// The power cut (powercut.js): how many lines there are, the recorded time that repairs one, and how dark it still is.
+export const LINES = 5, LINE_SECONDS = 600;
+export const darkness = challenge => (challenge ? 1 - Math.min(LINES, challenge.lit) / LINES : 0);
 // What Zoya calls someone: letters of any script, with the marks that belong in names.
 export const cleanName = v => { const s = typeof v === 'string' ? v.normalize('NFC').replace(/\s+/g, ' ').trim() : ''; return s.length <= 20 && /^[\p{L}\p{M}][\p{L}\p{M}\p{N} .'\u2019-]*$/u.test(s) ? s : ''; };
 // The next thing each part of the city has coming, and how many more missions there bring it.

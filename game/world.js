@@ -1,6 +1,7 @@
 // Light, sky and air, following the clock on the person's own device.
 import * as THREE from 'three';
 import { lightAt, hourOf } from './daylight.js';
+import { dimmed } from './powercut.js';
 import { windowsLit, weatherAt, WEATHER } from './hours.js';
 
 // A film-like finish: soft highlights, then a little more contrast and colour.
@@ -43,16 +44,18 @@ export class World {
   }
   // Sets everything that depends on the hour. It touches nothing but light, so walking and missions carry on.
   light(hour) {
-    this.hour = hour; const day = new Date(), air = this.weather = this.asked || (this.fixed != null ? WEATHER.clear : weatherAt(Math.floor((day - day.getTimezoneOffset() * 6e4) / 864e5), hour, day.getMonth())), l = this.now = overcast(lightAt(hour), air), u = this.sky.material.uniforms, scene = this.scene, on = this.indoors ? 1 : l.windows; for (const w of [u, this.dome.material.uniforms]) { w.sun.value.set(...l.sun); w.haze.value.setRGB(...l.haze, THREE.SRGBColorSpace); w.glow.value = l.glow; w.stars.value = l.stars; for (const k of COLOURS) w[k].value.set(...l[k]); }
+    this.hour = hour; const day = new Date(), air = this.weather = this.asked || (this.fixed != null ? WEATHER.clear : weatherAt(Math.floor((day - day.getTimezoneOffset() * 6e4) / 864e5), hour, day.getMonth())), l = this.now = dimmed(overcast(lightAt(hour), air), this.dark || 0), u = this.sky.material.uniforms, scene = this.scene, on = this.indoors ? 1 : l.windows; for (const w of [u, this.dome.material.uniforms]) { w.sun.value.set(...l.sun); w.haze.value.setRGB(...l.haze, THREE.SRGBColorSpace); w.glow.value = l.glow; w.stars.value = l.stars; for (const k of COLOURS) w[k].value.set(...l[k]); }
     scene.fog.color.setRGB(...l.haze, THREE.SRGBColorSpace); this.sun.color.setRGB(...l.sunColour, THREE.SRGBColorSpace); this.sun.intensity = l.sunPower; this.hemi.color.setRGB(...l.hemiSky, THREE.SRGBColorSpace); this.hemi.groundColor.setRGB(...l.hemiGround, THREE.SRGBColorSpace);
     // Rooms have their own lamps, so they stay as bright at midnight as at noon.
-    this.hemi.intensity = this.indoors ? .95 : l.hemiPower; if (this.indoors) { this.hemi.color.set('#a9b4c4'); this.hemi.groundColor.set('#7b6654'); } scene.environmentIntensity = this.indoors ? .62 : l.env; this.renderer.toneMappingExposure = this.indoors ? 1.42 : l.exposure;
+    this.hemi.intensity = this.indoors ? .95 : l.hemiPower; if (this.indoors) { this.hemi.color.set('#a9b4c4'); this.hemi.groundColor.set('#7b6654'); } scene.environmentIntensity = this.indoors ? .62 : l.env; this.renderer.toneMappingExposure = this.indoors ? 1.42 * (1 - .22 * (this.dark || 0)) : l.exposure;
     scene.fog.density = this.indoors ? .0015 : .0044 + air.mist * .02 + air.rain * .008; if (this.mats) { this.mats.share.value = this.indoors ? 2 : windowsLit(hour) >= 1 ? 2 : windowsLit(hour); this.mats.ground.roughness = .86 - air.rain * .46; this.mats.paving.roughness = .92 - air.rain * .4; }
     if (this.base) { const m = this.mats, day = this.dayGlass ??= new THREE.Color('#16202a'); m.lit.color.copy(day).lerp(this.base.lit, on); m.far.emissive.copy(this.base.far).multiplyScalar(.25 + .75 * l.windows); m.pool.color.copy(this.base.pool).multiplyScalar(this.indoors ? 1 : l.lamps); m.sign.emissiveIntensity = this.base.sign * (this.indoors ? 1 : .3 + .7 * l.lamps); m.glow.color.setScalar(this.indoors ? 1 : .45 + .55 * l.lamps); }
     this.halo?.material.color.set('#c08a55').multiplyScalar(l.lamps);
     // The reflections are redrawn only when the light has really moved: about every ten minutes, or on going in or out.
-    const key = `${Math.round(hour * 6)},${Math.round(air.cloud * 4)}`; if (key === this.drawn) return; this.drawn = key; this.floor.material.color.set('#4c4640').multiplyScalar(.25 + .75 * Math.min(1, l.sunPower / 4)); const p = new THREE.PMREMGenerator(this.renderer), old = this.lit; this.lit = p.fromScene(this.env, .02); scene.environment = this.lit.texture; old?.dispose(); p.dispose();
+    const key = `${Math.round(hour * 6)},${Math.round(air.cloud * 4)},${this.dark || 0}`; if (key === this.drawn) return; this.drawn = key; this.floor.material.color.set('#4c4640').multiplyScalar(.25 + .75 * Math.min(1, l.sunPower / 4)); const p = new THREE.PMREMGenerator(this.renderer), old = this.lit; this.lit = p.fromScene(this.env, .02); scene.environment = this.lit.texture; old?.dispose(); p.dispose();
   }
+  // The power cut: 1 is every line out, 0 is none.
+  power(dark) { if (dark === (this.dark || 0)) return; this.dark = dark; this.light(this.fixed ?? hourOf(new Date())); }
   lamps(list) {
     this.list = list; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,214,150,1)'); q.addColorStop(.2, 'rgba(255,186,110,.42)'); q.addColorStop(1, 'rgba(255,160,80,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
     const geo = new THREE.BufferGeometry().setFromPoints(list), m = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 2.1, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, color: '#c08a55' }); this.halo = new THREE.Points(geo, m); this.scene.add(this.halo); m.color.multiplyScalar(this.now.lamps);

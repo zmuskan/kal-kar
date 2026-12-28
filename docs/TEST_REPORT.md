@@ -4,7 +4,7 @@ Development build, 28 December 2026.
 
 ## Automated tests
 
-`npm test` runs 192 tests and all pass. They use a stand-in for Sarvam and cost nothing.
+`npm test` runs 206 tests and all pass. They use a stand-in for Sarvam and cost nothing.
 
 ## Browser tests
 
@@ -199,3 +199,11 @@ Run in Chromium, with its phone mode for the touch rows. No real phone, Safari o
 | Memory | A leak was found and fixed: laptops the neighbours closed were never freed |
 
 **Not measured:** frames per second on a real phone or a computer with a graphics card. This was run without one.
+
+## Optional challenge, 28 December
+
+| Area | Result |
+| --- | --- |
+| Off for everyone at first. Quick taps bring no line back, recorded work does, and stopping keeps every mission and unlock | Passed, automated |
+| Switch on in Settings, city goes dark, still dark after a reload, light returns at once when switched off | Passed in Chromium at desktop and phone size |
+| Finishing five real missions of ten minutes | **Not done by hand.** The test uses a one-second limit |

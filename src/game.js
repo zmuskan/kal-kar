@@ -1,7 +1,7 @@
 // The game's facts and rules: goals, missions, what may follow what, and what recorded work changes in the city.
 import { cleanLook } from '../game/looks.js';
 import { MOST } from '../game/focus.js';
-import { NEXT, PLACE, MAX_OPEN, OPEN, earned, counts, cleanName, EARN_SECONDS, EARN_A_DAY } from '../game/rules.js';
+import { NEXT, PLACE, MAX_OPEN, OPEN, earned, counts, cleanName, LINES, LINE_SECONDS, EARN_SECONDS, EARN_A_DAY } from '../game/rules.js';
 import { Fail, live, voiceOn } from './sarvam.js';
 import { readTask, lafdaOf, allowed, sayable } from './safety.js';
 import { BLOCKER_IDS, blockerOf } from '../game/blockers.js';
@@ -23,6 +23,9 @@ export function gameStore(db, store) {
     setVoice: (user, v) => all('UPDATE worlds SET voice = $2 WHERE user_id = $1', user, v),
     setName: (user, v) => all('UPDATE worlds SET name = $2 WHERE user_id = $1', user, v),
     setWelcome: (user, n) => all('UPDATE worlds SET welcome = $2 WHERE user_id = $1', user, n),
+    setChallenge: (user, on) => all('UPDATE worlds SET challenge_at = CASE WHEN $2 THEN coalesce(challenge_at, now()) END WHERE user_id = $1', user, on),
+    // How many lines are back since the power cut began, from what was really recorded.
+    challenge: async user => { const r = await one(`SELECT (SELECT count(DISTINCT m.id)::int FROM mission_events e JOIN missions m ON m.id = e.mission_id WHERE e.user_id = w.user_id AND e.to_state = 'completed' AND e.at >= w.challenge_at AND m.worked_seconds >= $2) AS lit FROM worlds w WHERE w.user_id = $1 AND w.challenge_at IS NOT NULL`, user, LINE); return r ? { lit: Math.min(LINES, r.lit), of: LINES } : null; },
     chat: async user => (await one(`UPDATE worlds SET chat = CASE WHEN chat_at > now() - interval '7 days' THEN chat END WHERE user_id = $1 RETURNING chat`, user))?.chat || [],
     setChat: (user, list) => all(`INSERT INTO worlds AS w (user_id, chat, chat_at) VALUES ($1, $2::jsonb, now()) ON CONFLICT (user_id) DO UPDATE SET chat = $2::jsonb, chat_at = now()`, user, list?.length ? JSON.stringify(list) : null),
     forget: user => all(`UPDATE events SET kind = NULL, text = NULL, approach = NULL WHERE user_id = $1 AND type = 'excuse'`, user),
@@ -77,7 +80,7 @@ export function gameStore(db, store) {
 // What each of her voices says when you try it.
 export const SAMPLE = { en: { say: 'Hi, I\u2019m Zoya. Tell me what you\u2019ve been putting off, and we\u2019ll do two minutes of it.', aloud: 'Hi, I\u2019m Zoya. Tell me what you\u2019ve been putting off, and we\u2019ll do two minutes of it.' }, hi: { say: 'Hi, main Zoya. Batao kya taal rahe ho, bas do minute karte hain.', aloud: 'Hi, मैं ज़ोया। बताओ क्या टाल रहे हो, बस दो minute करते हैं।' } };
 
-const LEAST = Number(process.env.EARN_SECONDS ?? EARN_SECONDS), MOST_A_DAY = Number(process.env.EARN_A_DAY ?? EARN_A_DAY);
+const LINE = Number(process.env.LINE_SECONDS ?? LINE_SECONDS), LEAST = Number(process.env.EARN_SECONDS ?? EARN_SECONDS), MOST_A_DAY = Number(process.env.EARN_A_DAY ?? EARN_A_DAY);
 export function gameRoutes(db, store, { voice, care, need, str }) {
   const game = gameStore(db, store), chats = new Map();
   // The last few turns, so that she can pick up where you left off. Kept for a week, and only while memory is on.
@@ -96,12 +99,12 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
     const p = (await patterns(c.user)).find(x => x.kind === kind); if (!p || p.times < 2 || p.plan || !p.may_ask) return; await game.setNote(c.user, kind, { asked: true }); return p;
   };
   const plansOf = async user => Object.fromEntries((await patterns(user)).filter(p => p.plan && !p.off).map(p => [p.kind, p.plan]));
-  const world = async c => { await recall(c.user); const [s, goals, missions, unlocks, progress, u, last, plans] = await Promise.all([game.settings(c.user), game.goals(c.user), game.missions(c.user), game.unlocks(c.user), game.progress(c.user), store.user(c.user), game.last(c.user), plansOf(c.user)]); return { plans: u?.memory_on === false ? {} : plans, ...s, speaker: s.voice, last: last || null, look: s.look && cleanLook(s.look), goals, missions, unlocks, progress, live, voice: voiceOn, voices: VOICES, memory_on: u?.memory_on ?? true, chatted: chat(c.user).length > 0 }; };
+  const world = async c => { await recall(c.user); const [challenge, s, goals, missions, unlocks, progress, u, last, plans] = await Promise.all([game.challenge(c.user), game.settings(c.user), game.goals(c.user), game.missions(c.user), game.unlocks(c.user), game.progress(c.user), store.user(c.user), game.last(c.user), plansOf(c.user)]); return { plans: u?.memory_on === false ? {} : plans, ...s, challenge, speaker: s.voice, last: last || null, look: s.look && cleanLook(s.look), goals, missions, unlocks, progress, live, voice: voiceOn, voices: VOICES, memory_on: u?.memory_on ?? true, chatted: chat(c.user).length > 0 }; };
   // What Zoya may know: the plan, and the last few excuses with what followed, unless memory is off.
   const PLACES = { flat: 'their flat', class: 'the study hall', cowork: 'the co-working space', gym: 'the gym', dhaba: 'the dhaba', home: 'the street where they live', work: 'the career district', learn: 'the library district', play: 'the park district' };
   // Her last line was a question with nothing offered, and they have answered it.
   const asked = list => { const t = list.findLast(x => x.you); return !!t && !t.offered && t.you.includes('?'); };
-  const facts = async c => { const u = await store.user(c.user), knows = u?.memory_on !== false, past = !knows ? [] : (await store.history(c.user)).filter(p => p.outcome && !lafdaOf(p.kind).private).slice(0, 3); return { their_name: (await game.settings(c.user)).name || undefined, goals: (await game.goals(c.user)).map(g => g.title), open_missions: (await game.missions(c.user)).filter(m => m.status !== 'completed').slice(0, 6).map(m => ({ title: m.title, state: m.status })), before: past.map(p => ({ excuse: p.text || p.kind, about: p.task, then: p.outcome })), their_own_plans: knows ? (await patterns(c.user)).filter(p => p.plan && !p.off).map(p => `${p.when}, ${p.plan}`) : [], where: Object.hasOwn(PLACES, c.where) ? PLACES[c.where] : undefined, last_time: knows && await game.last(c.user) || undefined, finished_lately: !knows ? [] : (await game.missions(c.user)).filter(m => m.status === 'completed').slice(-5).map(m => m.title), said_so_far: chat(c.user).slice(-8), you_already_asked: asked(chat(c.user)) || undefined }; };
+  const facts = async c => { const u = await store.user(c.user), knows = u?.memory_on !== false, past = !knows ? [] : (await store.history(c.user)).filter(p => p.outcome && !lafdaOf(p.kind).private).slice(0, 3); return { their_name: (await game.settings(c.user)).name || undefined, wants_harder_missions: !!await game.challenge(c.user) || undefined, goals: (await game.goals(c.user)).map(g => g.title), open_missions: (await game.missions(c.user)).filter(m => m.status !== 'completed').slice(0, 6).map(m => ({ title: m.title, state: m.status })), before: past.map(p => ({ excuse: p.text || p.kind, about: p.task, then: p.outcome })), their_own_plans: knows ? (await patterns(c.user)).filter(p => p.plan && !p.off).map(p => `${p.when}, ${p.plan}`) : [], where: Object.hasOwn(PLACES, c.where) ? PLACES[c.where] : undefined, last_time: knows && await game.last(c.user) || undefined, finished_lately: !knows ? [] : (await game.missions(c.user)).filter(m => m.status === 'completed').slice(-5).map(m => m.title), said_so_far: chat(c.user).slice(-8), you_already_asked: asked(chat(c.user)) || undefined }; };
   const speakUp = async (c, w, said, extra) => {
     await recall(c.user);
     const r = await talk(c.ip, w, said, { ...await facts(c), ...extra }); if (r.mode === 'care') { chats.set(c.user, []); await game.setChat(c.user, null); await care(c); return { mode: 'care' }; }
@@ -118,9 +121,9 @@ export function gameRoutes(db, store, { voice, care, need, str }) {
     'GET /api/world': world,
     'PATCH /api/world': async (c, b) => {
       need(b.lang === undefined || ['en', 'hi'].includes(b.lang), 'bad_language'); need(b.speaker === undefined || VOICES.includes(b.speaker), 'bad_setting'); need(b.tone === undefined || ['gentle', 'dry', 'blunt'].includes(b.tone), 'bad_setting'); need(b.look === undefined || (b.look && typeof b.look === 'object'), 'bad_look');
-      const name = b.name === undefined || b.name === '' ? '' : need(cleanName(b.name), 'bad_name'); need(!name || sayable(name), 'bad_name'); need(b.welcome === undefined || (Number.isInteger(b.welcome) && b.welcome >= 0 && b.welcome <= 9), 'bad_setting');
+      const name = b.name === undefined || b.name === '' ? '' : need(cleanName(b.name), 'bad_name'); need(!name || sayable(name), 'bad_name'); need(b.welcome === undefined || (Number.isInteger(b.welcome) && b.welcome >= 0 && b.welcome <= 9), 'bad_setting'); need(b.challenge === undefined || typeof b.challenge === 'boolean', 'bad_setting');
       const time = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v); need((b.sleep_at === undefined && b.wake_at === undefined) || (time(b.sleep_at) && time(b.wake_at)), 'bad_time'); need(b.room === undefined || (Array.isArray(b.room) && b.room.length <= 20 && b.room.every(x => typeof x === 'string' && x.length < 30)), 'bad_setting');
-      await store.ensureUser(c.user); await game.set(c.user, { lang: b.lang, tone: b.tone, look: b.look && cleanLook(b.look) }); if (b.wake_at) await game.times(c.user, b.sleep_at, b.wake_at); if (b.name !== undefined) await game.setName(c.user, name || null); if (b.welcome !== undefined) await game.setWelcome(c.user, b.welcome); if (b.speaker) await game.setVoice(c.user, b.speaker); if (b.room) await game.putAway(c.user, [...new Set(b.room.filter(x => x.startsWith('flat-')))]);
+      await store.ensureUser(c.user); await game.set(c.user, { lang: b.lang, tone: b.tone, look: b.look && cleanLook(b.look) }); if (b.wake_at) await game.times(c.user, b.sleep_at, b.wake_at); if (b.name !== undefined) await game.setName(c.user, name || null); if (b.welcome !== undefined) await game.setWelcome(c.user, b.welcome); if (b.challenge !== undefined) await game.setChallenge(c.user, b.challenge); if (b.speaker) await game.setVoice(c.user, b.speaker); if (b.room) await game.putAway(c.user, [...new Set(b.room.filter(x => x.startsWith('flat-')))]);
     },
     // Exactly what Zoya is told about them, so that they can read it, and a way to make her forget it.
     'GET /api/memory': async c => { await recall(c.user); const f = await facts(c); return { on: (await store.user(c.user))?.memory_on !== false, goals: f.goals, finished: f.finished_lately, excuses: f.before.map(x => ({ about: x.about, said: x.excuse })), chat: chat(c.user).filter(x => x.they).map(x => x.they) }; },

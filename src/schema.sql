@@ -120,6 +120,8 @@ ALTER TABLE worlds ADD COLUMN IF NOT EXISTS welcome int NOT NULL DEFAULT 0;
 -- The last few turns with Zoya. Emptied after a week, when memory is off, and by "Forget".
 ALTER TABLE worlds ADD COLUMN IF NOT EXISTS chat jsonb;
 ALTER TABLE worlds ADD COLUMN IF NOT EXISTS chat_at timestamptz;
+-- When they chose the power cut, the optional challenge. Empty means it is off, as it is for everyone at first.
+ALTER TABLE worlds ADD COLUMN IF NOT EXISTS challenge_at timestamptz;
 -- Goals the person has read and approved. A draft is never saved.
 CREATE TABLE IF NOT EXISTS goals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
