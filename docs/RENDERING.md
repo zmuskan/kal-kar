@@ -45,3 +45,7 @@ If frames take too long the game first draws fewer pixels. With "Choose for me" 
 - **Motion blur.** It needs a velocity for every moving thing, and it makes some people ill.
 - **Occlusion culling.** Indoors only the room you are in is drawn. Outdoors the city is cut in to 40 m squares and only those in view are drawn, but a building does not hide what is behind it from being drawn.
 - **Measured frame rates.** These changes were checked in a browser without a graphics card, which shows that they draw correctly and not how fast.
+
+## Before a picture arrives
+
+Pictures load after the models. `game/pictures.js` shows each surface in the average colour of its picture until the picture is there, so nothing is black on a slow connection. A new kind of picture needs a line in its `PLAIN` list; `test/pictures.test.js` checks every file.

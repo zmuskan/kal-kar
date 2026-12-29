@@ -23,7 +23,7 @@ const front = http.createServer(async (req, res) => {
 }).listen(0); await once(front, 'listening'); const site = `http://localhost:${front.address().port}`;
 
 const dir = mkdtempSync(path.join(tmpdir(), 'kk-app-')), context = await chromium.launchPersistentContext(dir, { channel: 'chromium', headless: !process.env.DISPLAY, viewport: { width: 1100, height: 700 }, deviceScaleFactor: shots ? 2 : 1, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-await context.addInitScript(() => { if (!localStorage.getItem('kk-notice')) localStorage.setItem('kk-notice', '{"v":1}'); });
+await context.addInitScript(() => { if (location.protocol.startsWith('http') && !localStorage.getItem('kk-notice')) localStorage.setItem('kk-notice', '{"v":1}'); });
 const open = async (p, url) => { if (url) await p.goto(`${site}${url}`); await p.waitForFunction(() => window.kk && !document.querySelector('#intro').hidden, null, { timeout: 45000 }); }, watch = p => { p.setDefaultTimeout(15000); p.on('pageerror', e => errors.push(e.message)); return p; }, shot = async (p, name) => { if (!shots) return; await p.evaluate(() => { if (window.kk) { kk.stop(); for (let i = 0; i < 20; i++) kk.tick(1 / 30); kk.draw(); } }).catch(() => {}); await p.screenshot({ path: `${shots}/${name}.jpg`, type: 'jpeg', quality: 86 }).catch(e => console.log(`no picture of ${name}: ${e.message.split('\n')[0]}`)); };
 const down = async off => { net.up = !off; await context.setOffline(off); }, PAGE = '/game/?still&quality=low';
 const page = watch(await context.newPage());

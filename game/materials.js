@@ -1,5 +1,6 @@
 // Every surface in the city. Walls, roads and wood are photographs (Poly Haven, CC0, see assets/licenses); tiles, cloth and signs are painted here on canvases.
 import * as THREE from 'three';
+import { loadPicture } from './pictures.js';
 import { seeded } from './kit.js';
 import { aged, reliefOf, wetness } from './surface.js';
 
@@ -54,7 +55,7 @@ export function materials(high = true) {
   const S = high ? 512 : 256, std = o => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, ...o }), rain = wetness();
   // On a phone a surface is its picture. Elsewhere it also has a grain that catches the light, taken from the same picture.
   const pair = (draw, metres, relief) => { const c = canvas(S, S, draw), o = { map: texture(c, metres) }; if (high) { o.normalMap = texture(reliefOf(c, relief), metres, false); } return o; };
-  const photo = (name, metres, strength = 1) => { const get = (n, srgb) => { const t = new THREE.TextureLoader().load(`/game/assets/surfaces/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / metres, 1 / metres); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }; return high ? { map: get(name, true), normalMap: get(`${name}_normal`), normalScale: new THREE.Vector2(strength, strength) } : { map: get(`${name}_small`, true) }; };
+  const photo = (name, metres, strength = 1) => { const get = (n, srgb) => { const t = loadPicture(`/game/assets/surfaces/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / metres, 1 / metres); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }; return high ? { map: get(name, true), normalMap: get(`${name}_normal`), normalScale: new THREE.Vector2(strength, strength) } : { map: get(`${name}_small`, true) }; };
   const old = (m, o, plain = o) => aged(m, { ...(high ? o : { vary: plain.vary, grime: plain.grime }), rain });
   const time = { value: 0 };
   const leaf = std({ map: texture(canvas(256, 256, leaves)), alphaTest: .45, side: THREE.DoubleSide, roughness: .85, envMapIntensity: .5 });
