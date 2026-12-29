@@ -4,7 +4,7 @@
 
 **A small Indian city that grows when you do the thing you were putting off.**
 
-[Play](https://kal-kar.onrender.com) · [Player Manual](docs/PLAYER_MANUAL.md) · [City Directory](docs/CITY_DIRECTORY.md) · [Test report](docs/TEST_REPORT.md)
+[Play](https://kal-kar.onrender.com/game/) · [Demo video](https://github.com/zmuskan/kal-kar/raw/claude/project-thread-5er2v5/submission/KAL_KAR_FINAL_DEMO.mp4) · [Player Manual](docs/PLAYER_MANUAL.md) · [City Directory](docs/CITY_DIRECTORY.md) · [Test report](docs/TEST_REPORT.md)
 
 <img src="docs/screenshots/opening-screen.jpg" width="860" alt="The opening screen: the name KAL KAR and the line Stop postponing, start progressing, over an evening street">
 
@@ -22,11 +22,15 @@
 | A missed day breaks a streak | Nothing remembers what you did | No streaks. Nothing is taken away if you stay away |
 | Progress is a number | Progress is not shown | Progress is lamps, gardens and furniture in a place you walk through |
 
-**Live demo:** <https://kal-kar.onrender.com> (the free server sleeps, so the first visit can take a minute)
+**Live demo:** <https://kal-kar.onrender.com/game/> (the free server sleeps, so the first visit can take a minute)
 
-**Built with three Sarvam models.** Sarvam 105B turns what you are avoiding into one small mission, Saaras lets you say it aloud, and Bulbul speaks Zoya's replies. [What each one does](#sarvam-ai)
+**Demo video:** [KAL KAR in two and a half minutes](https://github.com/zmuskan/kal-kar/raw/claude/project-thread-5er2v5/submission/KAL_KAR_FINAL_DEMO.mp4), narrated and captioned. It opens as a download, and includes brief horror scenes after a warning.
+
+**Built with three Sarvam models.** Sarvam 105B turns what you are avoiding into one small mission, Saaras lets you say it aloud, and Bulbul can speak Zoya's replies when the server has voice switched on. [What each one does](#sarvam-ai)
 
 > **Status: early access.** Built for the Sarvam AI Year-End Hackathon, Stop Procrastinating track. It is playable from start to finish in Chromium. It has not been tested on a real phone. See [Known limitations](#known-limitations-and-roadmap).
+>
+> **What is live:** late on 29 December 2026, the live site ran an earlier commit (`3cd51bd`) with Zoya's spoken voice off. Typed chat with Sarvam 105B worked there. The newest code here goes live when it is deployed by hand. [The health page](https://kal-kar.onrender.com/api/health) shows whether voice is on now.
 
 ## Contents
 
@@ -85,7 +89,11 @@ These come from Chromium imitating a phone.
 
 ### Video
 
-[City walkthrough](docs/media/city-walkthrough.mp4) (43 seconds, no sound): walking, a mission from Zoya, a focus session and the lane lighting up. It was recorded from the live site on 27 December 2026, before the shops, directory and manual were added.
+[Demo video](https://github.com/zmuskan/kal-kar/raw/claude/project-thread-5er2v5/submission/KAL_KAR_FINAL_DEMO.mp4) (2 minutes 31 seconds, with sound and captions): Zoya, a mission, a change in the city, the character creator, shops and The Hollow. Also as [subtitles](https://github.com/zmuskan/kal-kar/blob/claude/project-thread-5er2v5/submission/KAL_KAR_FINAL_DEMO.srt) and a [script](https://github.com/zmuskan/kal-kar/blob/claude/project-thread-5er2v5/submission/KAL_KAR_NARRATION_SCRIPT.md).
+
+It was filmed on 29 December 2026 from the release code on a local copy, with voice on, at 8 frames a second. Zoya's words are a real Sarvam 105B reply, spoken by Bulbul. The narrator and the player's line are also Bulbul voices. The mission's time was shortened.
+
+Older: [City walkthrough](docs/media/city-walkthrough.mp4) (43 seconds, no sound): walking, a mission from Zoya, a focus session and the lane lighting up. It was recorded from the live site on 27 December 2026, before the shops, directory and manual were added.
 
 ### The Hollow
 
@@ -259,6 +267,7 @@ If Sarvam is slow, unavailable or over budget, the game says so and offers first
 | Live groups | [`ws`](https://github.com/websockets/ws) |
 | Database | [Postgres](https://www.postgresql.org) through `pg`, or [PGlite](https://pglite.dev) on your own computer |
 | AI | [Sarvam AI](https://www.sarvam.ai): `sarvam-105b`, `saaras:v4`, `bulbul:v4-flash` |
+| 3D models | Models made or prepared in [Blender](https://www.blender.org), and open-licensed ones. See [Licences](docs/LICENCES.md) |
 | Build and tests | [esbuild](https://esbuild.github.io), Node's own test runner, Playwright for the optional browser check |
 | Hosting | [Render](https://render.com) |
 
