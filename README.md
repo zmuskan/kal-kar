@@ -22,7 +22,11 @@
 | A missed day breaks a streak | Nothing remembers what you did | No streaks. Nothing is taken away if you stay away |
 | Progress is a number | Progress is not shown | Progress is lamps, gardens and furniture in a place you walk through |
 
-> **Status: early access.** Built for the Sarvam AI Year-End Hackathon. It is playable from start to finish in Chromium. It has not been tested on a real phone. See [Known limitations](#known-limitations-and-roadmap).
+**Live demo:** <https://kal-kar.onrender.com> (the free server sleeps, so the first visit can take a minute)
+
+**Built with three Sarvam models.** Sarvam 105B turns what you are avoiding into one small mission, Saaras lets you say it aloud, and Bulbul speaks Zoya's replies. [What each one does](#sarvam-ai)
+
+> **Status: early access.** Built for the Sarvam AI Year-End Hackathon, Stop Procrastinating track. It is playable from start to finish in Chromium. It has not been tested on a real phone. See [Known limitations](#known-limitations-and-roadmap).
 
 ## Contents
 
@@ -43,7 +47,7 @@
 
 ## Screenshots and demo
 
-Every picture is taken from the running game. Zoya's words in the conversation pictures are real Sarvam replies. The pictures of conversations, friends and the changed street are from 26 December 2026, so a few buttons there have moved since.
+Every picture is taken from the running game. Zoya's words in the conversation pictures are real Sarvam replies. The pictures of conversations, friends and the changed street are from 26 December 2026, so a few buttons there have moved since. Most pictures also predate the realistic 3D people, vehicles and furniture that the game has now.
 
 ### The city
 
@@ -119,7 +123,7 @@ This advisory always comes before the door opens.
 | **Player Manual** | Controls and every system explained, in the game and [as a document](docs/PLAYER_MANUAL.md) | Always |
 | **Your character** | Body, face, skin tone, 25 hairstyles, clothes and accessories in any colour, with saved outfits. [How it works](docs/CHARACTERS.md) | Always |
 | **Friends** | Groups of up to eight by link or code, with text and voice chat | Always |
-| **Spoken Zoya** | Preset Sarvam voices with captions | Off on the live site. See [Voice](#voice) |
+| **Spoken Zoya** | Preset Sarvam voices with captions | **Optional**, off until you switch it on. Needs `VOICE=on` on the server. See [Voice](#voice) |
 | **Challenge mode** | A power cut darkens the city. Five lines each return after ten recorded minutes of real work | **Optional**, off until switched on in Settings |
 | **The Hollow** | Eight floors, phobia rooms, the Little Guide, the Imperial Court and an ending | **Optional.** See [The Hollow](#entering-the-hollow) |
 
@@ -355,7 +359,7 @@ All settings are environment variables. Locally they are read from `.env`, which
 | `SARVAM_API_KEY` | empty | Optional | For live replies | Read only by the server. Never put it in the code |
 | `DATABASE_URL` | empty | Optional | **Required** | Postgres address. Empty uses local files, which a host may erase |
 | `TRUST_PROXY` | empty | Leave empty | `1` on Render | Reads each visitor's address from the host's proxy |
-| `VOICE` | off | Optional | `off` today | `on` lets Zoya speak, if a key is set. `app` is reserved for a future installed app and is silent in a browser |
+| `VOICE` | off | Optional | `on` for spoken replies | `on` lets Zoya speak, if a key is set. `app` is reserved for a future installed app and is silent in a browser |
 | `DAILY_RUPEES` | `100` | Optional | Recommended | Most the whole site may spend on Sarvam in a day |
 | `VISITOR_RUPEES` | `10` | Optional | Recommended | Most one visitor may use in a day |
 | `PORT` | `3000` | Optional | Set by the host | Port to listen on |
@@ -392,7 +396,11 @@ Estimated spending is recorded in the database, so the daily limits survive a re
 
 ### Voice
 
-Zoya's voice needs three things: a Sarvam key, `VOICE=on`, and the player switching it on in the game. The live site runs with `VOICE=off`, so she answers in text there. **Speak**, which turns your own speech into text, is separate and needs only the key.
+Zoya's voice needs three things: a Sarvam key, `VOICE=on` on the server, and the player pressing **Voice off** in the talk box to turn it on. `/api/health` says whether the server has it on. If it is off, or Bulbul fails, she answers in text as usual.
+
+**Speak**, which turns your own speech into text, needs only the key. The microphone is asked for only after you press **Speak**. **Cancel** sends nothing. The words land in the text box, where you can change them before pressing **Say**.
+
+On 29 December 2026 the whole path was run in Chromium against the real Sarvam services, at desktop and phone size: a recording, its transcript, a reply from Sarvam 105B and Bulbul's speech, with pause, resume, stop, replay and a second voice. The microphone was fed a recorded sentence. It has not been tried on a real phone.
 
 ## Testing
 
@@ -400,7 +408,7 @@ Zoya's voice needs three things: a Sarvam key, `VOICE=on`, and the player switch
 npm test
 ```
 
-**Latest result: 304 of 304 passed** on 28 December 2026. The tests use a stand-in for Sarvam, so they cost nothing.
+**Latest result: 330 of 330 passed** on 29 December 2026. The tests use a stand-in for Sarvam, so they cost nothing.
 
 | Automated tests cover | Examples |
 | --- | --- |
@@ -471,7 +479,7 @@ The free service sleeps when nobody visits, so the first page can take about a m
 | [City Directory](docs/CITY_DIRECTORY.md) | All 27 places, with addresses and hours |
 | [Content advisory](docs/CONTENT_ADVISORY.md) | Age guidance, what the game contains, and where to get help |
 | [Characters](docs/CHARACTERS.md) | How a character is described, built, saved and animated |
-| [Access and voice](docs/ACCESS_AND_VOICE.md) | The groundwork for paid items and voice, both switched off |
+| [Access and voice](docs/ACCESS_AND_VOICE.md) | The groundwork for paid items, which is switched off, and how voice is allowed |
 | [India: safety and regulation](docs/INDIA_SAFETY_REVIEW.md) | What a lawyer needs to check before a wider launch |
 | [World simulation](docs/SIMULATION.md) | How traffic, neighbours and daily life work |
 | [Rendering and quality](docs/RENDERING.md) | How the picture is made, the three quality levels, and what is not there |
@@ -535,7 +543,7 @@ There are no analytics or advertising trackers. **Settings** can show, clear or 
 - Groups end when the server restarts.
 - A phone may pause the page when it locks, so the end-of-session bell can be late.
 - Frame rate has not been measured on a real phone or a computer with a graphics card.
-- The newest Sarvam prompts have been tested only with a stand-in.
+- The newest Sarvam prompts have had only a handful of real conversations. Most tests use a stand-in.
 - Some shopfronts, such as the florist, are scenery.
 
 **Next**
