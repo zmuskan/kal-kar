@@ -2,15 +2,15 @@
 
 # KAL KAR
 
-**A small Indian city that grows when you do the thing you were putting off.**
+**An immersive 3D Indian city that grows when you make progress in real life.**
 
-[Play](https://kal-kar.onrender.com/game/) · [Demo video](https://github.com/zmuskan/kal-kar/raw/claude/project-thread-5er2v5/submission/KAL_KAR_FINAL_DEMO.mp4) · [Player Manual](docs/PLAYER_MANUAL.md) · [City Directory](docs/CITY_DIRECTORY.md) · [Test report](docs/TEST_REPORT.md)
+[Play](https://kal-kar.onrender.com/game/) · [Demo video](https://drive.google.com/file/d/14JCAU5jPj5IzKJ6iaB2UelHXm6sg8X3O/view?usp=sharing) · [GitHub](https://github.com/zmuskan/kal-kar) · [Player Manual](docs/PLAYER_MANUAL.md) · [City Directory](docs/CITY_DIRECTORY.md) · [Test report](docs/TEST_REPORT.md)
 
 <img src="docs/screenshots/opening-screen.jpg" width="860" alt="The opening screen: the name KAL KAR and the line Stop postponing, start progressing, over an evening street">
 
 </div>
 
-*Kal* is Hindi for both tomorrow and yesterday, and *kar* means do. KAL KAR is a 3D browser game about the gap between the two. You walk around a city, tell a companion named Zoya what you are avoiding, and she offers one small mission. You do it in real life, come back and say how it went, and the city changes a little.
+*Kal* is Hindi for both tomorrow and yesterday, and *kar* means do. **KAL KAR is an immersive 3D browser game about procrastination**: the gap between knowing what you need to do and taking the first step. You enter a fictional Indian city, tell Zoya what you are avoiding, and turn it into one manageable real-world mission. Do the task away from the screen, return and record what happened, and the city changes with your progress. The point is to help you leave the game and act in real life—not to keep you playing for longer.
 
 **The problem.** People who procrastinate rarely lack a list. They lack a first step that feels small enough to take now. Most productivity tools ask for planning first, then punish the days you miss.
 
@@ -24,13 +24,13 @@
 
 **Live demo:** <https://kal-kar.onrender.com/game/> (the free server sleeps, so the first visit can take a minute)
 
-**Demo video:** [KAL KAR in two and a half minutes](https://github.com/zmuskan/kal-kar/raw/claude/project-thread-5er2v5/submission/KAL_KAR_FINAL_DEMO.mp4), narrated and captioned. It opens as a download, and includes brief horror scenes after a warning.
+**Demo video:** [Watch KAL KAR — 2 minutes 31 seconds, with sound and captions](https://drive.google.com/file/d/14JCAU5jPj5IzKJ6iaB2UelHXm6sg8X3O/view?usp=sharing). The video includes Zoya, a mission, the city changing, character customisation, shops and The Hollow. The Google Drive link is the public demo link used for the hackathon submission.
 
 **Built with three Sarvam models.** Sarvam 105B turns what you are avoiding into one small mission, Saaras lets you say it aloud, and Bulbul can speak Zoya's replies when the server has voice switched on. [What each one does](#sarvam-ai)
 
-> **Status: early access.** Built for the Sarvam AI Year-End Hackathon, Stop Procrastinating track. It is playable from start to finish in Chromium. It has not been tested on a real phone. See [Known limitations](#known-limitations-and-roadmap).
+> **Status: early access.** Built for the Sarvam AI Year-End Hackathon. The game has been exercised in Chromium at desktop and phone-sized viewports; it has not been verified on a physical phone, Safari or Firefox. See [Known limitations](#known-limitations-and-roadmap).
 >
-> **What is live:** late on 29 December 2026, the live site ran an earlier commit (`3cd51bd`) with Zoya's spoken voice off. Typed chat with Sarvam 105B worked there. The newest code here goes live when it is deployed by hand. [The health page](https://kal-kar.onrender.com/api/health) shows whether voice is on now.
+> **Live service check — 30 December 2026:** the public game page, PWA manifest and service worker responded. `/api/health` reported the Postgres database as `ok`, the Sarvam key as `key set`, and spoken Zoya voice as `off`. Typed AI availability still depends on the configured key and service limits. Render has automatic deployment turned off, so `main` can be newer than the live build. The health endpoint shows the current database and voice status.
 
 ## Contents
 
@@ -89,9 +89,9 @@ These come from Chromium imitating a phone.
 
 ### Video
 
-[Demo video](https://github.com/zmuskan/kal-kar/raw/claude/project-thread-5er2v5/submission/KAL_KAR_FINAL_DEMO.mp4) (2 minutes 31 seconds, with sound and captions): Zoya, a mission, a change in the city, the character creator, shops and The Hollow. Also as [subtitles](https://github.com/zmuskan/kal-kar/blob/claude/project-thread-5er2v5/submission/KAL_KAR_FINAL_DEMO.srt) and a [script](https://github.com/zmuskan/kal-kar/blob/claude/project-thread-5er2v5/submission/KAL_KAR_NARRATION_SCRIPT.md).
+[Watch the 2 minute 31 second demo on Google Drive](https://drive.google.com/file/d/14JCAU5jPj5IzKJ6iaB2UelHXm6sg8X3O/view?usp=sharing). It has sound and captions and shows Zoya, a mission, the city changing, the character creator, shops and The Hollow.
 
-It was filmed on 29 December 2026 from the release code on a local copy, with voice on, at 8 frames a second. Zoya's words are a real Sarvam 105B reply, spoken by Bulbul. The narrator and the player's line are also Bulbul voices. The mission's time was shortened.
+It was filmed on 29 December 2026 from a local copy of the release build. Zoya's line is a Sarvam 105B reply spoken by Bulbul; the narrator and the player's line are also Bulbul voices. The mission timer was shortened for the recording. The video is a recorded demonstration, not a live session.
 
 Older: [City walkthrough](docs/media/city-walkthrough.mp4) (43 seconds, no sound): walking, a mission from Zoya, a focus session and the lane lighting up. It was recorded from the live site on 27 December 2026, before the shops, directory and manual were added.
 
@@ -121,7 +121,7 @@ This advisory always comes before the door opens.
 | Area | What works | Availability |
 | --- | --- | --- |
 | **Living city** | Five districts, day and night from your device's clock, weather, shops with opening hours, animals | Always |
-| **People and traffic** | 29 neighbours with homes, routines, friendships and written conversations. Vehicles choose destinations, obey signals, park and carry passengers | Always |
+| **People and traffic** | 29 neighbours with homes, routines, friendships and written conversations. Player and city people use rigged 3D models; six vehicle types use Blender-made models with lighter distant versions. Traffic chooses destinations, obeys signals and parks | Always |
 | **Movement** | Third-person walking and running, a mouse or touch camera, and one action for doors, seats, people and objects | Always |
 | **Zoya** | Walks the city by herself, notices you, and turns what you say into one mission. English and Hinglish | Live replies need a Sarvam key. Otherwise a fixed list of first steps |
 | **Missions and focus** | Start, pause, shrink, postpone and record. Focus for 2, 10 or 25 minutes | Always |
@@ -129,13 +129,25 @@ This advisory always comes before the door opens.
 | **Home and daily life** | Cook, wash, sit, sleep, change clothes, shop, drink chai. Needs only change what is suggested | Always |
 | **City Directory** | 27 active places, with addresses, hours, search, map markers and directions | Always |
 | **Player Manual** | Controls and every system explained, in the game and [as a document](docs/PLAYER_MANUAL.md) | Always |
-| **Your character** | Body, face, skin tone, 25 hairstyles, clothes and accessories in any colour, with saved outfits. [How it works](docs/CHARACTERS.md) | Always |
+| **Your character** | A 3D character creator with 15 body sliders, 21 face sliders, skin and eye details, 25 hair choices, Indian and everyday clothing, accessories, custom colours and saved outfits. [How it works](docs/CHARACTERS.md) | Always |
 | **Friends** | Groups of up to eight by link or code, with text and voice chat | Always |
 | **Spoken Zoya** | Preset Sarvam voices with captions | **Optional**, off until you switch it on. Needs `VOICE=on` on the server. See [Voice](#voice) |
 | **Challenge mode** | A power cut darkens the city. Five lines each return after ten recorded minutes of real work | **Optional**, off until switched on in Settings |
 | **The Hollow** | Eight floors, phobia rooms, the Little Guide, the Imperial Court and an ending | **Optional.** See [The Hollow](#entering-the-hollow) |
+| **Install and offline play** | Installable PWA. The app and 3D assets are cached on the device; the city and Hollow can open offline after caching. Zoya, missions, saved progress and friends need a connection | Chromium install flow tested by script; physical devices not tested |
 
 When the same obstacle keeps coming back, the game can offer a small if-then plan. You can read, correct, switch off or delete anything it noticed.
+
+### 3D characters, vehicles and places
+
+The visual upgrade is part of the game, not a screenshot treatment:
+
+- **People:** the player and city residents use human models built from MakeHuman CC0 assets, rigged and prepared in Blender. The creator shapes the body and face, and clothing is fitted to follow those changes. The rig has jointed fingers; movement is animated by the game's procedural motion system rather than recorded motion-capture clips. People have three levels of detail for different viewing distances.
+- **Indian styling:** the wardrobe includes kurta, salwar, sari, sherwani, dupatta, hijab and turban options, as well as box braids, locs and other hair choices. The available styles are listed in [`game/looks.js`](game/looks.js) and explained in [Characters](docs/CHARACTERS.md).
+- **Vehicles:** auto, hatchback, motorcycle, scooter, sedan and van are exported as Blender-made GLB models with lower-detail versions for distance. See [Models](docs/MODELS.md).
+- **Interiors and surfaces:** selected furniture and photo-scanned surface materials come from Poly Haven under CC0. Some fixtures, shop shelves and counters remain drawn by the game's own code; the README does not claim every prop is a downloaded model.
+
+The characters are stylised game models, not photorealistic scans. The [licence record](docs/LICENCES.md) and [model notes](docs/MODELS.md) identify the sources and limits.
 
 ## How to play
 
@@ -417,7 +429,7 @@ On 29 December 2026 the whole path was run in Chromium against the real Sarvam s
 npm test
 ```
 
-**Latest result: 330 of 330 passed** on 29 December 2026. The tests use a stand-in for Sarvam, so they cost nothing.
+**Latest recorded run: 330 of 330 automated tests passed** on 29 December 2026. These tests use a stand-in for Sarvam, so they cost nothing. Note that the detailed [test report](docs/TEST_REPORT.md) is dated 28 December and records an earlier 304-test run; it has not yet been regenerated to include the later run.
 
 | Automated tests cover | Examples |
 | --- | --- |
