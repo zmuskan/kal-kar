@@ -1,0 +1,183 @@
+1
+00:00:00,250 --> 00:00:02,105
+You know what you need to do.
+
+2
+00:00:02,125 --> 00:00:06,178
+You have the deadline, the list, maybe three productivity apps.
+
+3
+00:00:06,198 --> 00:00:07,212
+Knowing is easy.
+
+4
+00:00:07,232 --> 00:00:08,893
+Starting is the hard part.
+
+5
+00:00:08,913 --> 00:00:09,928
+This is KAL KAR.
+
+6
+00:00:09,948 --> 00:00:12,449
+Kal means tomorrow, and also yesterday.
+
+7
+00:00:12,469 --> 00:00:13,290
+Kar means do.
+
+8
+00:00:13,310 --> 00:00:14,324
+Stop postponing.
+
+9
+00:00:14,344 --> 00:00:15,488
+Start progressing.
+
+10
+00:00:16,108 --> 00:00:20,072
+It's an Indian city you walk through in your browser, with
+
+11
+00:00:20,092 --> 00:00:23,025
+neighbours, traffic, chai stalls and shops.
+
+12
+00:00:23,045 --> 00:00:24,793
+It has an edge on purpose.
+
+13
+00:00:24,813 --> 00:00:30,846
+It teases, it interrupts your scrolling, and it wants you to leave and do the real thing.
+
+14
+00:00:31,466 --> 00:00:33,635
+This is Zoya, your companion.
+
+15
+00:00:33,655 --> 00:00:35,900
+Tell her what you're avoiding.
+
+16
+00:00:35,920 --> 00:00:38,090
+You can type, or press Speak.
+
+17
+00:00:38,760 --> 00:00:40,880
+You: I keep putting off my economics assignment.
+
+18
+00:00:40,900 --> 00:00:42,324
+You: I do not know where to start.
+
+19
+00:00:42,994 --> 00:00:49,599
+Saaras, from Sarvam, turns speech into text, and you can correct it before sending.
+
+20
+00:00:49,619 --> 00:00:53,670
+Sarvam 105B writes her reply, and Bulbul speaks it.
+
+21
+00:00:54,340 --> 00:00:59,041
+Zoya: Economics assignment gathering dust like a forgotten rupee note.
+
+22
+00:00:59,061 --> 00:01:03,392
+Zoya: You don't need to know the whole thing, just open the file.
+
+23
+00:01:04,062 --> 00:01:07,632
+You get one small mission with an estimated length.
+
+24
+00:01:07,652 --> 00:01:10,377
+Accept it, shrink it, or say not today.
+
+25
+00:01:10,397 --> 00:01:15,445
+You choose when to start, and focus for two, ten or twenty five minutes.
+
+26
+00:01:15,465 --> 00:01:17,557
+There's no calendar to manage.
+
+27
+00:01:17,577 --> 00:01:18,894
+Just the next step.
+
+28
+00:01:19,514 --> 00:01:23,166
+Do it for real, record how it went, and the city changes.
+
+29
+00:01:23,186 --> 00:01:26,065
+Here, lanterns light up on the library steps.
+
+30
+00:01:26,085 --> 00:01:30,445
+There are no streaks, and nothing is taken away when you miss a day.
+
+31
+00:01:31,065 --> 00:01:36,390
+You can design your own character, step into shops, and come home to your own flat.
+
+32
+00:01:36,410 --> 00:01:38,258
+Friends can join you by link.
+
+33
+00:01:38,878 --> 00:01:39,560
+A warning.
+
+34
+00:01:39,580 --> 00:01:41,737
+The next scenes are disturbing.
+
+35
+00:01:41,757 --> 00:01:47,988
+The Hollow is an optional horror building about fear, shame, grief and unfinished things.
+
+36
+00:01:48,008 --> 00:01:53,467
+The advisory and comfort settings come first, and you can leave at any moment.
+
+37
+00:01:54,087 --> 00:01:57,616
+Its floors lead past phobia rooms and a Little Guide, to the
+
+38
+00:01:57,636 --> 00:01:59,805
+Imperial Court of a King and a Queen.
+
+39
+00:01:59,825 --> 00:02:01,503
+It's a story, with an ending.
+
+40
+00:02:01,523 --> 00:02:03,962
+It is not a diagnosis, and never required.
+
+41
+00:02:06,732 --> 00:02:11,374
+KAL KAR is built with Three.js, Blender models, Node and Postgres.
+
+42
+00:02:11,394 --> 00:02:12,716
+Sarvam powers Zoya.
+
+43
+00:02:12,736 --> 00:02:15,400
+It's early access, and playable today.
+
+44
+00:02:15,420 --> 00:02:19,399
+Next come richer characters, more languages, more of the
+
+45
+00:02:19,419 --> 00:02:21,756
+city, and testing on real phones.
+
+46
+00:02:21,776 --> 00:02:24,228
+So, what have you been putting off?
